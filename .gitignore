@@ -1,0 +1,27 @@
+##############################
+#                            #
+#  VB6向けフォルダ           #
+#                            #
+##############################
+
+
+
+#const.iniとvssver2.sccとmssccprj.scc は管理外
+const.ini
+vssver2.scc
+mssccprj.scc
+
+#exeファイル、lnkファイル、logファイル、tmpファイル、vbwファイル（プロジェクトワークスペース）、vsssccファイルは管理外
+*.exe
+*.lnk
+*.log
+*.tmp
+*.vbw
+*.vssscc
+
+#以下のファイルは誤登録のため管理外とする
+/vb6Batch/pav010.sln
+/vb6Batch/food/tg
+/vb6Batch/food/tm
+/vb6Batch/food/tm_order
+
