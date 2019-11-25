@@ -1136,7 +1136,7 @@ On Error GoTo ErrorHandler
     xSql = xSql & "販売者PL保険加入の有無, 製造者PL保険加入の有無, 工場名, 工場住所, 金属探知器の有無, [金属探知器（ＦＥ）], "  '362
     xSql = xSql & "[金属探知器（ＳＵＳ）], その他異物除去方法, ウエイトチェッカーの有無, アレルギー物質コンタミ可能性の有無,"   '366
     xSql = xSql & "[品質規格（検査項目）], [品質規格（管理基準）], [品質規格（検査頻度）], [製造工程図（文字）], "              '370
-    xSql = xSql & "[米トレーサビリティ対象区分] "                                                                               '371
+    xSql = xSql & "[米トレーサビリティ対象区分], [アレルギー物質：カシューナッツ], [アレルギー物質：ごま] "                     '373
     
     'FROM句
     xSql = xSql & "FROM WM_FDB商品情報_商品基本他 "
@@ -2780,7 +2780,7 @@ On Error GoTo ErrorHandler
             'アレルギー物質：カシューナッツ
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
               (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
-                If agstrSyohinData(352, xIdx) = "" Then
+                If agstrSyohinData(372, xIdx) = "" Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：カシューナッツ"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
@@ -2792,7 +2792,7 @@ On Error GoTo ErrorHandler
             'アレルギー物質：ごま
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
               (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
-                If agstrSyohinData(352, xIdx) = "" Then
+                If agstrSyohinData(373, xIdx) = "" Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：ごま"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
@@ -2800,7 +2800,7 @@ On Error GoTo ErrorHandler
                     agErrCnt = agErrCnt + 1
                 End If
             End If
-
+'2019/11/20 Add End
 
         Next
     End Select
