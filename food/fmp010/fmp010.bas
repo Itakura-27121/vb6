@@ -24,6 +24,7 @@ Option Explicit
 '*                : Rev15.3.10 ZIP解凍の方法を修正(サーバー移行によりMドライブへの直接解凍ができなくなったため) by 鈴木
 '*                : Rev16.6.17 No.16_019 FDB画像履歴データ削除 by 力久
 '*                : Rev19.9.10 No.19_021  FDB連携正常化に伴う改修(s-998) by 小川
+'*                : Rev19.11.27 No.35 FDB連携正常化に伴う追加改修 (s-1013) by 岩武
 '************************************************************************
 
 'LZH解凍用API
@@ -825,6 +826,7 @@ Private Function afGetLzhNm(ByRef rLzhNmArray() As String) As Boolean
 '*  戻り値    : True:正常 False:異常
 '*  更新履歴  : 2008/11/06 新規作成  by 大庭
 '*            : Rev19.9.10 No.19_021  FDB連携正常化に伴う改修(s-998) by 小川
+'*            : Rev19.11.27 No.35 FDB連携正常化に伴う追加改修 (s-1013) by 岩武
 '************************************************************************
     Dim xIdx As Long
     Dim xFile As File
@@ -855,9 +857,10 @@ On Error GoTo ErrProc
             xTempFileArray(0, xIdx) = xFileNm
             
             If aplngGyosyaCd = 0 Then
-                '拡張子を除く、右から8桁が出力日
+                '拡張子を除く、右から8桁が出力日、その手前2桁がカウント数
                 xFileNm2() = Split(xFileNm, ".")
-                xTempFileArray(1, xIdx) = Right(xFileNm2(0), 8)
+                'FDB連携の場合、出力日＋カウント数の順に並べ替え
+                xTempFileArray(1, xIdx) = Right(xFileNm2(0), 8) & Left(Right(xFileNm2(0), 10), 2)
             Else
                 '仕入先連携の場合、タイムスタンプにて判定を行う
                 xTempFileArray(1, xIdx) = xTimeStamp
