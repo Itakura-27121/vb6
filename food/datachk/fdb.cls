@@ -1275,7 +1275,7 @@ On Error GoTo ErrorHandler
             Else
                 If agstrSyohinData(24, xIdx) = "" Or IsNull(agstrSyohinData(24, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
-                    agstrErrKomoku(agErrCnt) = "内容量単位コード22"
+                    agstrErrKomoku(agErrCnt) = "内容量単位コード"
                     agstrErrNaiyo(agErrCnt) = "内容量が登録されている場合、選択してください。"
                     agErrCnt = agErrCnt + 1
                 End If
