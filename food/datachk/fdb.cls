@@ -1287,7 +1287,7 @@ On Error GoTo ErrorHandler
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
               (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
                agstrSyohinData(62, xIdx) = "1" Then
-                If agstrSyohinData(24, xIdx) = "" Then
+                If agstrSyohinData(24, xIdx) = "" Or IsNull(agstrSyohinData(24, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "内容量単位コード"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「1：通常商品（市販用）」または、「4：業務用商品」、かつ"
@@ -1672,7 +1672,7 @@ On Error GoTo ErrorHandler
               (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
-                If agstrSyohinData(23, xIdx) = "" Then
+                If agstrSyohinData(23, xIdx) = "" Or IsNull(agstrSyohinData(23, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "内容量"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「1：通常商品（市販用）」または、「4：業務用商品」、かつ"
@@ -2221,7 +2221,7 @@ On Error GoTo ErrorHandler
             '計算用栄養成分：エネルギー（ｋｃａｌ）
             If (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199999") And _
                agstrSyohinData(21, xIdx) = "4" And agstrSyohinData(112, xIdx) = "0" Then
-                If agstrSyohinData(219, xIdx) = "" Then
+                If agstrSyohinData(219, xIdx) = "" Or IsNull(agstrSyohinData(219, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "計算用栄養成分：エネルギー（ｋｃａｌ）"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
