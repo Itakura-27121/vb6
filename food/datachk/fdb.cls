@@ -1669,7 +1669,7 @@ On Error GoTo ErrorHandler
 '2019/11/20 Add Start
             '内容量
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
                 If agstrSyohinData(23, xIdx) = "" Or IsNull(agstrSyohinData(23, xIdx)) Then
@@ -1693,7 +1693,7 @@ On Error GoTo ErrorHandler
             End If
 
             '消費税区分
-            If agstrSyohinData(90, xIdx) = "1" Then
+            If agstrSyohinData(92, xIdx) = "1" Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "消費税区分"
                     agstrErrNaiyo(agErrCnt) = "課税対象は2019年10月1日以降は指定できません。"
@@ -1714,7 +1714,7 @@ On Error GoTo ErrorHandler
 
             '召し上がり方・利用方法
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(24, xIdx) = "" Or IsNull(agstrSyohinData(24, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "召し上がり方・利用方法"
@@ -1726,7 +1726,7 @@ On Error GoTo ErrorHandler
 
             '製造者名
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(153, xIdx) = "" Or IsNull(agstrSyohinData(153, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "製造者名"
@@ -1738,7 +1738,7 @@ On Error GoTo ErrorHandler
 
             '製造者住所
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(154, xIdx) = "" Or IsNull(agstrSyohinData(154, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "製造者住所"
@@ -1750,7 +1750,7 @@ On Error GoTo ErrorHandler
 
             '製造者電話番号
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(155, xIdx) = "" Or IsNull(agstrSyohinData(155, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "製造者電話番号"
@@ -1762,7 +1762,7 @@ On Error GoTo ErrorHandler
 
             '製造工場のアレルゲンコンタミ注意喚起
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" Then
                 If agstrSyohinData(177, xIdx) = "" Or IsNull(agstrSyohinData(177, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
@@ -1776,7 +1776,7 @@ On Error GoTo ErrorHandler
 
             '販売者名
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(156, xIdx) = "" Or IsNull(agstrSyohinData(156, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "販売者名"
@@ -1789,7 +1789,7 @@ On Error GoTo ErrorHandler
 
             '販売者住所
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(157, xIdx) = "" Or IsNull(agstrSyohinData(157, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "販売者住所"
@@ -1802,7 +1802,7 @@ On Error GoTo ErrorHandler
 
             '販売者電話番号
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(158, xIdx) = "" Or IsNull(agstrSyohinData(158, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "販売者電話番号"
@@ -1814,7 +1814,7 @@ On Error GoTo ErrorHandler
 
             '輸入者名
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(159, xIdx) = "" Or IsNull(agstrSyohinData(159, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "輸入者名"
@@ -1826,7 +1826,7 @@ On Error GoTo ErrorHandler
 
             '輸入者住所
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(160, xIdx) = "" Or IsNull(agstrSyohinData(160, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "輸入者住所"
@@ -1838,7 +1838,7 @@ On Error GoTo ErrorHandler
 
             '輸入者電話番号
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(161, xIdx) = "" Or IsNull(agstrSyohinData(161, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "輸入者電話番号"
@@ -1850,7 +1850,7 @@ On Error GoTo ErrorHandler
 
             '加工者名
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(162, xIdx) = "" Or IsNull(agstrSyohinData(162, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "加工者名"
@@ -1862,7 +1862,7 @@ On Error GoTo ErrorHandler
 
             '加工者住所
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(163, xIdx) = "" Or IsNull(agstrSyohinData(163, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "加工者住所"
@@ -1874,7 +1874,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：小麦
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(187, xIdx) = "" Or IsNull(agstrSyohinData(187, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：小麦"
@@ -1886,7 +1886,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：そば
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(188, xIdx) = "" Or IsNull(agstrSyohinData(188, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：そば"
@@ -1898,7 +1898,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：卵
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(189, xIdx) = "" Or IsNull(agstrSyohinData(189, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：卵"
@@ -1910,7 +1910,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：乳
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(190, xIdx) = "" Or IsNull(agstrSyohinData(190, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：乳"
@@ -1922,7 +1922,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：落花生
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(191, xIdx) = "" Or IsNull(agstrSyohinData(191, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：落花生"
@@ -1934,7 +1934,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：あわび
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(193, xIdx) = "" Or IsNull(agstrSyohinData(193, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：あわび"
@@ -1946,7 +1946,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：いか
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(194, xIdx) = "" Or IsNull(agstrSyohinData(194, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：いか"
@@ -1958,7 +1958,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：いくら
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(195, xIdx) = "" Or IsNull(agstrSyohinData(195, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：いくら"
@@ -1970,7 +1970,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：えび
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(196, xIdx) = "" Or IsNull(agstrSyohinData(196, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：えび"
@@ -1982,7 +1982,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：オレンジ
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(197, xIdx) = "" Or IsNull(agstrSyohinData(197, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：オレンジ"
@@ -1994,7 +1994,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：かに
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(198, xIdx) = "" Or IsNull(agstrSyohinData(198, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：かに"
@@ -2006,7 +2006,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：キウイフルーツ
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(199, xIdx) = "" Or IsNull(agstrSyohinData(199, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：キウイフルーツ"
@@ -2018,7 +2018,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：牛肉
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(200, xIdx) = "" Or IsNull(agstrSyohinData(200, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：牛肉"
@@ -2030,7 +2030,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：くるみ
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(201, xIdx) = "" Or IsNull(agstrSyohinData(201, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：くるみ"
@@ -2042,7 +2042,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：さけ
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(202, xIdx) = "" Or IsNull(agstrSyohinData(202, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：さけ"
@@ -2054,7 +2054,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：さば
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(203, xIdx) = "" Or IsNull(agstrSyohinData(203, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：さば"
@@ -2066,7 +2066,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：大豆
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(204, xIdx) = "" Or IsNull(agstrSyohinData(204, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：大豆"
@@ -2078,7 +2078,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：鶏肉
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(205, xIdx) = "" Or IsNull(agstrSyohinData(205, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：鶏肉"
@@ -2090,7 +2090,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：豚肉
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(206, xIdx) = "" Or IsNull(agstrSyohinData(206, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：豚肉"
@@ -2102,7 +2102,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：まつたけ
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(207, xIdx) = "" Or IsNull(agstrSyohinData(207, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：まつたけ"
@@ -2114,7 +2114,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：もも
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(208, xIdx) = "" Or IsNull(agstrSyohinData(208, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：もも"
@@ -2126,7 +2126,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：やまいも
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(209, xIdx) = "" Or IsNull(agstrSyohinData(209, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：やまいも"
@@ -2138,7 +2138,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：りんご
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(210, xIdx) = "" Or IsNull(agstrSyohinData(210, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：りんご"
@@ -2150,7 +2150,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：ゼラチン
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(211, xIdx) = "" Or IsNull(agstrSyohinData(211, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：ゼラチン"
@@ -2162,7 +2162,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：バナナ
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(212, xIdx) = "" Or IsNull(agstrSyohinData(211, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：バナナ"
@@ -2196,7 +2196,7 @@ On Error GoTo ErrorHandler
                 End If
             End If
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(217, xIdx) = "" Or IsNull(agstrSyohinData(217, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "計算用栄養成分：分析・計算単位"
@@ -2230,7 +2230,7 @@ On Error GoTo ErrorHandler
                 End If
             End If
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(219, xIdx) = "" Or IsNull(agstrSyohinData(219, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "計算用栄養成分：エネルギー（ｋｃａｌ）"
@@ -2252,7 +2252,7 @@ On Error GoTo ErrorHandler
                 End If
             End If
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(220, xIdx) = "" Or IsNull(agstrSyohinData(220, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "計算用栄養成分：たんぱく質（ｇ）"
@@ -2274,7 +2274,7 @@ On Error GoTo ErrorHandler
                 End If
             End If
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(221, xIdx) = "" Or IsNull(agstrSyohinData(221, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "計算用栄養成分：脂質（ｇ）"
@@ -2296,7 +2296,7 @@ On Error GoTo ErrorHandler
                 End If
             End If
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(222, xIdx) = "" Or IsNull(agstrSyohinData(222, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "計算用栄養成分：炭水化物（ｇ）"
@@ -2318,7 +2318,7 @@ On Error GoTo ErrorHandler
                 End If
             End If
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(223, xIdx) = "" Or IsNull(agstrSyohinData(223, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "計算用栄養成分：ナトリウム（ｍｇ）"
@@ -2330,7 +2330,7 @@ On Error GoTo ErrorHandler
 
             '計算用栄養成分：食塩相当量（ｇ）
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(263, xIdx) = "99999.999" Then
                 If agstrSyohinData(264, xIdx) = "" Or IsNull(agstrSyohinData(264, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
@@ -2479,7 +2479,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：名称区分
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(334, xIdx) = "" Or IsNull(agstrSyohinData(334, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "一括表示：名称区分"
@@ -2491,7 +2491,7 @@ On Error GoTo ErrorHandler
 
             '一括表示・名称
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(335, xIdx) = "" Or IsNull(agstrSyohinData(335, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "一括表示・名称"
@@ -2516,7 +2516,7 @@ On Error GoTo ErrorHandler
                 End If
             End If
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(336, xIdx) = "" Or IsNull(agstrSyohinData(336, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "一括表示：原材料名"
@@ -2528,7 +2528,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：内容量
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
                 If agstrSyohinData(337, xIdx) = "" Or IsNull(agstrSyohinData(337, xIdx)) Then
@@ -2544,7 +2544,7 @@ On Error GoTo ErrorHandler
 
             '"一括表示：固形量
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
                 If agstrSyohinData(339, xIdx) = "" Or IsNull(agstrSyohinData(339, xIdx)) Then
@@ -2560,7 +2560,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：内容総量
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
                 If agstrSyohinData(340, xIdx) = "" Or IsNull(agstrSyohinData(340, xIdx)) Then
@@ -2576,7 +2576,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：保存方法
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
                 If agstrSyohinData(341, xIdx) = "" Or IsNull(agstrSyohinData(341, xIdx)) Then
@@ -2592,7 +2592,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：原料原産地名
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
                 If agstrSyohinData(342, xIdx) = "" Or IsNull(agstrSyohinData(342, xIdx)) Then
@@ -2608,7 +2608,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：使用上の注意
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
                 If agstrSyohinData(343, xIdx) = "" Or IsNull(agstrSyohinData(343, xIdx)) Then
@@ -2624,7 +2624,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：使用方法
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
                 If agstrSyohinData(344, xIdx) = "" Or IsNull(agstrSyohinData(344, xIdx)) Then
@@ -2640,7 +2640,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：殺菌方法
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
                 If agstrSyohinData(345, xIdx) = "" Or IsNull(agstrSyohinData(345, xIdx)) Then
@@ -2656,7 +2656,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：凍結前加熱の有無
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
                 If agstrSyohinData(346, xIdx) = "" Or IsNull(agstrSyohinData(346, xIdx)) Then
@@ -2672,7 +2672,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：加熱調理の必要性
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") And _
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))And _
                agstrSyohinData(62, xIdx) = "1" And _
               (agstrSyohinData(24, xIdx) <> "666" Or agstrSyohinData(24, xIdx) <> "777") Then
                 If agstrSyohinData(347, xIdx) = "" Or IsNull(agstrSyohinData(347, xIdx)) Then
@@ -2688,7 +2688,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：でん粉含有量
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(348, xIdx) = "" Or IsNull(agstrSyohinData(348, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "一括表示：でん粉含有量"
@@ -2700,7 +2700,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：無脂乳固形分
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(349, xIdx) = "" Or IsNull(agstrSyohinData(349, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "一括表示：無脂乳固形分"
@@ -2712,7 +2712,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：乳脂肪分
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(350, xIdx) = "" Or IsNull(agstrSyohinData(350, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "一括表示：乳脂肪分"
@@ -2724,7 +2724,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：期限
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(351, xIdx) = "" Or IsNull(agstrSyohinData(351, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "一括表示：期限"
@@ -2736,7 +2736,7 @@ On Error GoTo ErrorHandler
 
             '一括表示：その他表示
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(352, xIdx) = "" Or IsNull(agstrSyohinData(352, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "一括表示：その他表示"
@@ -2782,7 +2782,7 @@ On Error GoTo ErrorHandler
                agstrSyohinData(22, xIdx) = "4" And _
                agstrSyohinData(112, xIdx) = "0" Then
                 If (agstrSyohinData(180, xIdx) = "" Or IsNull(agstrSyohinData(180, xIdx))) And _
-                   (agstrSyohinData(351, xIdx) = "" Or IsNull(agstrSyohinData(351, xIdx))) Then
+                   (agstrSyohinData(336, xIdx) = "" Or IsNull(agstrSyohinData(336, xIdx))) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "原材料（個別）"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
@@ -2794,7 +2794,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：カシューナッツ
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(372, xIdx) = "" Or IsNull(agstrSyohinData(372, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：カシューナッツ"
@@ -2807,7 +2807,7 @@ On Error GoTo ErrorHandler
 
             'アレルギー物質：ごま
             If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
-              (agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700" And agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999") Then
+              ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999"))Then
                 If agstrSyohinData(373, xIdx) = "" Or IsNull(agstrSyohinData(373, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "アレルギー物質：ごま"
