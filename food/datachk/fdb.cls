@@ -2445,9 +2445,7 @@ On Error GoTo ErrorHandler
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "表示栄養成分：ナトリウム"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（199701は除く）」、 "
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & " かつ、「計算用栄養成分：ナトリウム（ｍｇ）」が「オール9」の場合 "
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & " 未入力はエラーとなります。"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
                 End If
             End If
