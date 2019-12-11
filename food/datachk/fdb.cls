@@ -1567,11 +1567,11 @@ On Error GoTo ErrorHandler
             End If
             '2019/11/20 Add
             If agstrSyohinData(45, xIdx) = "3" Then
-                If agstrSyohinData(113, xIdx) <> "410" Or _
-                   agstrSyohinData(113, xIdx) <> "415" Or _
-                   agstrSyohinData(113, xIdx) <> "417" Or _
-                   agstrSyohinData(113, xIdx) <> "450" Or _
-                   agstrSyohinData(113, xIdx) <> "455" Or _
+                If agstrSyohinData(113, xIdx) <> "410" And _
+                   agstrSyohinData(113, xIdx) <> "415" And _
+                   agstrSyohinData(113, xIdx) <> "417" And _
+                   agstrSyohinData(113, xIdx) <> "450" And _
+                   agstrSyohinData(113, xIdx) <> "455" And _
                    agstrSyohinData(113, xIdx) <> "457" Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "酒類分類"
@@ -2333,9 +2333,8 @@ On Error GoTo ErrorHandler
                 If agstrSyohinData(264, xIdx) = "" Or IsNull(agstrSyohinData(264, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "計算用栄養成分：食塩相当量（ｇ）"
-                    agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（199701は除く）」 "
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & " かつ、「計算用栄養成分：ナトリウム（ｍｇ）」が「オール9」の場合 "
+                    agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「1：通常商品（市販用）」または、「4：業務用商品」、かつ、"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（199701は除く）」、かつ、「計算用栄養成分：ナトリウム（ｍｇ）」が「オール9」の場合、 "
                     agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & " 未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
                 End If
@@ -2362,7 +2361,7 @@ On Error GoTo ErrorHandler
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "表示栄養成分：分析・計算単位"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。 。"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
                 End If
             End If
@@ -2376,7 +2375,7 @@ On Error GoTo ErrorHandler
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "表示栄養成分：分析・計算区分"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。 。"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
                 End If
             End If
@@ -2390,7 +2389,7 @@ On Error GoTo ErrorHandler
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "表示栄養成分：エネルギー"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。 。"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
                 End If
             End If
@@ -2404,7 +2403,7 @@ On Error GoTo ErrorHandler
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "表示栄養成分：たんぱく質"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。 。"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
                 End If
             End If
@@ -2418,7 +2417,7 @@ On Error GoTo ErrorHandler
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "表示栄養成分：脂質"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。 。"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
                 End If
             End If
@@ -2432,7 +2431,7 @@ On Error GoTo ErrorHandler
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "表示栄養成分：炭水化物"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。 。"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、「栄養成分表示の有無」が「1：あり」の場合、未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
                 End If
             End If
@@ -2496,7 +2495,7 @@ On Error GoTo ErrorHandler
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "一括表示：原材料名"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」の場合 "
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」の場合、 "
                     agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & " 「一括表示：原材料名」と「原材料（個別）」がともに未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
                 End If
@@ -2521,7 +2520,7 @@ On Error GoTo ErrorHandler
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "一括表示：内容量"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「1：通常商品（市販用）」または、「4：業務用商品」、かつ"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（199701は除く）」、かつ、「定貫/不定貫フラグ」が「1：定貫」の場合、。"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（199701は除く）」、かつ、「定貫/不定貫フラグ」が「1：定貫」の場合、"
                     agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & " 未入力はエラーとなります。"
                     agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & " ただし、「内容量単位コード」が「666：内容量値なし」または「777：内容量後日登録」の場合は、未入力でも問題ありません。"
                     agErrCnt = agErrCnt + 1
@@ -2649,7 +2648,7 @@ On Error GoTo ErrorHandler
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "一括表示：凍結前加熱の有無"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「1：通常商品（市販用）」または、「4：業務用商品」、かつ"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（199701は除く）」、かつ、「定貫/不定貫フラグ」が「1：定貫」の場合"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（199701は除く）」、かつ、「定貫/不定貫フラグ」が「1：定貫」の場合、"
                     agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & " 未入力はエラーとなります。"
                     agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & " ただし、「内容量単位コード」が「666：内容量値なし」または「777：内容量後日登録」の場合は、未入力でも問題ありません。"
                     agErrCnt = agErrCnt + 1
@@ -2739,10 +2738,10 @@ On Error GoTo ErrorHandler
                agstrSyohinData(353, xIdx) = "1" Then
                 If agstrSyohinData(354, xIdx) = "" Or IsNull(agstrSyohinData(354, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
-                    agstrErrKomoku(agErrCnt) = "産地表示対象原材料の名称名"
+                    agstrErrKomoku(agErrCnt) = "産地表示対象原材料の名称"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「産地表示対象原材料の有無」が「1：あり」の場合 未入力はエラーとなります。"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、"
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「産地表示対象原材料の有無」が「1：あり」の場合、未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
                 End If
             End If
@@ -2755,7 +2754,7 @@ On Error GoTo ErrorHandler
                 If agstrSyohinData(355, xIdx) = "" Or IsNull(agstrSyohinData(355, xIdx)) Then
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "産地表示対象原材料の産地"
-                    agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、、"
+                    agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
                     agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」、かつ、"
                     agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「産地表示対象原材料の有無」が「1：あり」の場合、未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
@@ -2772,7 +2771,7 @@ On Error GoTo ErrorHandler
                     agstrErrMstKbn(agErrCnt) = 0
                     agstrErrKomoku(agErrCnt) = "原材料（個別）"
                     agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「4：業務用商品」、かつ、"
-                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」の場合 "
+                    agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & "「ＪＩＣＦＳコード（標準分類）」が「100000～199999（酒類・加工食品限定）」の場合、 "
                     agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & " 「一括表示：原材料名」と「原材料（個別）」がともに未入力はエラーとなります。"
                     agErrCnt = agErrCnt + 1
                 End If
