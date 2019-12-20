@@ -51,6 +51,7 @@ Dim apFDBAllSyouhinPath As String           ' 全商品のFDB圧縮ファイル受信先
 Dim apHikisu As String                      ' 取り込み処理判定を行うための引数
 Dim apSyouhinKyouseiUpdFlg As Integer       ' データ強制更新をおこなうためのフラグ(1:強制更新、0：強制更新しない)
 Dim apTorikomiErrMsgFlg As Integer          ' 公開設定のみの場合にマスタ登録がない商品の通知を行うためのフラグ(1:マスタ登録なし、0：マスタ登録あり)
+Dim apUnregisteredMailFlg As Integer        ' マスタ未登録商品有の警告メール送信制御フラグ
 Dim apHikisuErrFlg As Integer               ' 引数取得エラーフラグ(1:引数取得エラー 0:引数取得OK)
 Dim apFileTimeStamp As String               ' 商品情報取込時のファイル名から最終取込日を取得し格納するための変数
 Dim apFileNoneFlg As Integer                ' 取込対象のファイルが存在するか判定を行うフラグ(1:ファイルなし 0:ファイルあり)
@@ -139,6 +140,7 @@ Private Sub Main()
     '状態フラグに初期値を設定
     apErrorFlg = True
     xSysErrorFlg = True
+    apUnregisteredMailFlg = 0
     '処理開始日時を取得
     apstrStartTime = Format(Now, "yyyy/mm/dd hh:nn:ss")
     
@@ -294,7 +296,7 @@ Finish_Handler:
                 '公開情報取込の場合
                 Call csPutLog("Main", "公開情報取込_処理終了", "fmp010", apLogFlg)
                 
-                If apTorikomiErrMsgFlg = 0 And apUpdateErrFlg = 0 Then
+                If apUnregisteredMailFlg = 0 And apUpdateErrFlg = 0 Then
                     '正常終了の場合
                     Call csInsBatchLog("fmp010", apstrStartTime, apstrEndTime, "正常終了")            'ﾊﾞｯﾁ管理F登録
                 Else
@@ -316,7 +318,7 @@ Finish_Handler:
     End If
     
     'マスタ未登録の商品がある場合
-    If apTorikomiErrMsgFlg = 1 Then
+    If apUnregisteredMailFlg = 1 Then
         xMsg = "マスタ未登録商品が存在しました"
         Call asSetMailMsg(xMsg)
     End If
@@ -2824,7 +2826,7 @@ On Error Resume Next
                 Else                        'ｴﾗｰ有
                     agstrLogData(6, xIdx) = "～FDB連携データ_商品情報取込処理_異常終了～"
                 End If
-            ElseIf apHikisu = CON_KOUKAI_CAPTURE And apTorikomiErrMsgFlg = 0 And apUpdateErrFlg = 0 Then
+            ElseIf apHikisu = CON_KOUKAI_CAPTURE And apUnregisteredMailFlg = 0 And apUpdateErrFlg = 0 Then
                 '公開情報取込の場合
                 If apErrorFlg = True Then  '正常
                     agstrLogData(6, xIdx) = "～FDB連携データ_公開情報取込処理_結果報告～"
@@ -2833,14 +2835,14 @@ On Error Resume Next
                 End If
             Else
                 'マスタ未登録の商品、もしくは商品情報取込の際に最終取込日が取得出来なかった場合
-                If apTorikomiErrMsgFlg = 1 Or apUpdateErrFlg = 1 Then
+                If apUnregisteredMailFlg = 1 Or apUpdateErrFlg = 1 Then
                     agstrLogData(6, xIdx) = "～FDB連携データ取込処理_警告終了～"
                 End If
             End If
             
         Case 1
             If apErrorFlg = True Then  '正常
-                If Not (apTorikomiErrMsgFlg = 1 Or apUpdateErrFlg = 1) Then
+                If Not (apUnregisteredMailFlg = 1 Or apUpdateErrFlg = 1) Then
                     agstrLogData(6, xIdx) = "正常終了"
                 Else                        'ｴﾗｰ有
                     agstrLogData(6, xIdx) = "データ更新処理で以下のエラーが発生しました"
@@ -3154,6 +3156,7 @@ On Error GoTo ErrProc
                     afUpdHantei = True
                     apTorikomiErrFlg = 1
                     apTorikomiErrMsgFlg = 1
+                    apUnregisteredMailFlg = 1
                     Call csPutLog("afUpdHantei", "マスタ未登録商品有:KEY=(メーカーコード:" & vMasterArray(1) & ",メーカープライベートコード:" & vMasterArray(2) & ",共通商品コード:" & vMasterArray(3) & ")", "fmp010", apLogFlg)
                 End If
         Case Else
