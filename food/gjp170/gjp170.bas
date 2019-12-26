@@ -11,6 +11,7 @@ Option Base 0
 '*              : Rev 16.5.27  No.16_007 ホンダ開発 [S_売上伝票ｻﾌﾞMF]の登録を追加 by 吉村
 '*              : Rev 18.6.19  No.18_029  【ウオクニ様対応含む】使用日対応(s-856)対応 by 石川
 '*              : Rev 19.4.23  No.18_015 軽減税率対応(s-57) by 藤本
+'*              : Rev 19.12.26 【保守】No.71 ～自動出荷確定＿異常終了～ by 松尾
 '*****************************************************************************
 
 ' 定数定義
@@ -1189,11 +1190,15 @@ Function afCreateWIsanCheckTargetDenpyo(ByVal apKigyoCd As String, ByVal apDenpy
 '           : apDenpyoNo : 企業伝票番号文字列
 ' 戻り値    : True:正常 False:異常
 ' 更新履歴  : Rev 19.4.23 新規作成 (No.18_015 軽減税率対応(s-57)) by 藤本
+'           : Rev 19.12.26 【保守】No.71 ～自動出荷確定＿異常終了～ by 松尾
 '*******************************************************************************
     Dim apSql As String
+    Dim apInsertSql As String
+    Dim apValuesSql As String
     Dim apMsg As String
     Dim xArrDenpyoNo() As String
     Dim xIdx As Long
+    Dim xCount As Long
     
     afCreateWIsanCheckTargetDenpyo = False
     
@@ -1214,34 +1219,45 @@ Function afCreateWIsanCheckTargetDenpyo(ByVal apKigyoCd As String, ByVal apDenpy
     
     xArrDenpyoNo = Split(apDenpyoNo, ",")
 
-    apSql = " INSERT INTO [W_違算チェック_対象伝票] ( "
-    apSql = apSql & "   [作成日時] "
-    apSql = apSql & " , [AspitID] "
-    apSql = apSql & " , [企業CD] "
-    apSql = apSql & " , [企業伝票番号] "
-    apSql = apSql & ") VALUES "
+    apInsertSql = " INSERT INTO [W_違算チェック_対象伝票] ( "
+    apInsertSql = apInsertSql & "   [作成日時] "
+    apInsertSql = apInsertSql & " , [AspitID] "
+    apInsertSql = apInsertSql & " , [企業CD] "
+    apInsertSql = apInsertSql & " , [企業伝票番号] "
+    apInsertSql = apInsertSql & ") VALUES "
     
-    For xIdx = 0 To UBound(xArrDenpyoNo)
-        If xIdx > 0 Then
-            apSql = apSql & " , "
-        End If
-        apSql = apSql & "( "
-        apSql = apSql & "  '" & agStartDateTime & "'"
-        apSql = apSql & " ,'" & D_PROGRAM_ID & "'"
-        apSql = apSql & " , " & apKigyoCd
-        apSql = apSql & " , " & xArrDenpyoNo(xIdx)
-        apSql = apSql & ") "
-    Next
+    xCount = 0
+    While xCount <= UBound(xArrDenpyoNo)
+        ' SqlServerのInsert上限を考慮して 999件 ずつ処理
+        For xIdx = 0 To 998
+            If (xIdx + xCount) > UBound(xArrDenpyoNo) Then
+                Exit For
+            End If
+            If xIdx > 0 Then
+                apValuesSql = apValuesSql & " , "
+            Else
+                apValuesSql = ""
+            End If
+            apValuesSql = apValuesSql & "( "
+            apValuesSql = apValuesSql & "  '" & agStartDateTime & "'"
+            apValuesSql = apValuesSql & " ,'" & D_PROGRAM_ID & "'"
+            apValuesSql = apValuesSql & " , " & apKigyoCd
+            apValuesSql = apValuesSql & " , " & xArrDenpyoNo(xIdx + xCount)
+            apValuesSql = apValuesSql & ") "
+        Next
+        apSql = apInsertSql & apValuesSql
+        xCount = xCount + xIdx
 
-    If cAdoExecSql(apSql, False) = False Then
-        ' 異常発生
-        apMsg = "違算チェック用ワーク作成時エラー"
-        dbErrDescription = Replace(dbErrDescription, "'", "")
-        Call csPutLog("afCreateWIsanCheckTargetDenpyo", apMsg & " : " & dbErrDescription & " : " & apSql, D_ERR_LOGFILENAME, D_PUT_LOG)
-        Call asErrorSet(apMsg)
-        GoTo Error_Handler
-        Exit Function
-    End If
+        If cAdoExecSql(apSql, False) = False Then
+            ' 異常発生
+            apMsg = "違算チェック用ワーク作成時エラー"
+            dbErrDescription = Replace(dbErrDescription, "'", "")
+            Call csPutLog("afCreateWIsanCheckTargetDenpyo", apMsg & " : " & dbErrDescription & " : " & apSql, D_ERR_LOGFILENAME, D_PUT_LOG)
+            Call asErrorSet(apMsg)
+            GoTo Error_Handler
+            Exit Function
+        End If
+    Wend
 
     afCreateWIsanCheckTargetDenpyo = True
     Exit Function
