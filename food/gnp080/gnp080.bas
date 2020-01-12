@@ -20,7 +20,7 @@ Option Explicit
 '*  更新履歴　: 2005/01/06 Ver 5.1.6 ﾛｸﾞの吐出部修正，INIによりﾛｸﾞの吐出し制御 By 山村
 '*  更新履歴　: 2009/11/05 Ver 9.11.5 ﾓｰﾄﾞ対応(検品の処理遅れ等により発注の遅れを防ぐ) By 山村
 '*  更新履歴　: 2015/05/19 Ver 15.5.19 PermissionDenied発生時の対応(保守) by 樋野
-'*            : 2020/01/12 Ver 20.1.12 FS11の直接指定（暫定対応） by 末永
+'*            : 2020/01/12 Ver 20.1.12 フォルダ有無判定の修正 by 鈴木
 '************************************************************************
 
 Const cPGID As String = "gnp080"   'ﾌﾟﾛｸﾞﾗﾑID
@@ -240,14 +240,15 @@ Dim xHacyuFg As String         '発注フラグ
 Dim i As Long       'ｶｳﾝﾀ
 
 
-'On Error Resume Next
+On Error Resume Next
 
     afSearch = False
-    Dim xTempInt As Integer
-    xTempInt = GetAttr(agFtpPath)
+    Dim xTempAttr As Integer
+    xTempAttr = GetAttr(agFtpPath)
     'フォルダ有無※無い場合、ログ出力
-    If Not (xTempInt = vbDirectory Or xTempInt = 48) Then
-        Call csPutLog("afSearch", " フォルダが存在しません:" & agFtpPath & ":::■" & xTempInt, "Err_gnp080")
+    'アーカイブ属性がついている場合は48となる（16+32）この場合もフォルダ有り判定とする
+    If Not (xTempAttr = vbDirectory Or xTempAttr = 48) Then
+        Call csPutLog("afSearch", " フォルダが存在しません(" & xTempAttr & "):" & agFtpPath, "Err_gnp080")
         afSearch = True '次ループは続行
         Exit Function
     End If
