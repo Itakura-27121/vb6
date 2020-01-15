@@ -74,7 +74,6 @@ Private Const COL_CRETIME As Integer = 8    '作成日時
 Private Const COL_TYPEOUTPUT As Integer = 9 'ﾌｧｲﾙ出力形式
 
 Public agLogFlg As String               'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
-Public agBcpFlg As String               'BCP使用ﾌﾗｸﾞ(INIより取得)
 
 'CAB圧縮API
 Private Declare Function Cab Lib "cab32" (ByVal hwnd As Long, ByVal pszCmdLine As String, ByVal pszOutput As String, _
@@ -123,10 +122,6 @@ Dim xHikisu As String
     agstrServerName = Trim(Mid(xHikisu, 40, 20))
     apAspitType = Mid(xHikisu, 60, 1)
     agstrSysDate = agstrSakuseiYMD
-    
-    'BCP使用ﾌﾗｸﾞ取得
-    agBcpFlg = Trim(INIGetSettingString("BCP", "BCP", CurDir & "\CONST.INI"))
-    If agBcpFlg = "" Then agBcpFlg = "0"
     
      'ﾃﾞｰﾀﾍﾞｰｽ接続
     If Not (cfConnectDatabase2(apAspitType)) Then
@@ -353,46 +348,6 @@ Dim xBikou As String     '備考
     Call csPutLog("afSetCsv", " - 選択項目数:" & xKomokuCnt, "gmf510", CInt(agLogFlg))
     
     
-    'BCPの仕様によりSQLの長さが1023バイトを超える場合は従来の方法をとる
-'    If agBcpFlg = "1" And LenB(agstrSQL) < 1023 Then   '20110324削除
-     If LenB(agstrSQL) > 9999 Then                      '20110324追加
-        'コピー先フリーファイルナンバー取得
-        xFreefile = FreeFile
-        'ヘッダファイルオープン
-        Open xWorkPath & agFileName & "H.csv" For Output Access Write As xFreefile
-        'ヘッダファイル作成
-        Print #xFreefile, agstrSelect
-        Close xFreefile
-
-        'BCPにてデータ出力
-        Set shell = CreateObject("WScript.Shell")
-
-        'BCPコマンドを編集する
-        bcpcmd = "bcp """ & agstrSQL & """ queryout """ & _
-                    xWorkPath & agFileName & "D.csv""" & _
-                    " -c -t " & """,""" & " -S aspitq2 -U sa -P sa"
-
-        'コマンドを発行
-        shell.run "cmd /C " & bcpcmd, 0, True
-
-        'COPYコマンドでヘッダとデータを結合する
-        cpycmd = "copy /B """ & xWorkPath & agFileName & "H.csv"" + """ & _
-                    xWorkPath & agFileName & "D.csv"" """ & _
-                    xWorkPath & agFileName & ".csv"""
-
-        'コマンドを発行
-        shell.run "cmd /C " & cpycmd, 0, True
-
-        Set shell = Nothing
-
-        '作業ファイル削除
-        If Dir(xWorkPath & agFileName & "H.csv", vbNormal) <> "" Then
-            Kill xWorkPath & agFileName & "H.csv"
-        End If
-        If Dir(xWorkPath & agFileName & "D.csv", vbNormal) <> "" Then
-            Kill xWorkPath & agFileName & "D.csv"
-        End If
-    Else
 '        'コピー先フリーファイルナンバー取得
 '        xFreefile = FreeFile
 '        'ファイルオープン
@@ -571,23 +526,16 @@ Dim xBikou As String     '備考
         'クローズ
         Close xFreefile
         Call afDaoCloseRec(xRs)
-        
-    End If
+    
     
     afSetCsv = True
     
 Exit Function
 
 Error_Proc:
+
     Call csPutLog("afSetCsv", Err.Description, "Err_gmf510")
-    
-    If agBcpFlg = "1" And LenB(agstrSQL) < 1023 Then
-        '作業ファイル削除
-        If Dir(xWorkPath & agFileName & "H.csv", vbNormal) <> "" Then Kill xWorkPath & agFileName & "H.csv"
-        If Dir(xWorkPath & agFileName & "D.csv", vbNormal) <> "" Then Kill xWorkPath & agFileName & "D.csv"
-    Else
-        Call afDaoCloseRec(xRs)
-    End If
+    Call afDaoCloseRec(xRs)
     
 End Function
 
