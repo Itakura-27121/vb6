@@ -34,6 +34,7 @@ Attribute VB_Exposed = False
 '*               : Rev 12.5.31 【案件No.369】[商奉行] 特別ﾗﾍﾞﾙ置換マスタ対応 by 吉村
 '*               : Rev 12.6.27 ﾒﾆｭｰCD型・桁数変更対応(固定長時のﾒﾆｭｰCD 14⇒8桁 に戻す) by tamura
 '*               : Rev 19.9.27 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
+'*               : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
 '*********************************************************
 Option Explicit
 Option Base 0
@@ -51,6 +52,7 @@ Private xWorkPath As String
 Private agstrSelect As String
 Private aglngKigyoCD As Long
 Private agstrSessionID As String
+Private agstrServerName As String
 Private agintFlg As Integer
 Private agstrSakuseiYMD As String
 Private agstrSysDate As String
@@ -59,16 +61,17 @@ Private apintOutputType As Integer      '出力形式(0:CSV 1:固定長)
 
 Private apstrShiireDateName As String   '仕入日名称
 
-'定数
-Private Const COL_KIGYO As Integer = 0
-Private Const COL_SQL As Integer = 1
-Private Const COL_FLG As Integer = 2
-Private Const COL_TBLNM As Integer = 3
-Private Const COL_SELFIELD As Integer = 4
-Private Const COL_ID As Integer = 5
-Private Const COL_OUTPUT As Integer = 6
-Private Const COL_CRETIME As Integer = 7
-Private Const COL_TYPEOUTPUT As Integer = 8
+'定数（WM_CSVﾀﾞｳﾝﾛｰﾄﾞの項目参照用）
+Private Const COL_KIGYO As Integer = 0      '企業CD
+Private Const COL_USERTYPE As Integer = 1   '利用者区分
+Private Const COL_SQL As Integer = 2        'SQL文
+Private Const COL_FLG As Integer = 3        '処理ﾌﾗｸﾞ
+Private Const COL_TBLNM As Integer = 4      'ﾃｰﾌﾞﾙ名称
+Private Const COL_SELFIELD As Integer = 5   '選択項目
+Private Const COL_ID As Integer = 6         'ID
+Private Const COL_OUTPUT As Integer = 7     'ﾍｯﾀﾞ出力区分
+Private Const COL_CRETIME As Integer = 8    '作成日時
+Private Const COL_TYPEOUTPUT As Integer = 9 'ﾌｧｲﾙ出力形式
 
 Public agLogFlg As String               'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
 Public agBcpFlg As String               'BCP使用ﾌﾗｸﾞ(INIより取得)
@@ -98,6 +101,7 @@ Private Sub main()
 '*  備考      :
 '*  更新履歴  : 2002/05/15 Ver 001 版数を001とする  by 宮城
 '*            : 2010/12/09 Rev 10.12.9 引数に出力形式(CSV or 固定長)を追加  by 神田
+'*            : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
 '************************************************************************
 
 Dim xHikisu As String
@@ -114,9 +118,10 @@ Dim xHikisu As String
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "引数:" & xHikisu, "gmf510", CInt(agLogFlg))
     
-    apAspitType = Left(Right(xHikisu, 1), 1)
-    agstrSakuseiYMD = Left(Right(xHikisu, 20), 19)
-    agstrSessionID = CCur(Left(Right(xHikisu, 41), 20))
+    agstrSessionID = CCur(Left(xHikisu, 20))
+    agstrSakuseiYMD = Mid(xHikisu, 21, 19)
+    agstrServerName = Trim(Mid(xHikisu, 40, 20))
+    apAspitType = Mid(xHikisu, 60, 1)
     agstrSysDate = agstrSakuseiYMD
     
     'BCP使用ﾌﾗｸﾞ取得
@@ -153,6 +158,7 @@ Private Function afGetSQL()
 '*  備考      :
 '*  更新履歴  : 2002/05/15 Ver 001 版数を001とする  by 宮城
 '*  更新履歴  : 2001/12/27 Rev 10.12.27 ﾌｧｲﾙ出力形式を取得  by 神田
+'*            : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
 '************************************************************************
         
     afGetSQL = False
@@ -160,19 +166,21 @@ Private Function afGetSQL()
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("afGetSQL", "SQL取得", "gmf510", CInt(agLogFlg))
     
-    agstrSQL = "select 企業CD,SQL文,処理ﾌﾗｸﾞ,ﾃｰﾌﾞﾙ名称,選択項目,ID,ﾍｯﾀﾞ出力区分,作成日時,ﾌｧｲﾙ出力形式"
+    agstrSQL = "select 企業CD,利用者区分,SQL文,処理ﾌﾗｸﾞ,ﾃｰﾌﾞﾙ名称,選択項目,ID,ﾍｯﾀﾞ出力区分,作成日時,ﾌｧｲﾙ出力形式"
     agstrSQL = agstrSQL & " from WM_CSVﾀﾞｳﾝﾛｰﾄﾞ"
     agstrSQL = agstrSQL & " where sessionid = '" & agstrSessionID & "'"
     agstrSQL = agstrSQL & " and 作成日時 = '" & agstrSakuseiYMD & "'"
+    agstrSQL = agstrSQL & " and サーバー名 = '" & agstrServerName & "'"
     agstrSQL = agstrSQL & " order by [ID]"
     Select Case cDaoSel2Mem(agstrSQL, agDataTable())
-    Case SQL_NG, SQL_DATA_NONE
-        Call csPutLog("afGetSQL", "SQLが取得できませんでした:" & dbErrDescription, "Err_gmf510")
+    Case SQL_NG
+        Call csPutLog("afGetSQL", "SQL実行エラー:" & dbErrDescription & ":" & agstrSQL, "Err_gmf510")
         Call afUpdWk(9)
         Exit Function
-'    Case SQL_DATA_NONE
-'        agErrMsg_ASPIT = "対象データ情報が存在しません"
-'        Exit Function
+    Case SQL_DATA_NONE
+        Call csPutLog("afGetSQL", "対象データ無し:" & agstrSQL, "Err_gmf510")
+        Call afUpdWk(9)
+        Exit Function
     End Select
     
     afGetSQL = True
@@ -258,6 +266,7 @@ Private Sub afUpdWk(ByRef pSta As Integer)
 '*  戻り値    : なし
 '*  備考      :
 '*  更新履歴  : 2002/05/15 Ver 001 版数を001とする  by 宮城
+'*            : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
 '************************************************************************
 Dim xSql As String
 
@@ -267,6 +276,7 @@ Dim xSql As String
     xSql = xSql & " SET 処理ﾌﾗｸﾞ = " & pSta
     xSql = xSql & " WHERE SESSIONID = '" & agstrSessionID & "'"
     xSql = xSql & " AND 作成日時 = '" & agstrSysDate & "'"
+    xSql = xSql & " AND サーバー名 = '" & agstrServerName & "'"
     If Not (cAdoExecSql(xSql, False)) Then
         Call csPutLog("afUpdWk", dbErrDescription & "　【SQL】" & xSql, "Err_gmf510")
     End If
@@ -288,6 +298,7 @@ Private Function afSetCsv()
 '*            : Rev 12.5.31 【案件No.369】[商奉行] 特別ﾗﾍﾞﾙ置換マスタ対応 by 吉村
 '*            : Rev 12.6.27 ﾒﾆｭｰCD型・桁数変更対応(固定長時のﾒﾆｭｰCD 14⇒8桁 に戻す) by tamura
 '*            : Rev 19.9.27 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
+'*            : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
 '************************************************************************
 Dim xFreefile As Integer
 Dim xCol As Long
@@ -327,7 +338,7 @@ Dim xBikou As String     '備考
     afSetCsv = False
     
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-    Call csPutLog("afSetCsv", "CSV出力", "gmf510", CInt(agLogFlg))
+    Call csPutLog("afSetCsv", "CSV出力開始", "gmf510", CInt(agLogFlg))
     
     'パス存在確認AND作成
     If Dir(xWorkPath, vbDirectory) = "" Then
@@ -339,7 +350,7 @@ Dim xBikou As String     '備考
     xKomokuCnt = UBound(xKomoku, 1)
 
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-    Call csPutLog("afSetCsv", "CSV出力" & xKomokuCnt, "gmf510", CInt(agLogFlg))
+    Call csPutLog("afSetCsv", " - 選択項目数:" & xKomokuCnt, "gmf510", CInt(agLogFlg))
     
     
     'BCPの仕様によりSQLの長さが1023バイトを超える場合は従来の方法をとる
