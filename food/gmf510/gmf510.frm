@@ -41,19 +41,15 @@ Option Base 0
 
 Private agstrSQL As String
 Private agDataTable() As String
-Private agintIndex As Currency
 Private xRs As New Recordset
-Private agTemp As String
 Private apAspitType As Integer
 Private agErrMsg_ASPIT As String
 Private agFileName As String
-Private xPath As String
 Private xWorkPath As String
 Private agstrSelect As String
 Private aglngKigyoCD As Long
 Private agstrSessionID As String
 Private agstrServerName As String
-Private agintFlg As Integer
 Private agstrSakuseiYMD As String
 Private agstrSysDate As String
 Private apintHedOutFlg As Integer       'ﾍｯﾀﾞ出力ﾌﾗｸﾞ
@@ -219,7 +215,6 @@ Private Function afGetData()
     agFileName = agDataTable(COL_TBLNM, 0)
     agstrSelect = agDataTable(COL_SELFIELD, 0)
     apintHedOutFlg = CInt(agDataTable(COL_OUTPUT, 0))
-    xPath = "c:\tempcab\"
     xWorkPath = "c:\tempcab\" & agstrSessionID & agstrSakuseiYMD & "\"
     
     'ﾌｧｲﾙ出力形式
@@ -297,17 +292,10 @@ Private Function afSetCsv()
 '************************************************************************
 Dim xFreefile As Integer
 Dim xCol As Long
-Dim xRow As Long
-Dim xGyostr As String
-Dim xFilelength As Long
 Dim xKomoku() As String
 Dim xKomokuCnt As Integer
-Dim xHed As String
-Dim xKey As String
-Dim xSubKey As String
 Dim xIdx As Long
 
-Dim shell, bcpcmd, cpycmd
 Dim xRs As New Recordset
 Dim xLine As String
 
@@ -347,53 +335,6 @@ Dim xBikou As String     '備考
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("afSetCsv", " - 選択項目数:" & xKomokuCnt, "gmf510", CInt(agLogFlg))
     
-    
-'        'コピー先フリーファイルナンバー取得
-'        xFreefile = FreeFile
-'        'ファイルオープン
-'        Open xWorkPath & agFileName & ".csv" For Binary Access Write As xFreefile
-'        agstrSelect = agstrSelect & "," & Chr(13) & Chr(10)
-'
-'        'ファイルサイズ取得
-'        xFilelength = LOF(xFreefile)
-'        Put xFreefile, xFilelength + 1, agstrSelect
-'
-'
-'        For xRow = 0 To UBound(agDataTable, 2)
-'            xKey = ""
-'            xHed = ""
-'            For xCol = 0 To UBound(agDataTable)
-'                If xCol <= xKomokuCnt Then
-'                    If xCol = 0 Then
-'                        xGyostr = agDataTable(xCol, xRow)
-'                    Else
-'                        xGyostr = xGyostr & "," & agDataTable(xCol, xRow)
-'                    End If
-'                Else
-'                    If xKomokuCnt + 1 = xCol Then
-'                        xKey = agDataTable(xCol, xRow)
-'                    Else
-'                        xHed = xHed & "," & agDataTable(xCol, xRow)
-'                    End If
-'                End If
-'            Next
-'            xGyostr = xGyostr & "," & Chr(13) & Chr(10)
-'            If apintHedOutFlg = 1 Then
-'            'ﾍｯﾀﾞ出力有
-'                If xKey <> xSubKey And xHed <> "" Then
-'                    xHed = Mid(xHed, 2) & "," & Chr(13) & Chr(10)
-'                    'ファイルサイズ取得
-'                    xFilelength = LOF(xFreefile)
-'                    Put xFreefile, xFilelength + 1, xHed
-'                End If
-'                xSubKey = xKey
-'            End If
-'            'ファイルサイズ取得
-'            xFilelength = LOF(xFreefile)
-'            Put xFreefile, xFilelength + 1, xGyostr
-'        Next
-'        Close xFreefile
-        
         'データ取得
         Select Case afDaoOpenRec(agstrSQL, xRs)
         Case SQL_NG
