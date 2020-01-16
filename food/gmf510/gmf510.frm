@@ -73,6 +73,12 @@ Private Const COL_OUTPUT As Integer = 7     'ﾍｯﾀﾞ出力区分
 Private Const COL_CRETIME As Integer = 8    '作成日時
 Private Const COL_TYPEOUTPUT As Integer = 9 'ﾌｧｲﾙ出力形式
 
+' - M_企業仕入先の項目参照用
+Private Enum MKigyoShiiresaki
+    KigyoCD = 0                      '企業CD
+    TenpoShiireTankaSettingKubun = 1 '店舗仕入単価設定区分
+End Enum
+
 Public agLogFlg As String               'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
 
 'CAB圧縮API
@@ -300,9 +306,12 @@ Dim xCol As Long
 Dim xKomoku() As String
 Dim xKomokuCnt As Integer
 Dim xIdx As Long
+Dim xData As Long
+Dim xDisable As Boolean     '空欄をセットするフラグ
 
 Dim xMKigyoShiiresakiData() As String
 Dim xIsExistMKigyoShiiresaki As Boolean 'M_企業仕入先による出力制御
+Dim xKigyoNo As Long
 
 Dim xRs As New Recordset
 Dim xLine As String
@@ -379,33 +388,70 @@ Dim xBikou As String     '備考
         'ファイルオープン
         Open xWorkPath & agFileName & ".csv" For Output Access Write As xFreefile
         
-        'ヘッダ書き込み
+        '-------------------
+        '  ヘッダ部書き込み
+        '-------------------
         If Right(agstrSelect, 1) <> "," Then
             Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName) & ","
         Else
             Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName)
         End If
         
-        If xIsExistMKigyoShiiresaki Then
-            '店舗価格の列番号取得
-            xTenpoColumnNoList = afGetTenpoColumnNoList()
-        Else
-            'ReDim xTenpoColumnNoList(0)
-        End If
+        '-------------------
+        '  データ部書き込み
+        '-------------------
+        '-- データ書き込み前の事前準備 --
+        '店舗価格の列番号リスト取得
+        xTenpoColumnNoList = afGetTenpoColumnNoList()
+        
+        '企業CDの列番号を取得
+        xKigyoNo = afGetTargetColumnNo("企業CD")
         
         'データ書き込み
         Do Until xRs.EOF
+        
             xLine = ""
+            If xKigyoNo > -1 Then
+                xKigyoCd = xRs(xKigyoNo)
+            End If
+            
             For xCol = 0 To xRs.Fields.Count - 1
-'出力列の１列目が空文字の場合のバグ修正　by yamamura  2011/2/28
-                'If xLine = "" Then
+                
+                xDisable = False
+                
+                'M_企業仕入先による空欄セット判定
+                If xIsExistMKigyoShiiresaki Then
+                    For xData = 0 To UBound(xMKigyoShiiresakiData, 2)
+                    
+                        If xKigyoCd = xMKigyoShiiresakiData(MKigyoShiiresaki.KigyoCD, xData) Then
+                            If xMKigyoShiiresakiData(MKigyoShiiresaki.TenpoShiireTankaSettingKubun, xData) = "1" Then
+                                '店舗仕入単価設定区分 = 1:企業設定(業者閲覧不可)の場合
+                                For xIdx = 0 To UBound(xTenpoColumnNoList)
+                                    If xCol = CLng(xTenpoColumnNoList(xIdx)) Then
+                                        '店舗価格の列番号リストにある列は空欄
+                                        xDisable = True
+                                        Exit For
+                                    End If
+                                Next
+                            End If
+                            Exit For
+                        End If
+                        
+                    Next
+                End If
+                
+                '取得データNullによる空欄セット判定
+                If IsNull(xRs(xCol)) Then
+                    xDisable = True
+                End If
+                
                 If xCol = 0 Then
-                    If IsNull(xRs(xCol)) Then
+                    If xDisable Then
                     Else
                         xLine = xRs(xCol)
                     End If
                 Else
-                    If IsNull(xRs(xCol)) Then
+                    If xDisable Then
                         xLine = xLine & ","
                     Else
                         xLine = xLine & "," & xRs.Fields(xCol).Value
@@ -541,13 +587,19 @@ Dim xIsExist As Boolean
         
         '取得対象の企業CDをすべて取得（重複無し）
         Do Until vRs.EOF
-        
+            
+            If xTargetKigyoCD <> "" Then
+                '2回目以降、取得した企業CDで最大要素数を初期化（値維持）
+                ReDim Preserve xKigyoCDList(UBound(Split(xTargetKigyoCD, ",")))
+            End If
             xKigyoCDList = Split(xTargetKigyoCD, ",")
-                
+            
+            '検知済み企業CDかどうかチェック
             xIsExist = False
             For xIdx = 0 To UBound(xKigyoCDList)
                 If xKigyoCDList(xIdx) = CStr(vRs(xKigyoNo)) Then
                     xIsExist = True
+                    Exit For
                 End If
             Next
             
@@ -558,11 +610,8 @@ Dim xIsExist As Boolean
                 Else
                     xTargetKigyoCD = xTargetKigyoCD & "," & vRs(xKigyoNo)
                 End If
-                
-                '検知した企業CDを保持するために最大要素数+1で初期化（値維持）
-                ReDim Preserve xKigyoCDList(UBound(Split(xTargetKigyoCD, ",")) + 1)
-                
             End If
+            
             vRs.MoveNext
         Loop
         
@@ -571,7 +620,7 @@ Dim xIsExist As Boolean
         
         'SQL実行
         xSql = ""
-        xSql = xSql & " SELECT 企業CD, 仕入先CD, 店舗仕入単価設定区分 "
+        xSql = xSql & " SELECT 企業CD, 店舗仕入単価設定区分 "
         xSql = xSql & " FROM M_企業仕入先 WITH(NOLOCK) "
         xSql = xSql & " WHERE 仕入先CD = " & aglngKigyoCD
         xSql = xSql & "   AND 企業CD IN ( " & xTargetKigyoCD & " ) "
@@ -642,7 +691,7 @@ End Function
 Private Function afGetTargetColumnNo(ByVal vName As String) As Long
 '************************************************************************
 '*  関数名    : afGetTargetColumnNo
-'*  機能概要  : 指定した項目名の列番号を取得
+'*  機能概要  : 取得項目における指定した項目名の列番号取得
 '*  引数      : vName      (IN): 指定項目名
 '*  戻り値    : 列番号
 '*  備考      : 存在しない場合 -1 を返す。
