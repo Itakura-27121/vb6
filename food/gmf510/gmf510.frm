@@ -41,13 +41,13 @@ Option Base 0
 
 Private agstrSQL As String
 Private agDataTable() As String
-Private xRs As New Recordset
 Private apAspitType As Integer
 Private agErrMsg_ASPIT As String
 Private agFileName As String
 Private xWorkPath As String
 Private agstrSelect As String
 Private aglngKigyoCD As Long
+Private agintUserType As Integer
 Private agstrSessionID As String
 Private agstrServerName As String
 Private agstrSakuseiYMD As String
@@ -57,7 +57,11 @@ Private apintOutputType As Integer      '出力形式(0:CSV 1:固定長)
 
 Private apstrShiireDateName As String   '仕入日名称
 
-'定数（WM_CSVﾀﾞｳﾝﾛｰﾄﾞの項目参照用）
+'定数
+' - 利用者区分
+Private Const USERTYPE_SHIIRE As Integer = 2
+
+' - WM_CSVﾀﾞｳﾝﾛｰﾄﾞの項目参照用
 Private Const COL_KIGYO As Integer = 0      '企業CD
 Private Const COL_USERTYPE As Integer = 1   '利用者区分
 Private Const COL_SQL As Integer = 2        'SQL文
@@ -206,7 +210,8 @@ Private Function afGetData()
     
     agstrSakuseiYMD = Format(agDataTable(COL_CRETIME, 0), "yyyymmddhhmmss")
     aglngKigyoCD = agDataTable(COL_KIGYO, 0)
-
+    agintUserType = agDataTable(COL_USERTYPE, 0)
+    
     agstrSQL = ""
     For xCnt = 0 To UBound(agDataTable, 2)
         agstrSQL = agstrSQL & Replace(agDataTable(COL_SQL, xCnt), "$", "'")
@@ -296,8 +301,13 @@ Dim xKomoku() As String
 Dim xKomokuCnt As Integer
 Dim xIdx As Long
 
+Dim xMKigyoShiiresakiData() As String
+Dim xIsExistMKigyoShiiresaki As Boolean 'M_企業仕入先による出力制御
+
 Dim xRs As New Recordset
 Dim xLine As String
+
+Dim xTenpoColumnNoList() As String
 
 '固定長 変数
 Dim xKigyoCd As String   '企業CD
@@ -335,9 +345,9 @@ Dim xBikou As String     '備考
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("afSetCsv", " - 選択項目数:" & xKomokuCnt, "gmf510", CInt(agLogFlg))
     
-    '---------------
-    '  データ取得
-    '---------------
+    '-------------------------------
+    '  ダウンロード対象データ取得
+    '-------------------------------
     Select Case afDaoOpenRec(agstrSQL, xRs)
     Case SQL_NG
         Call csPutLog("afGetData", dbErrDescription & "　【SQL】" & agstrSQL, "Err_gmf510")
@@ -350,6 +360,16 @@ Dim xBikou As String     '備考
         GoTo Error_Proc
     End Select
     
+    '---------------------
+    '  マスタデータ取得
+    '---------------------
+    'M_企業仕入先の取得
+    If afSelectMKigyoShiiresaki(xRs, xMKigyoShiiresakiData, xIsExistMKigyoShiiresaki) = False Then
+        Call csPutLog("afGetData", "M_企業仕入先の取得失敗", "Err_gmf510")
+        Call afUpdWk(2)
+        GoTo Error_Proc
+    End If
+    
     'コピー先フリーファイルナンバー取得
     xFreefile = FreeFile
         
@@ -358,6 +378,7 @@ Dim xBikou As String     '備考
     '*** CSV出力の場合 ***
         'ファイルオープン
         Open xWorkPath & agFileName & ".csv" For Output Access Write As xFreefile
+        
         'ヘッダ書き込み
         If Right(agstrSelect, 1) <> "," Then
             Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName) & ","
@@ -365,7 +386,14 @@ Dim xBikou As String     '備考
             Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName)
         End If
         
-        '書き込み開始
+        If xIsExistMKigyoShiiresaki Then
+            '店舗価格の列番号取得
+            xTenpoColumnNoList = afGetTenpoColumnNoList()
+        Else
+            'ReDim xTenpoColumnNoList(0)
+        End If
+        
+        'データ書き込み
         Do Until xRs.EOF
             xLine = ""
             For xCol = 0 To xRs.Fields.Count - 1
@@ -477,6 +505,163 @@ Error_Proc:
     Call csPutLog("afSetCsv", Err.Description, "Err_gmf510")
     Call afDaoCloseRec(xRs)
     
+End Function
+
+Private Function afSelectMKigyoShiiresaki(ByVal vRs As Recordset, ByRef rResult() As String, ByRef rFlg As Boolean) As Boolean
+'************************************************************************
+'*  関数名    : afSelectMKigyoShiiresaki
+'*  機能概要  : M_企業仕入先の取得
+'*  引数      : vRs      (IN): 出力対象のレコードセット
+'*            : rResult (OUT): 取得項目の配列
+'*            : rFlg    (OUT): True M_企業仕入先を取得, False 未取得
+'*  戻り値    : True 成功, False 失敗
+'*  備考      :
+'*  更新履歴  : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
+'************************************************************************
+Dim xResult() As String
+Dim xSql As String
+Dim xIdx As Long
+Dim xKigyoNo As Long
+Dim xTargetKigyoCD As String    'カンマ区切り
+Dim xKigyoCDList() As String    '対象企業CDを保持
+Dim xIsExist As Boolean
+
+    afSelectMKigyoShiiresaki = False
+    
+    rFlg = False
+    
+    '企業CDの要素Noを取得
+    xKigyoNo = afGetTargetColumnNo("企業CD")
+    
+    '仕入先ログオン時かつ、選択項目に企業CDが含まれる場合取得
+    If agintUserType = USERTYPE_SHIIRE And xKigyoNo > -1 Then
+        
+        'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+        Call csPutLog("afSelectMKigyoShiiresaki", "M_企業仕入先の取得", "gmf510", CInt(agLogFlg))
+        
+        '取得対象の企業CDをすべて取得（重複無し）
+        Do Until vRs.EOF
+        
+            xKigyoCDList = Split(xTargetKigyoCD, ",")
+                
+            xIsExist = False
+            For xIdx = 0 To UBound(xKigyoCDList)
+                If xKigyoCDList(xIdx) = CStr(vRs(xKigyoNo)) Then
+                    xIsExist = True
+                End If
+            Next
+            
+            '既に検知された企業CDは追加しない
+            If Not xIsExist Then
+                If xTargetKigyoCD = "" Then
+                    xTargetKigyoCD = vRs(xKigyoNo)
+                Else
+                    xTargetKigyoCD = xTargetKigyoCD & "," & vRs(xKigyoNo)
+                End If
+                
+                '検知した企業CDを保持するために最大要素数+1で初期化（値維持）
+                ReDim Preserve xKigyoCDList(UBound(Split(xTargetKigyoCD, ",")) + 1)
+                
+            End If
+            vRs.MoveNext
+        Loop
+        
+        '先頭へ戻す
+        vRs.MoveFirst
+        
+        'SQL実行
+        xSql = ""
+        xSql = xSql & " SELECT 企業CD, 仕入先CD, 店舗仕入単価設定区分 "
+        xSql = xSql & " FROM M_企業仕入先 WITH(NOLOCK) "
+        xSql = xSql & " WHERE 仕入先CD = " & aglngKigyoCD
+        xSql = xSql & "   AND 企業CD IN ( " & xTargetKigyoCD & " ) "
+        Select Case cDaoSel2Mem(xSql, rResult())
+        Case SQL_NG
+            Call csPutLog("afSelectMKigyoShiiresaki", dbErrDescription & "　【SQL】" & agstrSQL, "Err_gmf510")
+            Exit Function
+        End Select
+        
+        rFlg = True
+        
+    End If
+    
+    afSelectMKigyoShiiresaki = True
+End Function
+
+Private Function afGetTenpoColumnNoList() As String()
+'************************************************************************
+'*  関数名    : afGetTenpoColumnNoList
+'*  機能概要  : 店舗価格の列番号の取得
+'*  引数      : なし
+'*  戻り値    : 店舗価格の列番号の配列
+'*  更新履歴  : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
+'************************************************************************
+Dim xNo As Long
+Dim xTenpoColumnNo As String            'カンマ区切り
+Dim xIdx As Long
+
+Dim xTenpoColumnName(20) As String
+'店舗価格の項目名一覧
+xTenpoColumnName(0) = "店舗伝票合計金額"
+xTenpoColumnName(1) = "店舗伝票外税対象金額"
+xTenpoColumnName(2) = "店舗伝票外税対象金額_標準税率対象"
+xTenpoColumnName(3) = "店舗伝票外税対象金額_軽減税率対象"
+xTenpoColumnName(4) = "店舗伝票外税消費税金額"
+xTenpoColumnName(5) = "店舗伝票外税消費税金額_標準税率対象"
+xTenpoColumnName(6) = "店舗伝票外税消費税金額_軽減税率対象"
+xTenpoColumnName(7) = "店舗伝票内税対象金額"
+xTenpoColumnName(8) = "店舗伝票内税対象金額_標準税率対象"
+xTenpoColumnName(9) = "店舗伝票内税対象金額_軽減税率対象"
+xTenpoColumnName(10) = "店舗伝票内税消費税金額"
+xTenpoColumnName(11) = "店舗伝票内税消費税金額_標準税率対象"
+xTenpoColumnName(12) = "店舗伝票内税消費税金額_軽減税率対象"
+xTenpoColumnName(13) = "店舗伝票非課税対象金額"
+xTenpoColumnName(14) = "店舗伝票税込合計金額"
+xTenpoColumnName(15) = "店舗伝票税込合計金額_標準税率対象"
+xTenpoColumnName(16) = "店舗伝票税込合計金額_軽減税率対象"
+xTenpoColumnName(17) = "店舗売上単価"
+xTenpoColumnName(18) = "店舗売上金額"
+xTenpoColumnName(19) = "店舗仕入単価"
+xTenpoColumnName(20) = "店舗仕入金額"
+    
+    For xIdx = 0 To UBound(xTenpoColumnName)
+        xNo = afGetTargetColumnNo(xTenpoColumnName(xIdx))
+        If xNo > -1 Then
+            If xTenpoColumnNo = "" Then
+                xTenpoColumnNo = xNo
+            Else
+                xTenpoColumnNo = xTenpoColumnNo & "," & xNo
+            End If
+        End If
+    Next
+    
+    afGetTenpoColumnNoList = Split(xTenpoColumnNo, ",")
+
+End Function
+
+Private Function afGetTargetColumnNo(ByVal vName As String) As Long
+'************************************************************************
+'*  関数名    : afGetTargetColumnNo
+'*  機能概要  : 指定した項目名の列番号を取得
+'*  引数      : vName      (IN): 指定項目名
+'*  戻り値    : 列番号
+'*  備考      : 存在しない場合 -1 を返す。
+'*  更新履歴  : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
+'************************************************************************
+Dim xColumnList() As String
+Dim xIdx As Long
+
+    afGetTargetColumnNo = -1
+    
+    ' カンマ区切りで分割して配列に格納後、要素Noを取得
+    xColumnList = Split(agstrSelect, ",")
+    For xIdx = 0 To UBound(xColumnList) - 1
+        If xColumnList(xIdx) = vName Then
+            afGetTargetColumnNo = xIdx
+            Exit For
+        End If
+    Next
+
 End Function
 
 Private Function afDaoOpenRec(pSQL As String, pRs As Recordset) As Integer
