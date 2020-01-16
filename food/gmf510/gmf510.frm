@@ -315,7 +315,7 @@ Dim xLeadTime As String  '発注ﾘｰﾄﾞﾀｲﾑ
 Dim xZeiKbn As String    '消費税区分
 Dim xZeiritsuKbn As String '消費税率区分
 Dim xBikou As String     '備考
-
+    
     On Error GoTo Error_Proc
     
     afSetCsv = False
@@ -331,143 +331,142 @@ Dim xBikou As String     '備考
     
     xKomoku = Split(agstrSelect, ",")
     xKomokuCnt = UBound(xKomoku, 1)
-
+    
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("afSetCsv", " - 選択項目数:" & xKomokuCnt, "gmf510", CInt(agLogFlg))
     
-        'データ取得
-        Select Case afDaoOpenRec(agstrSQL, xRs)
-        Case SQL_NG
-            Call csPutLog("afGetData", dbErrDescription & "　【SQL】" & agstrSQL, "Err_gmf510")
-            Call afUpdWk(2)
-            GoTo Error_Proc
-        Case SQL_DATA_NONE
-            'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-            Call csPutLog("afGetData", "DL対象なし", "gmf510", CInt(agLogFlg))
-            Call afUpdWk(3)
-            GoTo Error_Proc
-        End Select
-        
-        'コピー先フリーファイルナンバー取得
-        xFreefile = FreeFile
+    '---------------
+    '  データ取得
+    '---------------
+    Select Case afDaoOpenRec(agstrSQL, xRs)
+    Case SQL_NG
+        Call csPutLog("afGetData", dbErrDescription & "　【SQL】" & agstrSQL, "Err_gmf510")
+        Call afUpdWk(2)
+        GoTo Error_Proc
+    Case SQL_DATA_NONE
+        'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+        Call csPutLog("afGetData", "DL対象なし", "gmf510", CInt(agLogFlg))
+        Call afUpdWk(3)
+        GoTo Error_Proc
+    End Select
+    
+    'コピー先フリーファイルナンバー取得
+    xFreefile = FreeFile
         
 'chg sta Rev 10.12.9
-        If apintOutputType <> 1 Then
+    If apintOutputType <> 1 Then
     '*** CSV出力の場合 ***
-            'ファイルオープン
-            Open xWorkPath & agFileName & ".csv" For Output Access Write As xFreefile
-            'ヘッダ書き込み
-            If Right(agstrSelect, 1) <> "," Then
-                Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName) & ","
-            Else
-                Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName)
-            End If
-            
-            '書き込み開始
-            Do Until xRs.EOF
-                xLine = ""
-                For xCol = 0 To xRs.Fields.Count - 1
+        'ファイルオープン
+        Open xWorkPath & agFileName & ".csv" For Output Access Write As xFreefile
+        'ヘッダ書き込み
+        If Right(agstrSelect, 1) <> "," Then
+            Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName) & ","
+        Else
+            Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName)
+        End If
+        
+        '書き込み開始
+        Do Until xRs.EOF
+            xLine = ""
+            For xCol = 0 To xRs.Fields.Count - 1
 '出力列の１列目が空文字の場合のバグ修正　by yamamura  2011/2/28
-'                    If xLine = "" Then
-                    If xCol = 0 Then
-                        If IsNull(xRs(xCol)) Then
-                        Else
-                            xLine = xRs(xCol)
-                        End If
+                'If xLine = "" Then
+                If xCol = 0 Then
+                    If IsNull(xRs(xCol)) Then
                     Else
-                        If IsNull(xRs(xCol)) Then
-                            xLine = xLine & ","
-                        Else
-                            xLine = xLine & "," & xRs.Fields(xCol).Value
-                        End If
+                        xLine = xRs(xCol)
                     End If
-                Next xCol
-                If Right(agstrSelect, 1) <> "," Then
-                    xLine = xLine & ","
+                Else
+                    If IsNull(xRs(xCol)) Then
+                        xLine = xLine & ","
+                    Else
+                        xLine = xLine & "," & xRs.Fields(xCol).Value
+                    End If
                 End If
+            Next xCol
+            If Right(agstrSelect, 1) <> "," Then
+                xLine = xLine & ","
+            End If
+            '1行書き込み
+            Print #xFreefile, xLine
+    
+            xRs.MoveNext
+        Loop
+    Else
+    '*** 固定長出力の場合 ***
+        'ファイルオープン
+        Open xWorkPath & agFileName & ".csv" For Output Access Write As xFreefile
+        'ヘッダが存在したらヘッダ書き込み
+        If agstrSelect <> "" Then
+            Print #xFreefile, agstrSelect
+        End If
+        
+        '書き込み開始
+        xIdx = 1
+        '企業CD,店舗CD,備考は固定
+        xKigyoCd = afSetKoteicho(aglngKigyoCD, 8, 0, 0) '企業CD
+        xTenpoCd = afSetKoteicho(CStr(xRs(9)), 4, 0, 0) '店舗CD
+        xBikou = afSetKoteicho(" ", 23, 1, 1)           '備考
+        Do Until xRs.EOF
+            xLine = ""
+            '項目数が11であることのﾁｪｯｸ
+            If xRs.Fields.Count = 11 Then
+                'xMenuCd = afSetKoteicho(CStr(xRs(2)), 14, 0, 0)
+                xMenuCd = afSetKoteicho(CStr(xRs(2)), 8, 0, 0)
+                If xIdx = CLng(xMenuCd) Then
+                '※ﾃｰﾌﾞﾙにﾃﾞｰﾀ有※
+                    xYoyaku = afSetKoteicho(CStr(Replace(xRs(0), "/", "")), 8, 0, 0)
+                    xBumonCd = afSetKoteicho(CStr(xRs(1)), 4, 0, 0)
+                    xMenuNm = afSetKoteicho(CStr(xRs(3)), 50, 1, 1)
+                    xBaika = afSetKoteicho(CStr(xRs(4)), 8, 0, 0)
+                    xGenka = afSetKoteicho(CStr(xRs(5)), 8, 0, 0)
+                    '原価率を整数と小数に分割
+                    xRitsu = Split(CStr(xRs(6)), ".")
+                    If UBound(xRitsu, 1) = -1 Then
+                        xIntRitsu = "000"
+                        xDecRitsu = "00"
+                    ElseIf UBound(xRitsu, 1) = 0 Then
+                        xIntRitsu = afSetKoteicho(CStr(xRitsu(0)), 3, 0, 0)
+                        xDecRitsu = "00"
+                    Else
+                        xIntRitsu = afSetKoteicho(CStr(xRitsu(0)), 3, 0, 0)
+                        xDecRitsu = afSetKoteicho(CStr(xRitsu(1)), 2, 0, 1)
+                    End If
+                    xLeadTime = afSetKoteicho(CStr(xRs(7)), 1, 0, 0)
+                    xZeiKbn = afSetKoteicho(CStr(xRs(8)), 1, 0, 0)
+                    xZeiritsuKbn = afSetKoteicho(CStr(xRs(9)), 1, 0, 0)
+                    
+                    xRs.MoveNext
+                Else
+                '※ﾃｰﾌﾞﾙにﾃﾞｰﾀ無→空ﾃﾞｰﾀ・空ﾒﾆｭｰCDを出力※
+                    xYoyaku = afSetKoteicho("0", 8, 0, 0)
+                    xBumonCd = afSetKoteicho("0", 4, 0, 0)
+                    'xMenuCd = afSetKoteicho(CStr(xIdx), 14, 0, 0)
+                    xMenuCd = afSetKoteicho(CStr(xIdx), 8, 0, 0)
+                    xMenuNm = afSetKoteicho(" ", 50, 1, 1)
+                    xBaika = afSetKoteicho("0", 8, 0, 0)
+                    xGenka = afSetKoteicho("0", 8, 0, 0)
+                    xIntRitsu = afSetKoteicho("0", 3, 0, 0)
+                    xDecRitsu = afSetKoteicho("0", 2, 0, 1)
+                    xLeadTime = afSetKoteicho("0", 1, 0, 0)
+                    xZeiKbn = afSetKoteicho("0", 1, 0, 0)
+                    xZeiritsuKbn = afSetKoteicho("0", 1, 0, 0)
+                End If
+                xLine = xKigyoCd & "," & xTenpoCd & "," & xYoyaku & "," & xBumonCd & "," & xMenuCd & "," & _
+                        xMenuNm & "," & xBaika & "," & xGenka & "," & xIntRitsu & xDecRitsu & "," & _
+                        xLeadTime & "," & xZeiKbn & "," & xZeiritsuKbn & "," & xBikou
+                        
                 '1行書き込み
                 Print #xFreefile, xLine
-    
-                xRs.MoveNext
-            Loop
-        Else
-    '*** 固定長出力の場合 ***
-            'ファイルオープン
-            Open xWorkPath & agFileName & ".csv" For Output Access Write As xFreefile
-            'ヘッダが存在したらヘッダ書き込み
-            If agstrSelect <> "" Then
-                Print #xFreefile, agstrSelect
+                xIdx = xIdx + 1
             End If
-            
-            '書き込み開始
-            xIdx = 1
-            '企業CD,店舗CD,備考は固定
-            xKigyoCd = afSetKoteicho(aglngKigyoCD, 8, 0, 0) '企業CD
-            xTenpoCd = afSetKoteicho(CStr(xRs(9)), 4, 0, 0) '店舗CD
-            xBikou = afSetKoteicho(" ", 23, 1, 1)           '備考
-            Do Until xRs.EOF
-                xLine = ""
-                '項目数が11であることのﾁｪｯｸ
-                If xRs.Fields.Count = 11 Then
-                    'xMenuCd = afSetKoteicho(CStr(xRs(2)), 14, 0, 0)
-                    xMenuCd = afSetKoteicho(CStr(xRs(2)), 8, 0, 0)
-                    If xIdx = CLng(xMenuCd) Then
-                    '※ﾃｰﾌﾞﾙにﾃﾞｰﾀ有※
-                        xYoyaku = afSetKoteicho(CStr(Replace(xRs(0), "/", "")), 8, 0, 0)
-                        xBumonCd = afSetKoteicho(CStr(xRs(1)), 4, 0, 0)
-                        xMenuNm = afSetKoteicho(CStr(xRs(3)), 50, 1, 1)
-                        xBaika = afSetKoteicho(CStr(xRs(4)), 8, 0, 0)
-                        xGenka = afSetKoteicho(CStr(xRs(5)), 8, 0, 0)
-                        '原価率を整数と小数に分割
-                        xRitsu = Split(CStr(xRs(6)), ".")
-                        If UBound(xRitsu, 1) = -1 Then
-                            xIntRitsu = "000"
-                            xDecRitsu = "00"
-                        ElseIf UBound(xRitsu, 1) = 0 Then
-                            xIntRitsu = afSetKoteicho(CStr(xRitsu(0)), 3, 0, 0)
-                            xDecRitsu = "00"
-                        Else
-                            xIntRitsu = afSetKoteicho(CStr(xRitsu(0)), 3, 0, 0)
-                            xDecRitsu = afSetKoteicho(CStr(xRitsu(1)), 2, 0, 1)
-                        End If
-                        xLeadTime = afSetKoteicho(CStr(xRs(7)), 1, 0, 0)
-                        xZeiKbn = afSetKoteicho(CStr(xRs(8)), 1, 0, 0)
-                        xZeiritsuKbn = afSetKoteicho(CStr(xRs(9)), 1, 0, 0)
-                        
-                        xRs.MoveNext
-                    Else
-                    '※ﾃｰﾌﾞﾙにﾃﾞｰﾀ無→空ﾃﾞｰﾀ・空ﾒﾆｭｰCDを出力※
-                        xYoyaku = afSetKoteicho("0", 8, 0, 0)
-                        xBumonCd = afSetKoteicho("0", 4, 0, 0)
-                        'xMenuCd = afSetKoteicho(CStr(xIdx), 14, 0, 0)
-                        xMenuCd = afSetKoteicho(CStr(xIdx), 8, 0, 0)
-                        xMenuNm = afSetKoteicho(" ", 50, 1, 1)
-                        xBaika = afSetKoteicho("0", 8, 0, 0)
-                        xGenka = afSetKoteicho("0", 8, 0, 0)
-                        xIntRitsu = afSetKoteicho("0", 3, 0, 0)
-                        xDecRitsu = afSetKoteicho("0", 2, 0, 1)
-                        xLeadTime = afSetKoteicho("0", 1, 0, 0)
-                        xZeiKbn = afSetKoteicho("0", 1, 0, 0)
-                        xZeiritsuKbn = afSetKoteicho("0", 1, 0, 0)
-                    End If
-                    xLine = xKigyoCd & "," & xTenpoCd & "," & xYoyaku & "," & xBumonCd & "," & xMenuCd & "," & _
-                            xMenuNm & "," & xBaika & "," & xGenka & "," & xIntRitsu & xDecRitsu & "," & _
-                            xLeadTime & "," & xZeiKbn & "," & xZeiritsuKbn & "," & xBikou
-                            
-                    '1行書き込み
-                    Print #xFreefile, xLine
-                    xIdx = xIdx + 1
-                End If
-            Loop
-
-        End If
-
-'chg end Rev 10.12.9
-        
-        'クローズ
-        Close xFreefile
-        Call afDaoCloseRec(xRs)
+        Loop
+    End If
     
+'chg end Rev 10.12.9
+    'クローズ
+    Close xFreefile
+    Call afDaoCloseRec(xRs)
     
     afSetCsv = True
     
