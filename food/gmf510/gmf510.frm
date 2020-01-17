@@ -41,7 +41,6 @@ Option Base 0
 
 Private agstrSQL As String
 Private agDataTable() As String
-Private xRs As New Recordset
 Private apAspitType As Integer
 Private agErrMsg_ASPIT As String
 Private agFileName As String
@@ -59,15 +58,14 @@ Private apstrShiireDateName As String   '仕入日名称
 
 '定数（WM_CSVﾀﾞｳﾝﾛｰﾄﾞの項目参照用）
 Private Const COL_KIGYO As Integer = 0      '企業CD
-Private Const COL_USERTYPE As Integer = 1   '利用者区分
-Private Const COL_SQL As Integer = 2        'SQL文
-Private Const COL_FLG As Integer = 3        '処理ﾌﾗｸﾞ
-Private Const COL_TBLNM As Integer = 4      'ﾃｰﾌﾞﾙ名称
-Private Const COL_SELFIELD As Integer = 5   '選択項目
-Private Const COL_ID As Integer = 6         'ID
-Private Const COL_OUTPUT As Integer = 7     'ﾍｯﾀﾞ出力区分
-Private Const COL_CRETIME As Integer = 8    '作成日時
-Private Const COL_TYPEOUTPUT As Integer = 9 'ﾌｧｲﾙ出力形式
+Private Const COL_SQL As Integer = 1        'SQL文
+Private Const COL_FLG As Integer = 2        '処理ﾌﾗｸﾞ
+Private Const COL_TBLNM As Integer = 3      'ﾃｰﾌﾞﾙ名称
+Private Const COL_SELFIELD As Integer = 4   '選択項目
+Private Const COL_ID As Integer = 5         'ID
+Private Const COL_OUTPUT As Integer = 6     'ﾍｯﾀﾞ出力区分
+Private Const COL_CRETIME As Integer = 7    '作成日時
+Private Const COL_TYPEOUTPUT As Integer = 8 'ﾌｧｲﾙ出力形式
 
 Public agLogFlg As String               'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
 
@@ -157,7 +155,7 @@ Private Function afGetSQL()
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("afGetSQL", "SQL取得", "gmf510", CInt(agLogFlg))
     
-    agstrSQL = "select 企業CD,利用者区分,SQL文,処理ﾌﾗｸﾞ,ﾃｰﾌﾞﾙ名称,選択項目,ID,ﾍｯﾀﾞ出力区分,作成日時,ﾌｧｲﾙ出力形式"
+    agstrSQL = "select 企業CD,SQL文,処理ﾌﾗｸﾞ,ﾃｰﾌﾞﾙ名称,選択項目,ID,ﾍｯﾀﾞ出力区分,作成日時,ﾌｧｲﾙ出力形式"
     agstrSQL = agstrSQL & " from WM_CSVﾀﾞｳﾝﾛｰﾄﾞ"
     agstrSQL = agstrSQL & " where sessionid = '" & agstrSessionID & "'"
     agstrSQL = agstrSQL & " and 作成日時 = '" & agstrSakuseiYMD & "'"
