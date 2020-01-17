@@ -41,13 +41,13 @@ Option Base 0
 
 Private agstrSQL As String
 Private agDataTable() As String
+Private xRs As New Recordset
 Private apAspitType As Integer
 Private agErrMsg_ASPIT As String
 Private agFileName As String
 Private xWorkPath As String
 Private agstrSelect As String
 Private aglngKigyoCD As Long
-Private agintUserType As Integer
 Private agstrSessionID As String
 Private agstrServerName As String
 Private agstrSakuseiYMD As String
@@ -57,11 +57,7 @@ Private apintOutputType As Integer      '出力形式(0:CSV 1:固定長)
 
 Private apstrShiireDateName As String   '仕入日名称
 
-'定数
-' - 利用者区分
-Private Const USERTYPE_SHIIRE As Integer = 2
-
-' - WM_CSVﾀﾞｳﾝﾛｰﾄﾞの項目参照用
+'定数（WM_CSVﾀﾞｳﾝﾛｰﾄﾞの項目参照用）
 Private Const COL_KIGYO As Integer = 0      '企業CD
 Private Const COL_USERTYPE As Integer = 1   '利用者区分
 Private Const COL_SQL As Integer = 2        'SQL文
@@ -72,12 +68,6 @@ Private Const COL_ID As Integer = 6         'ID
 Private Const COL_OUTPUT As Integer = 7     'ﾍｯﾀﾞ出力区分
 Private Const COL_CRETIME As Integer = 8    '作成日時
 Private Const COL_TYPEOUTPUT As Integer = 9 'ﾌｧｲﾙ出力形式
-
-' - M_企業仕入先の項目参照用
-Private Enum MKigyoShiiresaki
-    KigyoCD = 0                      '企業CD
-    TenpoShiireTankaSettingKubun = 1 '店舗仕入単価設定区分
-End Enum
 
 Public agLogFlg As String               'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
 
@@ -216,7 +206,6 @@ Private Function afGetData()
     
     agstrSakuseiYMD = Format(agDataTable(COL_CRETIME, 0), "yyyymmddhhmmss")
     aglngKigyoCD = agDataTable(COL_KIGYO, 0)
-    agintUserType = agDataTable(COL_USERTYPE, 0)
     
     agstrSQL = ""
     For xCnt = 0 To UBound(agDataTable, 2)
@@ -306,17 +295,9 @@ Dim xCol As Long
 Dim xKomoku() As String
 Dim xKomokuCnt As Integer
 Dim xIdx As Long
-Dim xData As Long
-Dim xDisable As Boolean     '空欄をセットするフラグ
-
-Dim xMKigyoShiiresakiData() As String
-Dim xIsExistMKigyoShiiresaki As Boolean 'M_企業仕入先による出力制御
-Dim xKigyoNo As Long
 
 Dim xRs As New Recordset
 Dim xLine As String
-
-Dim xTenpoColumnNoList() As String
 
 '固定長 変数
 Dim xKigyoCd As String   '企業CD
@@ -353,194 +334,140 @@ Dim xBikou As String     '備考
     
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("afSetCsv", " - 選択項目数:" & xKomokuCnt, "gmf510", CInt(agLogFlg))
-    
-    '-------------------------------
-    '  ダウンロード対象データ取得
-    '-------------------------------
-    Select Case afDaoOpenRec(agstrSQL, xRs)
-    Case SQL_NG
-        Call csPutLog("afGetData", dbErrDescription & "　【SQL】" & agstrSQL, "Err_gmf510")
-        Call afUpdWk(2)
-        GoTo Error_Proc
-    Case SQL_DATA_NONE
-        'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-        Call csPutLog("afGetData", "DL対象なし", "gmf510", CInt(agLogFlg))
-        Call afUpdWk(3)
-        GoTo Error_Proc
-    End Select
-    
-    '---------------------
-    '  マスタデータ取得
-    '---------------------
-    'M_企業仕入先の取得
-    If afSelectMKigyoShiiresaki(xRs, xMKigyoShiiresakiData, xIsExistMKigyoShiiresaki) = False Then
-        Call csPutLog("afGetData", "M_企業仕入先の取得失敗", "Err_gmf510")
-        Call afUpdWk(2)
-        GoTo Error_Proc
-    End If
-    
-    'コピー先フリーファイルナンバー取得
-    xFreefile = FreeFile
+        
+        'データ取得
+        Select Case afDaoOpenRec(agstrSQL, xRs)
+        Case SQL_NG
+            Call csPutLog("afGetData", dbErrDescription & "　【SQL】" & agstrSQL, "Err_gmf510")
+            Call afUpdWk(2)
+            GoTo Error_Proc
+        Case SQL_DATA_NONE
+            'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+            Call csPutLog("afGetData", "DL対象なし", "gmf510", CInt(agLogFlg))
+            Call afUpdWk(3)
+            GoTo Error_Proc
+        End Select
+        
+        'コピー先フリーファイルナンバー取得
+        xFreefile = FreeFile
         
 'chg sta Rev 10.12.9
-    If apintOutputType <> 1 Then
+        If apintOutputType <> 1 Then
     '*** CSV出力の場合 ***
-        'ファイルオープン
-        Open xWorkPath & agFileName & ".csv" For Output Access Write As xFreefile
-        
-        '-------------------
-        '  ヘッダ部書き込み
-        '-------------------
-        If Right(agstrSelect, 1) <> "," Then
-            Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName) & ","
-        Else
-            Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName)
-        End If
-        
-        '-------------------
-        '  データ部書き込み
-        '-------------------
-        '-- データ書き込み前の事前準備 --
-        '店舗価格の列番号リスト取得
-        xTenpoColumnNoList = afGetTenpoColumnNoList()
-        
-        '企業CDの列番号を取得
-        xKigyoNo = afGetTargetColumnNo("企業CD")
-        
-        'データ書き込み
-        Do Until xRs.EOF
-        
-            xLine = ""
-            If xKigyoNo > -1 Then
-                xKigyoCd = xRs(xKigyoNo)
+            'ファイルオープン
+            Open xWorkPath & agFileName & ".csv" For Output Access Write As xFreefile
+            'ヘッダ書き込み
+            If Right(agstrSelect, 1) <> "," Then
+                Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName) & ","
+            Else
+                Print #xFreefile, Replace(agstrSelect, "仕入日", apstrShiireDateName)
             End If
             
-            For xCol = 0 To xRs.Fields.Count - 1
-                
-                xDisable = False
-                
-                'M_企業仕入先による空欄セット判定
-                If xIsExistMKigyoShiiresaki Then
-                    For xData = 0 To UBound(xMKigyoShiiresakiData, 2)
-                    
-                        If xKigyoCd = xMKigyoShiiresakiData(MKigyoShiiresaki.KigyoCD, xData) Then
-                            If xMKigyoShiiresakiData(MKigyoShiiresaki.TenpoShiireTankaSettingKubun, xData) = "1" Then
-                                '店舗仕入単価設定区分 = 1:企業設定(業者閲覧不可)の場合
-                                For xIdx = 0 To UBound(xTenpoColumnNoList)
-                                    If xCol = CLng(xTenpoColumnNoList(xIdx)) Then
-                                        '店舗価格の列番号リストにある列は空欄
-                                        xDisable = True
-                                        Exit For
-                                    End If
-                                Next
-                            End If
-                            Exit For
+            '書き込み開始
+            Do Until xRs.EOF
+                xLine = ""
+                For xCol = 0 To xRs.Fields.Count - 1
+'出力列の１列目が空文字の場合のバグ修正　by yamamura  2011/2/28
+'                    If xLine = "" Then
+                    If xCol = 0 Then
+                        If IsNull(xRs(xCol)) Then
+                        Else
+                            xLine = xRs(xCol)
                         End If
-                        
-                    Next
-                End If
-                
-                '取得データNullによる空欄セット判定
-                If IsNull(xRs(xCol)) Then
-                    xDisable = True
-                End If
-                
-                If xCol = 0 Then
-                    If xDisable Then
                     Else
-                        xLine = xRs(xCol)
+                        If IsNull(xRs(xCol)) Then
+                            xLine = xLine & ","
+                        Else
+                            xLine = xLine & "," & xRs.Fields(xCol).Value
+                        End If
                     End If
-                Else
-                    If xDisable Then
-                        xLine = xLine & ","
-                    Else
-                        xLine = xLine & "," & xRs.Fields(xCol).Value
-                    End If
+                Next xCol
+                If Right(agstrSelect, 1) <> "," Then
+                    xLine = xLine & ","
                 End If
-            Next xCol
-            If Right(agstrSelect, 1) <> "," Then
-                xLine = xLine & ","
-            End If
-            '1行書き込み
-            Print #xFreefile, xLine
-    
-            xRs.MoveNext
-        Loop
-    Else
-    '*** 固定長出力の場合 ***
-        'ファイルオープン
-        Open xWorkPath & agFileName & ".csv" For Output Access Write As xFreefile
-        'ヘッダが存在したらヘッダ書き込み
-        If agstrSelect <> "" Then
-            Print #xFreefile, agstrSelect
-        End If
-        
-        '書き込み開始
-        xIdx = 1
-        '企業CD,店舗CD,備考は固定
-        xKigyoCd = afSetKoteicho(aglngKigyoCD, 8, 0, 0) '企業CD
-        xTenpoCd = afSetKoteicho(CStr(xRs(9)), 4, 0, 0) '店舗CD
-        xBikou = afSetKoteicho(" ", 23, 1, 1)           '備考
-        Do Until xRs.EOF
-            xLine = ""
-            '項目数が11であることのﾁｪｯｸ
-            If xRs.Fields.Count = 11 Then
-                'xMenuCd = afSetKoteicho(CStr(xRs(2)), 14, 0, 0)
-                xMenuCd = afSetKoteicho(CStr(xRs(2)), 8, 0, 0)
-                If xIdx = CLng(xMenuCd) Then
-                '※ﾃｰﾌﾞﾙにﾃﾞｰﾀ有※
-                    xYoyaku = afSetKoteicho(CStr(Replace(xRs(0), "/", "")), 8, 0, 0)
-                    xBumonCd = afSetKoteicho(CStr(xRs(1)), 4, 0, 0)
-                    xMenuNm = afSetKoteicho(CStr(xRs(3)), 50, 1, 1)
-                    xBaika = afSetKoteicho(CStr(xRs(4)), 8, 0, 0)
-                    xGenka = afSetKoteicho(CStr(xRs(5)), 8, 0, 0)
-                    '原価率を整数と小数に分割
-                    xRitsu = Split(CStr(xRs(6)), ".")
-                    If UBound(xRitsu, 1) = -1 Then
-                        xIntRitsu = "000"
-                        xDecRitsu = "00"
-                    ElseIf UBound(xRitsu, 1) = 0 Then
-                        xIntRitsu = afSetKoteicho(CStr(xRitsu(0)), 3, 0, 0)
-                        xDecRitsu = "00"
-                    Else
-                        xIntRitsu = afSetKoteicho(CStr(xRitsu(0)), 3, 0, 0)
-                        xDecRitsu = afSetKoteicho(CStr(xRitsu(1)), 2, 0, 1)
-                    End If
-                    xLeadTime = afSetKoteicho(CStr(xRs(7)), 1, 0, 0)
-                    xZeiKbn = afSetKoteicho(CStr(xRs(8)), 1, 0, 0)
-                    xZeiritsuKbn = afSetKoteicho(CStr(xRs(9)), 1, 0, 0)
-                    
-                    xRs.MoveNext
-                Else
-                '※ﾃｰﾌﾞﾙにﾃﾞｰﾀ無→空ﾃﾞｰﾀ・空ﾒﾆｭｰCDを出力※
-                    xYoyaku = afSetKoteicho("0", 8, 0, 0)
-                    xBumonCd = afSetKoteicho("0", 4, 0, 0)
-                    'xMenuCd = afSetKoteicho(CStr(xIdx), 14, 0, 0)
-                    xMenuCd = afSetKoteicho(CStr(xIdx), 8, 0, 0)
-                    xMenuNm = afSetKoteicho(" ", 50, 1, 1)
-                    xBaika = afSetKoteicho("0", 8, 0, 0)
-                    xGenka = afSetKoteicho("0", 8, 0, 0)
-                    xIntRitsu = afSetKoteicho("0", 3, 0, 0)
-                    xDecRitsu = afSetKoteicho("0", 2, 0, 1)
-                    xLeadTime = afSetKoteicho("0", 1, 0, 0)
-                    xZeiKbn = afSetKoteicho("0", 1, 0, 0)
-                    xZeiritsuKbn = afSetKoteicho("0", 1, 0, 0)
-                End If
-                xLine = xKigyoCd & "," & xTenpoCd & "," & xYoyaku & "," & xBumonCd & "," & xMenuCd & "," & _
-                        xMenuNm & "," & xBaika & "," & xGenka & "," & xIntRitsu & xDecRitsu & "," & _
-                        xLeadTime & "," & xZeiKbn & "," & xZeiritsuKbn & "," & xBikou
-                        
                 '1行書き込み
                 Print #xFreefile, xLine
-                xIdx = xIdx + 1
-            End If
-        Loop
-    End If
     
+                xRs.MoveNext
+            Loop
+        Else
+    '*** 固定長出力の場合 ***
+            'ファイルオープン
+            Open xWorkPath & agFileName & ".csv" For Output Access Write As xFreefile
+            'ヘッダが存在したらヘッダ書き込み
+            If agstrSelect <> "" Then
+                Print #xFreefile, agstrSelect
+            End If
+            
+            '書き込み開始
+            xIdx = 1
+            '企業CD,店舗CD,備考は固定
+            xKigyoCd = afSetKoteicho(aglngKigyoCD, 8, 0, 0) '企業CD
+            xTenpoCd = afSetKoteicho(CStr(xRs(9)), 4, 0, 0) '店舗CD
+            xBikou = afSetKoteicho(" ", 23, 1, 1)           '備考
+            Do Until xRs.EOF
+                xLine = ""
+                '項目数が11であることのﾁｪｯｸ
+                If xRs.Fields.Count = 11 Then
+                    'xMenuCd = afSetKoteicho(CStr(xRs(2)), 14, 0, 0)
+                    xMenuCd = afSetKoteicho(CStr(xRs(2)), 8, 0, 0)
+                    If xIdx = CLng(xMenuCd) Then
+                    '※ﾃｰﾌﾞﾙにﾃﾞｰﾀ有※
+                        xYoyaku = afSetKoteicho(CStr(Replace(xRs(0), "/", "")), 8, 0, 0)
+                        xBumonCd = afSetKoteicho(CStr(xRs(1)), 4, 0, 0)
+                        xMenuNm = afSetKoteicho(CStr(xRs(3)), 50, 1, 1)
+                        xBaika = afSetKoteicho(CStr(xRs(4)), 8, 0, 0)
+                        xGenka = afSetKoteicho(CStr(xRs(5)), 8, 0, 0)
+                        '原価率を整数と小数に分割
+                        xRitsu = Split(CStr(xRs(6)), ".")
+                        If UBound(xRitsu, 1) = -1 Then
+                            xIntRitsu = "000"
+                            xDecRitsu = "00"
+                        ElseIf UBound(xRitsu, 1) = 0 Then
+                            xIntRitsu = afSetKoteicho(CStr(xRitsu(0)), 3, 0, 0)
+                            xDecRitsu = "00"
+                        Else
+                            xIntRitsu = afSetKoteicho(CStr(xRitsu(0)), 3, 0, 0)
+                            xDecRitsu = afSetKoteicho(CStr(xRitsu(1)), 2, 0, 1)
+                        End If
+                        xLeadTime = afSetKoteicho(CStr(xRs(7)), 1, 0, 0)
+                        xZeiKbn = afSetKoteicho(CStr(xRs(8)), 1, 0, 0)
+                        xZeiritsuKbn = afSetKoteicho(CStr(xRs(9)), 1, 0, 0)
+                        
+                        xRs.MoveNext
+                    Else
+                    '※ﾃｰﾌﾞﾙにﾃﾞｰﾀ無→空ﾃﾞｰﾀ・空ﾒﾆｭｰCDを出力※
+                        xYoyaku = afSetKoteicho("0", 8, 0, 0)
+                        xBumonCd = afSetKoteicho("0", 4, 0, 0)
+                        'xMenuCd = afSetKoteicho(CStr(xIdx), 14, 0, 0)
+                        xMenuCd = afSetKoteicho(CStr(xIdx), 8, 0, 0)
+                        xMenuNm = afSetKoteicho(" ", 50, 1, 1)
+                        xBaika = afSetKoteicho("0", 8, 0, 0)
+                        xGenka = afSetKoteicho("0", 8, 0, 0)
+                        xIntRitsu = afSetKoteicho("0", 3, 0, 0)
+                        xDecRitsu = afSetKoteicho("0", 2, 0, 1)
+                        xLeadTime = afSetKoteicho("0", 1, 0, 0)
+                        xZeiKbn = afSetKoteicho("0", 1, 0, 0)
+                        xZeiritsuKbn = afSetKoteicho("0", 1, 0, 0)
+                    End If
+                    xLine = xKigyoCd & "," & xTenpoCd & "," & xYoyaku & "," & xBumonCd & "," & xMenuCd & "," & _
+                            xMenuNm & "," & xBaika & "," & xGenka & "," & xIntRitsu & xDecRitsu & "," & _
+                            xLeadTime & "," & xZeiKbn & "," & xZeiritsuKbn & "," & xBikou
+                            
+                    '1行書き込み
+                    Print #xFreefile, xLine
+                    xIdx = xIdx + 1
+                End If
+            Loop
+
+        End If
+
 'chg end Rev 10.12.9
-    'クローズ
-    Close xFreefile
-    Call afDaoCloseRec(xRs)
+        
+        'クローズ
+        Close xFreefile
+        Call afDaoCloseRec(xRs)
+    
     
     afSetCsv = True
     
@@ -551,166 +478,6 @@ Error_Proc:
     Call csPutLog("afSetCsv", Err.Description, "Err_gmf510")
     Call afDaoCloseRec(xRs)
     
-End Function
-
-Private Function afSelectMKigyoShiiresaki(ByVal vRs As Recordset, ByRef rResult() As String, ByRef rFlg As Boolean) As Boolean
-'************************************************************************
-'*  関数名    : afSelectMKigyoShiiresaki
-'*  機能概要  : M_企業仕入先の取得
-'*  引数      : vRs      (IN): 出力対象のレコードセット
-'*            : rResult (OUT): 取得項目の配列
-'*            : rFlg    (OUT): True M_企業仕入先を取得, False 未取得
-'*  戻り値    : True 成功, False 失敗
-'*  備考      :
-'*  更新履歴  : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
-'************************************************************************
-Dim xResult() As String
-Dim xSql As String
-Dim xIdx As Long
-Dim xKigyoNo As Long
-Dim xTargetKigyoCD As String    'カンマ区切り
-Dim xKigyoCDList() As String    '対象企業CDを保持
-Dim xIsExist As Boolean
-
-    afSelectMKigyoShiiresaki = False
-    
-    rFlg = False
-    
-    '企業CDの要素Noを取得
-    xKigyoNo = afGetTargetColumnNo("企業CD")
-    
-    '仕入先ログオン時かつ、選択項目に企業CDが含まれる場合取得
-    If agintUserType = USERTYPE_SHIIRE And xKigyoNo > -1 Then
-        
-        'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-        Call csPutLog("afSelectMKigyoShiiresaki", "M_企業仕入先の取得", "gmf510", CInt(agLogFlg))
-        
-        '取得対象の企業CDをすべて取得（重複無し）
-        Do Until vRs.EOF
-            
-            If xTargetKigyoCD <> "" Then
-                '2回目以降、取得した企業CDで最大要素数を初期化（値維持）
-                ReDim Preserve xKigyoCDList(UBound(Split(xTargetKigyoCD, ",")))
-            End If
-            xKigyoCDList = Split(xTargetKigyoCD, ",")
-            
-            '検知済み企業CDかどうかチェック
-            xIsExist = False
-            For xIdx = 0 To UBound(xKigyoCDList)
-                If xKigyoCDList(xIdx) = CStr(vRs(xKigyoNo)) Then
-                    xIsExist = True
-                    Exit For
-                End If
-            Next
-            
-            '既に検知された企業CDは追加しない
-            If Not xIsExist Then
-                If xTargetKigyoCD = "" Then
-                    xTargetKigyoCD = vRs(xKigyoNo)
-                Else
-                    xTargetKigyoCD = xTargetKigyoCD & "," & vRs(xKigyoNo)
-                End If
-            End If
-            
-            vRs.MoveNext
-        Loop
-        
-        '先頭へ戻す
-        vRs.MoveFirst
-        
-        'SQL実行
-        xSql = ""
-        xSql = xSql & " SELECT 企業CD, 店舗仕入単価設定区分 "
-        xSql = xSql & " FROM M_企業仕入先 WITH(NOLOCK) "
-        xSql = xSql & " WHERE 仕入先CD = " & aglngKigyoCD
-        xSql = xSql & "   AND 企業CD IN ( " & xTargetKigyoCD & " ) "
-        Select Case cDaoSel2Mem(xSql, rResult())
-        Case SQL_NG
-            Call csPutLog("afSelectMKigyoShiiresaki", dbErrDescription & "　【SQL】" & agstrSQL, "Err_gmf510")
-            Exit Function
-        End Select
-        
-        rFlg = True
-        
-    End If
-    
-    afSelectMKigyoShiiresaki = True
-End Function
-
-Private Function afGetTenpoColumnNoList() As String()
-'************************************************************************
-'*  関数名    : afGetTenpoColumnNoList
-'*  機能概要  : 店舗価格の列番号の取得
-'*  引数      : なし
-'*  戻り値    : 店舗価格の列番号の配列
-'*  更新履歴  : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
-'************************************************************************
-Dim xNo As Long
-Dim xTenpoColumnNo As String            'カンマ区切り
-Dim xIdx As Long
-
-Dim xTenpoColumnName(20) As String
-'店舗価格の項目名一覧
-xTenpoColumnName(0) = "店舗伝票合計金額"
-xTenpoColumnName(1) = "店舗伝票外税対象金額"
-xTenpoColumnName(2) = "店舗伝票外税対象金額_標準税率対象"
-xTenpoColumnName(3) = "店舗伝票外税対象金額_軽減税率対象"
-xTenpoColumnName(4) = "店舗伝票外税消費税金額"
-xTenpoColumnName(5) = "店舗伝票外税消費税金額_標準税率対象"
-xTenpoColumnName(6) = "店舗伝票外税消費税金額_軽減税率対象"
-xTenpoColumnName(7) = "店舗伝票内税対象金額"
-xTenpoColumnName(8) = "店舗伝票内税対象金額_標準税率対象"
-xTenpoColumnName(9) = "店舗伝票内税対象金額_軽減税率対象"
-xTenpoColumnName(10) = "店舗伝票内税消費税金額"
-xTenpoColumnName(11) = "店舗伝票内税消費税金額_標準税率対象"
-xTenpoColumnName(12) = "店舗伝票内税消費税金額_軽減税率対象"
-xTenpoColumnName(13) = "店舗伝票非課税対象金額"
-xTenpoColumnName(14) = "店舗伝票税込合計金額"
-xTenpoColumnName(15) = "店舗伝票税込合計金額_標準税率対象"
-xTenpoColumnName(16) = "店舗伝票税込合計金額_軽減税率対象"
-xTenpoColumnName(17) = "店舗売上単価"
-xTenpoColumnName(18) = "店舗売上金額"
-xTenpoColumnName(19) = "店舗仕入単価"
-xTenpoColumnName(20) = "店舗仕入金額"
-    
-    For xIdx = 0 To UBound(xTenpoColumnName)
-        xNo = afGetTargetColumnNo(xTenpoColumnName(xIdx))
-        If xNo > -1 Then
-            If xTenpoColumnNo = "" Then
-                xTenpoColumnNo = xNo
-            Else
-                xTenpoColumnNo = xTenpoColumnNo & "," & xNo
-            End If
-        End If
-    Next
-    
-    afGetTenpoColumnNoList = Split(xTenpoColumnNo, ",")
-
-End Function
-
-Private Function afGetTargetColumnNo(ByVal vName As String) As Long
-'************************************************************************
-'*  関数名    : afGetTargetColumnNo
-'*  機能概要  : 取得項目における指定した項目名の列番号取得
-'*  引数      : vName      (IN): 指定項目名
-'*  戻り値    : 列番号
-'*  備考      : 存在しない場合 -1 を返す。
-'*  更新履歴  : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
-'************************************************************************
-Dim xColumnList() As String
-Dim xIdx As Long
-
-    afGetTargetColumnNo = -1
-    
-    ' カンマ区切りで分割して配列に格納後、要素Noを取得
-    xColumnList = Split(agstrSelect, ",")
-    For xIdx = 0 To UBound(xColumnList) - 1
-        If xColumnList(xIdx) = vName Then
-            afGetTargetColumnNo = xIdx
-            Exit For
-        End If
-    Next
-
 End Function
 
 Private Function afDaoOpenRec(pSQL As String, pRs As Recordset) As Integer
