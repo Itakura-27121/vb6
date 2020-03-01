@@ -214,12 +214,6 @@ Dim xProgramIdMode As String    'L_ﾊﾞｯﾁ管理F登録用プログラムID (gnp080_引数(引数
     
 '    Loop
     
-    'データベース切断
-    Call cfCloseDatabase
-    
-    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-    Call csPutLog("Main", "処理終了", "gnp080", CInt(agLogFlg))
-        
     'L_ﾊﾞｯﾁ管理F 登録用プログラムID 設定 (例： gnp080_1)
     xProgramIdMode = "gnp080_" & apMode
     '終了時間取得
@@ -227,6 +221,12 @@ Dim xProgramIdMode As String    'L_ﾊﾞｯﾁ管理F登録用プログラムID (gnp080_引数(引数
     'エラー監視用L_ログ登録
     Call csInsBatchLog(xProgramIdMode, apstrStartTime, apstrEndTime, "")
     
+    'データベース切断
+    Call cfCloseDatabase
+    
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "処理終了", "gnp080", CInt(agLogFlg))
+        
 End Sub
 
 '************************************************************************
