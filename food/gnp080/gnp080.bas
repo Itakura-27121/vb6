@@ -21,6 +21,7 @@ Option Explicit
 '*  更新履歴　: 2009/11/05 Ver 9.11.5 ﾓｰﾄﾞ対応(検品の処理遅れ等により発注の遅れを防ぐ) By 山村
 '*  更新履歴　: 2015/05/19 Ver 15.5.19 PermissionDenied発生時の対応(保守) by 樋野
 '*            : 2020/01/12 Ver 20.1.12 フォルダ有無判定の修正 by 鈴木
+'*            : Rev 20.3.2 No.100 日配品発注データ障害対応(s-1049) L_ﾊﾞｯﾁ管理F登録追加 by tamura
 '************************************************************************
 
 Const cPGID As String = "gnp080"   'ﾌﾟﾛｸﾞﾗﾑID
@@ -34,6 +35,8 @@ Private agMsg As String             'メッセージ
 Private agLogFlg As String          'ﾛｸﾞ出力ﾌﾗｸﾞ
 
 Private apMode As Integer           'ﾓｰﾄﾞ(0:全件、1:発注系、2:マスタ系、3:検品系)
+Private apstrStartTime As String    '起動時間
+Private apstrEndTime As String      '終了時間
 
 '新しいプロセスとそのプライマリスレッドを作成する関数の宣言
 Declare Function CreateProcess Lib "kernel32" Alias "CreateProcessA" _
@@ -112,7 +115,9 @@ Dim xKigyoInfo() As String  '企業情報
 Dim xTbl() As String
 Dim xNow As Long
 Dim xRet As Boolean
+Dim xProgramIdMode As String    'L_ﾊﾞｯﾁ管理F登録用プログラムID (gnp080_引数(引数なしは0))
 
+    apstrStartTime = Format(Now, "yyyy/mm/dd hh:nn:ss") '起動時間取得
 
     agLogFlg = Trim(INIGetSettingString("LOG", "GNP080", CurDir & "\CONST.INI"))
     If agLogFlg = "" Then agLogFlg = "0"
@@ -209,12 +214,19 @@ Dim xRet As Boolean
     
 '    Loop
     
+    'L_ﾊﾞｯﾁ管理F 登録用プログラムID 設定 (例： gnp080_1)
+    xProgramIdMode = "gnp080_" & apMode
+    '終了時間取得
+    apstrEndTime = Format(Now, "yyyy/mm/dd hh:nn:ss")
+    'エラー監視用L_ログ登録
+    Call csInsBatchLog(xProgramIdMode, apstrStartTime, apstrEndTime, "")
+    
     'データベース切断
     Call cfCloseDatabase
     
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "処理終了", "gnp080", CInt(agLogFlg))
-    
+        
 End Sub
 
 '************************************************************************
