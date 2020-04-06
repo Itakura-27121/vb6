@@ -48,7 +48,6 @@ Private xWorkPath As String
 Private agstrSelect As String
 Private aglngKigyoCD As Long
 Private agstrSessionID As String
-Private agstrServerName As String
 Private agstrSakuseiYMD As String
 Private agstrSysDate As String
 Private apintHedOutFlg As Integer       'ﾍｯﾀﾞ出力ﾌﾗｸﾞ
@@ -113,8 +112,8 @@ Dim xHikisu As String
     
     agstrSessionID = CCur(Left(xHikisu, 20))
     agstrSakuseiYMD = Mid(xHikisu, 21, 19)
-    agstrServerName = Trim(Mid(xHikisu, 40, 20))
-    apAspitType = Mid(xHikisu, 60, 1)
+    apAspitType = Mid(xHikisu, 40, 1)
+    
     agstrSysDate = agstrSakuseiYMD
     
      'ﾃﾞｰﾀﾍﾞｰｽ接続
@@ -159,7 +158,6 @@ Private Function afGetSQL()
     agstrSQL = agstrSQL & " from WM_CSVﾀﾞｳﾝﾛｰﾄﾞ"
     agstrSQL = agstrSQL & " where sessionid = '" & agstrSessionID & "'"
     agstrSQL = agstrSQL & " and 作成日時 = '" & agstrSakuseiYMD & "'"
-    agstrSQL = agstrSQL & " and サーバー名 = '" & agstrServerName & "'"
     agstrSQL = agstrSQL & " order by [ID]"
     Select Case cDaoSel2Mem(agstrSQL, agDataTable())
     Case SQL_NG
@@ -264,7 +262,6 @@ Dim xSql As String
     xSql = xSql & " SET 処理ﾌﾗｸﾞ = " & pSta
     xSql = xSql & " WHERE SESSIONID = '" & agstrSessionID & "'"
     xSql = xSql & " AND 作成日時 = '" & agstrSysDate & "'"
-    xSql = xSql & " AND サーバー名 = '" & agstrServerName & "'"
     If Not (cAdoExecSql(xSql, False)) Then
         Call csPutLog("afUpdWk", dbErrDescription & "　【SQL】" & xSql, "Err_gmf510")
     End If
