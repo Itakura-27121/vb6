@@ -110,9 +110,9 @@ Dim xHikisu As String
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "引数:" & xHikisu, "gmf510", CInt(agLogFlg))
     
-    agstrSessionID = CCur(Left(xHikisu, 20))
-    agstrSakuseiYMD = Mid(xHikisu, 21, 19)
-    apAspitType = Mid(xHikisu, 40, 1)
+    apAspitType = Left(Right(xHikisu, 1), 1)
+    agstrSakuseiYMD = Left(Right(xHikisu, 20), 19)
+    agstrSessionID = CCur(Left(Right(xHikisu, 41), 20))
     
     agstrSysDate = agstrSakuseiYMD
     
