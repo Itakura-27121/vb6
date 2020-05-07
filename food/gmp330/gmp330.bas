@@ -51,6 +51,7 @@ Attribute VB_Name = "gmp330"
 '*           ：Rev 17.3.22  備考がNULL→空文字、または温度帯がNULL→0となる場合は変更扱いとならないよう修正 by 末永
 '*           ：Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
 '*           ：Rev 19.4.23 マスタ値の新消費税区分開始日がNULL or 空文字だった場合'9999/99/99'と扱うように修正 by 川村
+'*           ：Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '************************************************************************
 
 '************************************************************************
@@ -142,6 +143,7 @@ Private Type Txt_FTP02           'ＦＴＰファイル（明細２）
     KikakuNmk                    As String  '規格カナ名称
     FuteikanTargetKubun          As String  '不定貫対象区分
     DenpyoMeisaiInputTargetKubun As String  '伝票明細入力対象区分
+    GSyokuzaiCodeUpdateKubun     As String  '仕入先食材コード更新区分
     yobi                         As String  '予備
 End Type
 Private Type Txt_FTP03      'ＦＴＰファイル（明細３）
@@ -336,6 +338,10 @@ End Type
 Dim agGyoshaKigyoShokuzaiData As GyoshaKigyoShokuzai
 
 Dim agDefaultTaxRateKubun As Integer    '消費税率区分の初期値
+
+'仕入先食材コードの更新用
+Dim agUpdateTargetGSyokuzaiCode As String
+Dim agIsUpdateGSyokuzaiCode As Boolean
 
 Private agstrStartTime As String    '起動時間
 Private agstrEndTime As String      '終了時間
@@ -654,6 +660,7 @@ Private Sub FileSelProc()
 '*            : Rev 15.4.7  初期化処理追加 by tamura
 '*            : Rev 15.4.16 xLineBuffer_M04、xLineBuffer_M05がクリアされない不具合修正 by 江崎
 '*            : Rev 15.10.5 M01～M03のﾁｪｯｸでｴﾗｰ発生時は次のM01の食材を読見込むように修正 by 西野
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '************************************************************************
     Dim intNO       As Integer                  'ファイルNo
     Dim TextLine    As String
@@ -731,11 +738,7 @@ Private Sub FileSelProc()
         Call ClrTbl
         xKihonErrFlg = 0
 
-'' chg-sta 2008/11/20
-''      If Not (agInCnt = -1 Or FtpDataEF.RecoredCnt = agInCnt) Then
         If Not (agInCnt = -1 Or FtpDataEF.RecoredCnt <= agInCnt) Then
-'' chg-end 2008/11/20
-
 '' chg-sta 2008/11/20
             If xLineBuffer = "" Then
                 Line Input #intNO, TextLine
@@ -746,13 +749,16 @@ Private Sub FileSelProc()
                 TextLine = xLineBuffer
                 xLineBuffer = ""
             End If
-''          '   ＦＴＰファイル０１読み込み
-''            Line Input #intNO, TextLine
-''            agInCnt = agInCnt + 1                   '入力件数カウントアップ
 '' chg-end 2008/11/20
             If afLenb(TextLine) = FTP01LEN Then
                 FtpData.fsData = TextLine
                 LSet FtpData01 = FtpData
+                
+                'ＦＴＰファイル０２読み込み
+                ' - 仕入先食材コードを更新するかどうかを判断するために先に読み込む。
+                Line Input #intNO, TextLine
+                Call asTxt_FTP02(TextLine)
+                
                 If FtpChk01 = False Then
                     errFlg = 1
                     xKihonErrFlg = 1
@@ -761,13 +767,19 @@ Private Sub FileSelProc()
                 Call afSetFTPErrForArray(0, 91, agInCnt & "行目で")
                 Call afApendErrTable(ERR_MSG)
                 errFlg = 1
+                
+                'ＦＴＰファイル０２読み込み
+                ' - 正常処理と辻褄を合わせるため先に読み込む。
+                Line Input #intNO, TextLine
+                Call asTxt_FTP02(TextLine)
+                
             End If
             If errFlg = 0 Then
-                '   ＦＴＰファイル０２読み込み
-                Line Input #intNO, TextLine
+                '（ＦＴＰファイル０２読み込み）
+                'Line Input #intNO, TextLine        '※読み込み済み
                 agInCnt = agInCnt + 1               '入力件数カウントアップ
                 FtpData.fsData = TextLine
-                Call asTxt_FTP02(TextLine)
+                'Call asTxt_FTP02(TextLine)         '※実行済み
 
                 If FtpChk02 = False Then
                     errFlg = 1
@@ -1107,6 +1119,7 @@ Private Function FtpChk01()
 '*  更新履歴  : Rev 14.9.26 「商品情報管理更新権限区分」項目取得条件変更　by 末永
 '*  更新履歴  : Rev 14.11.26 by tamura 食材ﾙｰﾙ取得時業者CDをヘッダー⇒明細の業者CDを使用する様修正
 '*          　: Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '*****************************************************
     Dim wDate   As String
     Dim pTBLName As String
@@ -1439,9 +1452,82 @@ Private Function FtpChk01()
 '    End If
 ' del-end 2014/06/10
 
+    '業者食材CDの更新可否をチェック
+    ' ・仕入先食材コードの更新可否を取得
+    ' ・変更前の仕入先食材コードを取得
+    ' - M02の「仕入先食材コード更新区分」が 1 の場合実行（エラーの考慮はしない）
+    agIsUpdateGSyokuzaiCode = False
+    agUpdateTargetGSyokuzaiCode = Trim(FtpData01.GyousyaSCd)
+    If Trim(FtpData02.GSyokuzaiCodeUpdateKubun) = "1" Then
+            
+        '①業者CD、企業CD、企業食材CDで変更対象の業者食材CDを取得
+        dbSQL = ""
+        dbSQL = dbSQL & "SELECT 業者食材CD"
+        dbSQL = dbSQL & "  FROM M_業者企業食材"
+        dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
+        dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
+        dbSQL = dbSQL & "   AND 企業食材CD = '" & FtpData01.KigyouSCd & "'"
+        Select Case cDaoSel2Mem(dbSQL, xTemp())
+        Case SQL_NG
+            Call csPutLog("FtpChk01", dbErrDescription & "【" & dbSQL & "】", "Err_gmp330")
+            Exit Function
+        Case SQL_DATA_NONE
+            'データ無しの場合チェックエラー
+            Call afSetFTPErrForArray(0, 71, "0")
+            If Not afApendErrTable("企業食材コード(" & FtpData01.KigyouSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
+                Exit Function
+            End If
+            xCodeChkFlg = False
+        Case SQL_SUCCESS
+            If cGetArrayCount(xTemp) > 1 Then
+                '一意ではない場合チェックエラー
+                Call afSetFTPErrForArray(0, 71, CStr(cGetArrayCount(xTemp)))
+                If Not afApendErrTable("企業食材コード(" & FtpData01.KigyouSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
+                    Exit Function
+                End If
+                xCodeChkFlg = False
+            Else
+                '更新対象の仕入先食材コードを退避
+                agUpdateTargetGSyokuzaiCode = xTemp(0, 0)
+                    
+                '②業者CD、企業CD、業者食材CDで業者食材CDを取得
+                dbSQL = ""
+                dbSQL = dbSQL & "SELECT 業者食材CD"
+                dbSQL = dbSQL & "  FROM M_業者企業食材"
+                dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
+                dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
+                dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData01.GyousyaSCd & "'"
+                Select Case cDaoSel2Mem(dbSQL, xTemp())
+                Case SQL_NG
+                    Call csPutLog("FtpChk01", dbErrDescription & "【" & dbSQL & "】", "Err_gmp330")
+                    Exit Function
+                Case SQL_DATA_NONE
+                
+                    '仕入先食材コードの更新可（トランザクション内で使用）
+                    agIsUpdateGSyokuzaiCode = True
+                    
+                Case SQL_SUCCESS
+                    If agUpdateTargetGSyokuzaiCode <> xTemp(0, 0) Then
+                        '①②が一致しない場合、既に使用されている仕入先食材コードであるためチェックエラー
+                        Call afSetFTPErrForArray(0, 72, "")
+                        If Not afApendErrTable("企業食材コード(" & FtpData01.KigyouSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
+                            Exit Function
+                        End If
+                    Else
+                        '①②が一致する場合、チェックOK （更新処理はしない）
+                        ' - 仕入先食材コードが変更されておらず、仕入先食材コード更新区分が 1 の場合ここに来る）
+                        
+                    End If
+                End Select
+            End If
+        End Select
+    End If
+
 ' add-sta 2014/06/10
     If xCodeChkFlg = True Then
         '業者CD、業者食材CD、企業CDのチェックがOKの場合
+        
+        '企業CD,業者CD,業者食材CDを元に登録済み食材情報を取得
         dbSQL = ""
         dbSQL = dbSQL & "SELECT 食材ID"
         dbSQL = dbSQL & "      ,削除予定日付"
@@ -7222,6 +7308,7 @@ Sub asErrorSet(apstrMsg As Variant)
 '*  戻り値　　: なし
 '*  備考　　　:
 '*  更新履歴　: 2001/06/19 Ver 001 版数を001とする  by 山村
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '********************************************************************************
 Dim aplngIdx As Long
     aplngIdx = cGetArrayCount2(agstrError)
@@ -7245,7 +7332,8 @@ Sub asTxt_FTP02(xString As String)
         .KikakuNmk = MidBB(xString, 104, 20)                    '規格カナ名称
         .FuteikanTargetKubun = MidBB(xString, 124, 1)           '不定貫対象区分
         .DenpyoMeisaiInputTargetKubun = MidBB(xString, 125, 1)  '伝票明細入力対象区分
-        .yobi = MidBB(xString, 126, 3)                          '予備
+        .GSyokuzaiCodeUpdateKubun = MidBB(xString, 126, 1)      '仕入先食材コード更新区分
+        .yobi = MidBB(xString, 127, 2)                          '予備
     End With
 End Sub
 
@@ -7470,6 +7558,7 @@ Public Sub csErrMsgSet(pErr As Integer, pStr As String)
 '*            : Rev 14.3.7  企業フォルダからの取込機能追加（イートアンド様対応） by 土井
 '*            : 2014/06/10 Rev 14.6.10 自動承認処理追加対応　by 内田
 '*            : Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '********************************************************************************
 
     Select Case pErr
@@ -7573,10 +7662,10 @@ Public Sub csErrMsgSet(pErr As Integer, pStr As String)
     Case 61
         ERR_MSG = pStr & "より過去の日付が入力されています"
 '  add-end 2010/10/04
-    'Rev 14.3.7 start add
     Case 71
-        ERR_MSG = "ヘッダーの仕入先コードで取引設定がありません（企業仕入先マスタ：" & pStr & "）"
-    'Rev 14.3.7 end
+        ERR_MSG = "企業コード、仕入先コード、企業食材コードが一意に決まらないため、仕入先食材コードを上書き更新できません（対象件数：" & pStr & "件）"
+    Case 72
+        ERR_MSG = "変更後の仕入先食材コードは既に使用されているため、仕入先食材コードを上書き更新できません"
     Case 91
         ERR_MSG = pStr & "フォーマットエラー"
     Case 92
