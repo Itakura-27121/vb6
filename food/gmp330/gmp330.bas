@@ -4261,6 +4261,7 @@ Private Function dataUpdProc()
 '*            :Rev 16.12.9  業者委任が『可』の設定時、業者が変更不可の項目が企業から変更されても、申請の際未承認になる不具合修正 by 力久
 '*           ：Rev 17.3.22  備考がNULL→空文字、または温度帯がNULL→0となる場合は変更扱いとならないよう修正 by 末永
 '*            :Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            :Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '*****************************************************
     Dim xRs As New Recordset
     Dim xSyounin As Integer
@@ -6212,6 +6213,26 @@ Private Function dataUpdProc()
         
         xKoushinFlg = 1
 
+    End If
+
+    If agIsUpdateGSyokuzaiCode Then
+        '業者食材CDを更新
+        dbSQL = "UPDATE M_業者企業食材 SET"
+        dbSQL = dbSQL & " 業者食材CD = '" & FtpData01.GyousyaSCd & "' "
+        dbSQL = dbSQL & ",修正ﾕｰｻﾞID = 'gmp330' "
+        dbSQL = dbSQL & ",修正日付 = '" & xNow & "' "
+        dbSQL = dbSQL & ",最終更新ﾕｰｻﾞID='" & LAST_UPDATE_USER_ID & "' "
+        dbSQL = dbSQL & ",最終更新日付='" & xLastUpdateDate & "' "
+        dbSQL = dbSQL & ",最終更新利用者区分=" & LAST_UPDATE_COM_TYPE
+        dbSQL = dbSQL & ",最終更新ｽﾃｰﾀｽ=" & LAST_UPDATE_STATUS
+        dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
+        dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
+        dbSQL = dbSQL & "   AND 業者食材CD = '" & agUpdateTargetGSyokuzaiCode & "' "
+            
+        adoConn.Execute dbSQL
+        
+        xKoushinFlg = 1
+        
     End If
 
     'M_仕入先追加配送ﾊﾟﾀｰﾝ更新処理
