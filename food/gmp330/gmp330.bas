@@ -2243,6 +2243,7 @@ Private Function FtpChk02()
 '*  備考　　　:
 '*  更新履歴  : 2014/06/10 Rev 14.6.10 自動承認処理追加対応　by 内田
 '*          　: Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '*****************************************************
     Dim xIdx As Integer
     Dim wDate   As String
@@ -2379,6 +2380,26 @@ Private Function FtpChk02()
                 (CInt(FtpData02.DenpyoMeisaiInputTargetKubun) <> 2) Then
                 '対象範囲チェック
                 Call afSetFTPErrForArray(1, 2, "伝票明細入力対象区分")
+                If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
+                    Exit Function
+                End If
+            End If
+        End If
+    End If
+    
+    ' 仕入先食材コード更新区分
+    If Trim(FtpData02.GSyokuzaiCodeUpdateKubun) <> "" Then
+        If afIsNumeric(FtpData02.GSyokuzaiCodeUpdateKubun) = False Then
+            '数値チェック
+            Call afSetFTPErrForArray(1, 1, "仕入先食材コード更新区分")
+            If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
+                Exit Function
+            End If
+        Else
+            If (CInt(FtpData02.GSyokuzaiCodeUpdateKubun) <> 0) And _
+                (CInt(FtpData02.GSyokuzaiCodeUpdateKubun) <> 1) Then
+                '対象範囲チェック
+                Call afSetFTPErrForArray(1, 2, "仕入先食材コード更新区分")
                 If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
                     Exit Function
                 End If
