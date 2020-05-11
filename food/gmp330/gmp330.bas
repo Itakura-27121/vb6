@@ -801,7 +801,6 @@ Private Sub FileSelProc()
                 End If
             End If
 
-' add-sta 2014/06/10
             '次レコードを読み込み
             Line Input #intNO, TextLine
             agInCnt = agInCnt + 1               '入力件数カウントアップ
@@ -895,78 +894,13 @@ Private Sub FileSelProc()
             End If
 
             xLineBuffer = TextLine  'M01ﾃﾞｰﾀの可能性があるので保持
-' add-end 2014/06/10
+
 
             If xTempError = agErrSeq Then
+            
                 'エラーが発生していなければ食材データ更新処理実施
-'' chg-sta 2008/11/20
                 If dataUpdProc Then
-' del-sta 2014/06/10
-'                    ' 業者食材マスタの更新に成功したので、FTPファイル04読込
-'                    Line Input #intNO, TextLine
-'                    ' 入力件数インクリメント
-'                    agInCnt = agInCnt + 1
-' del-end 2014/06/10
-''' chg-sta 2010/10/04
-'''                    ' データ区分をチェック
-'''                    If Left(TextLine, 3) = "M04" Then
-'''                        ' FDB連携データであるので処理を実施
-'''                        FtpData.fsData = TextLine
-'''                        Call asTxt_FTP04(TextLine)
-'''
-'''                        If FtpChk04 Then
-'''                            ' エラーが発生していなければFDB商品関連情報登録処理実施
-'''                            Call afUpdFDBData
-'''                        End If
-'''                    Else
-'''                        'FDB連携データで無いので読込行文字列保持バッファに格納
-'''                        xLineBuffer = TextLine
-'''                    End If
-
-' edit-sta 2014/06/10 M04とM05の存在チェックをバッファから判定する
-'                    ' データ区分をチェック
-'                    If Left(TextLine, 3) = "M04" Or Left(TextLine, 3) = "M05" Then
-'
-'                        '****FDB連携ﾃﾞｰﾀのとき****
-'                        If Left(TextLine, 3) = "M04" Then
-'                            FtpData.fsData = TextLine
-'                            Call asTxt_FTP04(TextLine)
-'                            If FtpChk04 Then
-'                                ' エラーが発生していなければFDB商品関連情報登録処理実施
-'                                If xTempError = agErrSeq Then
-'                                    Call afUpdFDBData
-'                                End If
-'                            End If
-'
-'                            '処理が終わったので次のﾚｺｰﾄﾞを読込
-'                            Line Input #intNO, TextLine
-'                            agInCnt = agInCnt + 1   '入力件数インクリメント
-'                            xLineBuffer = TextLine  'M01ﾃﾞｰﾀの可能性があるので保持
-'                            xTempError = agErrSeq   'FDB連携ﾃﾞｰﾀのｴﾗｰ件数ﾘｾｯﾄ
-'                        End If
-'
-'                        '****在庫管理情報ﾃﾞｰﾀのとき****
-'                        If Left(TextLine, 3) = "M05" Then
-'                            FtpData.fsData = TextLine
-'                            Call asTxt_FTP05(TextLine)
-'                            If FtpChk05 Then
-'                                'エラーが発生していなければ在庫管理情報登録処理実施
-'                                If xTempError = agErrSeq Then
-'                                    Call afUpdZaikoData
-'                                End If
-'                            End If
-'
-'                            '処理が終わったので次のﾚｺｰﾄﾞを読込
-'                            Line Input #intNO, TextLine
-'                            agInCnt = agInCnt + 1   '入力件数インクリメント
-'                            xLineBuffer = TextLine  'M01ﾃﾞｰﾀなので保持
-'                        End If
-'
-'                    Else
-'                        'FDB連携ﾃﾞｰﾀでも在庫管理情報ﾃﾞｰﾀでもないので読込行文字列保持バッファに格納
-'                        xLineBuffer = TextLine
-'                    End If
-
+                
                     'M04 or M05のデータが存在するかチェック
                     If Trim(xLineBuffer_M04) <> "" Or Trim(xLineBuffer_M05) <> "" Then
                         '****FDB連携ﾃﾞｰﾀのとき****
@@ -993,61 +927,10 @@ Private Sub FileSelProc()
                             End If
                         End If
                     End If
-' edit-end 2014/06/10
 
-''' chg-end 2010/10/04
                 End If
-''              Call dataUpdProc
-'' chg-end 2008/11/20
             Else
-' del-sta 2014/06/10
-'                'M04 or M05かチェック
-'                Line Input #intNO, TextLine
-'                ' 入力件数インクリメント
-'                agInCnt = agInCnt + 1
-' del-end 2014/06/10
 
-''' chg-sta 2010/10/04
-'''                ' データ区分をチェック
-'''                If Left(TextLine, 3) = "M04" Then
-'''                    ' FDB連携データであるので処理を実施
-'''                    FtpData.fsData = TextLine
-'''                    Call asTxt_FTP04(TextLine)
-'''                    Call FtpChk04 '食材でエラーが発生しているのでｴﾗｰﾁｪｯｸのみ
-
-' edit-sta 2014/06/10
-'                ' データ区分をチェック
-'                If Left(TextLine, 3) = "M04" Or Left(TextLine, 3) = "M05" Then
-'
-'                    '****FDB連携ﾃﾞｰﾀのとき****
-'                    If Left(TextLine, 3) = "M04" Then
-'                        FtpData.fsData = TextLine
-'                        Call asTxt_FTP04(TextLine)
-'                        Call FtpChk04 '食材でエラーが発生しているのでｴﾗｰﾁｪｯｸのみ
-'
-'                        '処理が終わったので次のﾚｺｰﾄﾞを読込
-'                        Line Input #intNO, TextLine
-'                        agInCnt = agInCnt + 1 '入力件数インクリメント
-'                        xLineBuffer = TextLine 'M01ﾃﾞｰﾀの可能性があるので保持
-'                    End If
-'
-'                    '****在庫管理情報ﾃﾞｰﾀのとき****
-'                    If Left(TextLine, 3) = "M05" Then
-'                        FtpData.fsData = TextLine
-'                        Call asTxt_FTP05(TextLine)
-'                        Call FtpChk05 '食材でエラーが発生しているのでｴﾗｰﾁｪｯｸのみ
-'
-'                        '処理が終わったので次のﾚｺｰﾄﾞを読込
-'                        Line Input #intNO, TextLine
-'                        agInCnt = agInCnt + 1 '入力件数インクリメント
-'                        xLineBuffer = TextLine 'M01ﾃﾞｰﾀなので保持
-'                    End If
-'''' chg-end 2010/10/04
-'
-'                Else
-'                    'FDB連携ﾃﾞｰﾀでも在庫管理情報ﾃﾞｰﾀでも無いので読込行文字列保持バッファに格納
-'                    xLineBuffer = TextLine
-'                End If
                 'M04 or M05のデータが存在するかチェック
                 If Trim(xLineBuffer_M04) <> "" Or Trim(xLineBuffer_M05) <> "" Then
                     '****FDB連携ﾃﾞｰﾀのとき****
@@ -1064,7 +947,7 @@ Private Sub FileSelProc()
                         Call FtpChk05 '食材でエラーが発生しているのでｴﾗｰﾁｪｯｸのみ
                     End If
                 End If
-' edit-end 2014/06/10
+
             End If
             xTempError = agErrSeq
 
