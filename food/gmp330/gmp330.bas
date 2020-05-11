@@ -1420,11 +1420,11 @@ Private Function FtpChk01()
 
     '業者食材CDの更新可否をチェック
     ' ・仕入先食材コードの更新可否を取得
-    ' ・変更前の仕入先食材コードを取得
-    ' - M02の「仕入先食材コード更新区分」が 1 の場合実行（エラーの考慮はしない）
+    ' ・更新対象の仕入先食材コードを取得
+    ' ・FTPデータのエラーの考慮はしない
     agIsUpdateGSyokuzaiCode = False
     agUpdateTargetGSyokuzaiCode = Trim(FtpData01.GyousyaSCd)
-    If Trim(FtpData02.GSyokuzaiCodeUpdateKubun) = "1" Then
+    If CInt(FtpData02.GSyokuzaiCodeUpdateKubun) = 1 Then
             
         '①業者CD、企業CD、企業食材CDで変更対象の業者食材CDを取得
         dbSQL = ""
@@ -1456,7 +1456,7 @@ Private Function FtpChk01()
                 '更新対象の仕入先食材コードを退避
                 agUpdateTargetGSyokuzaiCode = xTemp(0, 0)
                     
-                '②業者CD、企業CD、業者食材CDで業者食材CDを取得
+                '②業者CD、企業CD、業者食材CDで業者食材CDを取得（存在チェック）
                 dbSQL = ""
                 dbSQL = dbSQL & "SELECT 業者食材CD"
                 dbSQL = dbSQL & "  FROM M_業者企業食材"
@@ -1501,7 +1501,7 @@ Private Function FtpChk01()
         dbSQL = dbSQL & "      ,企業食材CD"
         dbSQL = dbSQL & "  FROM M_業者企業食材"
         dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
-        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData01.GyousyaSCd & "'"
+        dbSQL = dbSQL & "   AND 業者食材CD = '" & agUpdateTargetGSyokuzaiCode & "'"
         dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
         Select Case cDaoSel2Mem(dbSQL, xTemp())
         Case SQL_NG
@@ -1628,14 +1628,14 @@ Private Function FtpChk01()
                     
                 Else
                     '頭文字+業者食材コードで自動付番
-                    If (cDaoGetData("M_企業食材", "企業CD", "企業食材CD='" & agRuleData.Initial & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 半製品区分 = 1 ", xValue)) Then
+                    If (cDaoGetData("M_企業食材", "企業CD", "企業食材CD='" & agRuleData.Initial & agUpdateTargetGSyokuzaiCode & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 半製品区分 = 1 ", xValue)) Then
                         Call afSetFTPErrForArray(1, 39, "")
                         If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
                             Exit Function
                         End If
                     Else
                         '自動付番処理
-                        FtpData01.KigyouSCd = agRuleData.Initial & Trim(FtpData01.GyousyaSCd)
+                        FtpData01.KigyouSCd = agRuleData.Initial & agUpdateTargetGSyokuzaiCode
                     End If
                     
                 End If
@@ -1711,7 +1711,7 @@ Private Function FtpChk01()
                         End If
                         '承認済チェック
                         xValue = "" 'Nishino add
-                        If (cDaoGetData("M_業者企業食材", "企業反映日付", "業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)) Then
+                        If (cDaoGetData("M_業者企業食材", "企業反映日付", "業者食材CD='" & agUpdateTargetGSyokuzaiCode & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)) Then
                             If Not (xValue = "" Or IsNull(xValue)) Then
                                 '企業食材コード未入力チェック
                                 If Trim(FtpData01.KigyouSCd) = "" Then
@@ -1722,7 +1722,7 @@ Private Function FtpChk01()
                                 Else
                                     '企業食材コード変更チェック
                                     xValue = "" 'Nishino add
-                                    Call cDaoGetData("M_業者企業食材", "企業食材CD", "業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)
+                                    Call cDaoGetData("M_業者企業食材", "企業食材CD", "業者食材CD='" & agUpdateTargetGSyokuzaiCode & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)
                                     If CStr(xValue) <> Trim(FtpData01.KigyouSCd) Then
                                         Call afSetFTPErrForArray(1, 14, "")
                                         If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
@@ -2101,7 +2101,7 @@ Private Function FtpChk01()
         End If
     Else
         If IsNumeric(FtpData01.GyousyaCd) And IsNumeric(FtpData01.KigyouCd) Then
-            pWhereCnd = "業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD = " & FtpData01.KigyouCd & " AND 業者CD = " & FtpData01.GyousyaCd
+            pWhereCnd = "業者食材CD='" & agUpdateTargetGSyokuzaiCode & "' AND 企業CD = " & FtpData01.KigyouCd & " AND 業者CD = " & FtpData01.GyousyaCd
             xValue = "" 'Nishino add
             Call cDaoGetData("M_業者企業食材", "諸口区分", pWhereCnd, xValue)
             '新規ﾃﾞｰﾀの場合も0,1ﾁｪｯｸが行われるようにﾁｪｯｸ内容変更 Nishino
@@ -2432,7 +2432,7 @@ Private Function FtpChk03()
     End If
 
 ' add-sta 2014/06/10
-    If (cDaoGetData("M_業者企業食材", "企業反映日付", "業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)) Then
+    If (cDaoGetData("M_業者企業食材", "企業反映日付", "業者食材CD='" & agUpdateTargetGSyokuzaiCode & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)) Then
         If xValue = "" Or IsNull(xValue) Then
             '未承認
             xShoninFlg = False
@@ -4528,7 +4528,7 @@ Private Function dataUpdProc()
     dbSQL = dbSQL & ", M_業者企業食材.企業更新ﾌﾗｸﾞ "
     dbSQL = dbSQL & " FROM (SELECT * FROM M_業者企業食材"
     dbSQL = dbSQL & "       WHERE 業者CD = " & FtpData01.GyousyaCd
-    dbSQL = dbSQL & "         AND 業者食材CD = '" & FtpData01.GyousyaSCd & "'"
+    dbSQL = dbSQL & "         AND 業者食材CD = '" & agUpdateTargetGSyokuzaiCode & "'"
     dbSQL = dbSQL & "         AND M_業者企業食材.企業CD = " & FtpData01.KigyouCd & ") M_業者企業食材"
     dbSQL = dbSQL & " LEFT JOIN (SELECT * FROM M_企業食材"
     dbSQL = dbSQL & "            WHERE 企業CD = " & FtpData01.KigyouCd
@@ -4773,7 +4773,7 @@ Private Function dataUpdProc()
 
             dbSQL = dbSQL & " VALUES ("
             dbSQL = dbSQL & " " & FtpData01.GyousyaCd
-            dbSQL = dbSQL & ",'" & Trim(FtpData01.GyousyaSCd) & "'"
+            dbSQL = dbSQL & ",'" & agUpdateTargetGSyokuzaiCode & "'"
 
             dbSQL = dbSQL & "," & FtpData01.KigyouCd
             dbSQL = dbSQL & ",'" & Trim(FtpData02.GSyokuNm) & "'"
@@ -4902,7 +4902,7 @@ Private Function dataUpdProc()
             adoConn.Execute dbSQL
             
             '食材ID取得
-            If cDaoGetData("M_業者企業食材", "食材ID", "業者CD=" & FtpData01.GyousyaCd & " AND 業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD=" & FtpData01.KigyouCd, xTemp) = False Then
+            If cDaoGetData("M_業者企業食材", "食材ID", "業者CD=" & FtpData01.GyousyaCd & " AND 業者食材CD='" & agUpdateTargetGSyokuzaiCode & "' AND 企業CD=" & FtpData01.KigyouCd, xTemp) = False Then
                 GoTo ErrordataUpdProc
             End If
             xShokuzaiId = CLng(xTemp)
@@ -5498,7 +5498,7 @@ Private Function dataUpdProc()
 
                 dbSQL = dbSQL & " WHERE 業者CD=" & FtpData01.GyousyaCd
                 dbSQL = dbSQL & "   AND 企業CD=" & FtpData01.KigyouCd
-                dbSQL = dbSQL & "   AND 業者食材CD='" & FtpData01.GyousyaSCd & "'"
+                dbSQL = dbSQL & "   AND 業者食材CD='" & agUpdateTargetGSyokuzaiCode & "'"
 
                 adoConn.Execute dbSQL
                 
@@ -6173,7 +6173,7 @@ Private Function dataUpdProc()
         End If
         dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
         dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
-        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData01.GyousyaSCd & "'"
+        dbSQL = dbSQL & "   AND 業者食材CD = '" & agUpdateTargetGSyokuzaiCode & "'"
             
         adoConn.Execute dbSQL
         
@@ -6184,13 +6184,13 @@ Private Function dataUpdProc()
     If agIsUpdateGSyokuzaiCode Then
         '業者食材CDを更新
         dbSQL = "UPDATE M_業者企業食材 SET"
-        dbSQL = dbSQL & " 業者食材CD = '" & FtpData01.GyousyaSCd & "' "
+        dbSQL = dbSQL & " 業者食材CD = '" & agUpdateTargetGSyokuzaiCode & "' "
         dbSQL = dbSQL & ",修正ﾕｰｻﾞID = 'gmp330' "
         dbSQL = dbSQL & ",修正日付 = '" & xNow & "' "
-        dbSQL = dbSQL & ",最終更新ﾕｰｻﾞID='" & LAST_UPDATE_USER_ID & "' "
-        dbSQL = dbSQL & ",最終更新日付='" & xLastUpdateDate & "' "
-        dbSQL = dbSQL & ",最終更新利用者区分=" & LAST_UPDATE_COM_TYPE
-        dbSQL = dbSQL & ",最終更新ｽﾃｰﾀｽ=" & LAST_UPDATE_STATUS
+        dbSQL = dbSQL & ",最終更新ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
+        dbSQL = dbSQL & ",最終更新日付 = '" & xLastUpdateDate & "' "
+        dbSQL = dbSQL & ",最終更新利用者区分 = " & LAST_UPDATE_COM_TYPE
+        dbSQL = dbSQL & ",最終更新ｽﾃｰﾀｽ = " & LAST_UPDATE_STATUS
         dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
         dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
         dbSQL = dbSQL & "   AND 業者食材CD = '" & agUpdateTargetGSyokuzaiCode & "' "
@@ -6236,7 +6236,7 @@ Private Function dataUpdProc()
                 dbSQL = dbSQL & " " & xShokuzaiId
                 dbSQL = dbSQL & "," & xTempHaisoPtn
                 dbSQL = dbSQL & "," & FtpData01.GyousyaCd
-                dbSQL = dbSQL & ",'" & Trim(FtpData01.GyousyaSCd) & "'"
+                dbSQL = dbSQL & ",'" & agUpdateTargetGSyokuzaiCode & "'"
                 dbSQL = dbSQL & "," & FtpData01.KigyouCd
                 dbSQL = dbSQL & ",'" & Trim(FtpData01.KigyouSCd) & "'"
                 dbSQL = dbSQL & ",'gmp330'"
@@ -6336,7 +6336,7 @@ Private Function afUpdFDBData() As Boolean
         'この食材は企業単位の設定である
         xSql = xSql & " and 企業CD = " & Trim(FtpData01.KigyouCd)
     End If
-    xSql = xSql & " and 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "'"
+    xSql = xSql & " and 業者食材CD = '" & agUpdateTargetGSyokuzaiCode & "'"
 ''    xSql = xSql & " and メーカーコード = '" & FtpData04.MakerCd & "'"
 ''    xSql = xSql & " and メーカープライベートコード = '" & FtpData04.MakerPrvCd & "'"
 ''    xSql = xSql & " and 共通商品コード = '" & FtpData04.SyohinCd & "'"
@@ -6356,7 +6356,7 @@ Private Function afUpdFDBData() As Boolean
                 '企業単位の登録なので、該当の企業CDのデータのみ削除する
                 xSql = xSql & " and 企業CD = " & Trim(FtpData01.KigyouCd)
             End If
-            xSql = xSql & " and 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "'"
+            xSql = xSql & " and 業者食材CD = '" & agUpdateTargetGSyokuzaiCode & "'"
 ''            xSql = xSql & " and メーカーコード = '" & Trim(FtpData04.MakerCd) & "'"
 ''            xSql = xSql & " and メーカープライベートコード = '" & Trim(FtpData04.MakerPrvCd) & "'"
 ''            xSql = xSql & " and 共通商品コード = '" & Trim(FtpData04.SyohinCd) & "'"
@@ -6427,7 +6427,7 @@ Private Function afUpdFDBData() As Boolean
     Else
         xSql = xSql & ", " & Trim(FtpData01.KigyouCd)
     End If
-    xSql = xSql & ", '" & Trim(FtpData01.GyousyaSCd) & "'"
+    xSql = xSql & ", '" & agUpdateTargetGSyokuzaiCode & "'"
     xSql = xSql & ", '" & Trim(FtpData04.MakerCd) & "'"
     xSql = xSql & ", '" & Trim(FtpData04.MakerPrvCd) & "'"
     xSql = xSql & ", '" & Trim(FtpData04.SyohinCd) & "'"
@@ -6507,7 +6507,7 @@ Dim xDateTo As String           '在庫管理期間終了日
     xSql = ""
     xSql = xSql & " DELETE FROM M_食材在庫情報_卸"
     xSql = xSql & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
-    xSql = xSql & " AND 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "'"
+    xSql = xSql & " AND 業者食材CD = '" & agUpdateTargetGSyokuzaiCode & "'"
     If Trim(FtpData05.ZaikoKbn1) = "2" Then
         '業者食材単位での登録に変更するので、既に企業単位の登録がある場合は
         '企業単位の登録も合わせて削除してしまう
@@ -6548,7 +6548,7 @@ Dim xDateTo As String           '在庫管理期間終了日
         xSql = xSql & ", 更新日付 "
         xSql = xSql & ") values "
         xSql = xSql & "(  " & Trim(FtpData01.GyousyaCd)         '業者CD
-        xSql = xSql & ", '" & Trim(FtpData01.GyousyaSCd) & "'"  '業者食材CD
+        xSql = xSql & ", '" & agUpdateTargetGSyokuzaiCode & "'" '業者食材CD
         xSql = xSql & ",  " & xZaikoKigyoCd                     '企業CD
         xSql = xSql & ",  " & Trim(FtpData05.ZaikoKbn1)         '在庫管理区分1
         xSql = xSql & ",  " & Trim(FtpData05.ZaikoKbn2)         '在庫管理区分2
