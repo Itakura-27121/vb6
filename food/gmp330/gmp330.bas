@@ -339,7 +339,7 @@ Dim agGyoshaKigyoShokuzaiData As GyoshaKigyoShokuzai
 
 Dim agDefaultTaxRateKubun As Integer    '消費税率区分の初期値
 
-'仕入先食材コードの更新用
+'仕入先食材コード更新処理用
 Dim agUpdateTargetGSyokuzaiCode As String
 Dim agIsUpdateGSyokuzaiCode As Boolean
 
@@ -1417,40 +1417,6 @@ Private Function FtpChk01()
     End If
 ' add-end 2014/06/10
 
-' del-sta 2014/06/10 データ取得に企業CDが必要なためチェック順序変更
-''   企業CD
-'    If Trim(FtpData01.KigyouCd) = "" Then
-'        '入力されていない場合はｴﾗｰ
-'        Call afSetFTPErrForArray(1, 3, "企業コード")
-'        If Not afApendErrTable("業者食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
-'            Exit Function
-'        End If
-'    End If
-'    If IsNumeric(FtpData01.KigyouCd) = False Then
-'        Call afSetFTPErrForArray(1, 1, "企業コード")
-'        If Not afApendErrTable("業者食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
-'            Exit Function
-'        End If
-'    Else
-'        'M_企業存在チェック
-'        pTBLName = "M_企業選択"
-'        pItemName = "企業CD"
-'        pWhereCnd = "企業CD = " & FtpData01.KigyouCd & " AND 仕入先CD=" & FtpData01.GyousyaCd
-'        If cDaoGetData(pTBLName, pItemName, pWhereCnd) = False Then
-'            Call afSetFTPErrForArray(1, 12, "")
-'            If Not afApendErrTable("業者食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
-'                Exit Function
-'            End If
-'        End If
-'
-'        pTBLName = "M_企業仕入先"
-'        pItemName = "相場品使用区分"
-'        pWhereCnd = "企業CD = " & FtpData01.KigyouCd & " AND 仕入先CD = " & FtpData01.GyousyaCd
-'        If cDaoGetData(pTBLName, pItemName, pWhereCnd, agSoubaKyokaKbn) = False Then
-'            agSoubaKyokaKbn = 1
-'        End If
-'    End If
-' del-end 2014/06/10
 
     '業者食材CDの更新可否をチェック
     ' ・仕入先食材コードの更新可否を取得
