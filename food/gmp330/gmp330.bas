@@ -1307,8 +1307,9 @@ Private Function FtpChk01()
     ' ・FTPデータのエラーの考慮はしない
     agIsUpdateGSyokuzaiCode = False
     agUpdateTargetGSyokuzaiCode = Trim(FtpData01.GyousyaSCd)
-    If CInt(FtpData02.GSyokuzaiCodeUpdateKubun) = 1 Then
-            
+
+    If Trim(FtpData02.GSyokuzaiCodeUpdateKubun) = "1" Then
+
         '①業者CD、企業CD、企業食材CDで変更対象の業者食材CDを取得
         dbSQL = ""
         dbSQL = dbSQL & "SELECT 業者食材CD"
@@ -1322,7 +1323,7 @@ Private Function FtpChk01()
             Exit Function
         Case SQL_DATA_NONE
             'データ無しの場合チェックエラー
-            Call afSetFTPErrForArray(0, 71, "0")
+            Call afSetFTPErrForArray(1, 71, "0")
             If Not afApendErrTable("企業食材コード(" & FtpData01.KigyouSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
                 Exit Function
             End If
@@ -1330,7 +1331,7 @@ Private Function FtpChk01()
         Case SQL_SUCCESS
             If cGetArrayCount(xTemp) > 1 Then
                 '一意ではない場合チェックエラー
-                Call afSetFTPErrForArray(0, 71, CStr(cGetArrayCount(xTemp)))
+                Call afSetFTPErrForArray(1, 71, CStr(cGetArrayCount(xTemp)))
                 If Not afApendErrTable("企業食材コード(" & FtpData01.KigyouSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
                     Exit Function
                 End If
@@ -1358,7 +1359,7 @@ Private Function FtpChk01()
                 Case SQL_SUCCESS
                     If agUpdateTargetGSyokuzaiCode <> xTemp(0, 0) Then
                         '①②が一致しない場合、既に使用されている仕入先食材コードであるためチェックエラー
-                        Call afSetFTPErrForArray(0, 72, "")
+                        Call afSetFTPErrForArray(1, 72, "")
                         If Not afApendErrTable("企業食材コード(" & FtpData01.KigyouSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
                             Exit Function
                         End If
