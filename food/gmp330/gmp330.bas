@@ -4657,7 +4657,7 @@ Private Function dataUpdProc()
 
             dbSQL = dbSQL & " VALUES ("
             dbSQL = dbSQL & " " & FtpData01.GyousyaCd
-            dbSQL = dbSQL & ",'" & agUpdateTargetGSyokuzaiCode & "'"
+            dbSQL = dbSQL & ",'" & Trim(FtpData01.GyousyaSCd) & "'"
 
             dbSQL = dbSQL & "," & FtpData01.KigyouCd
             dbSQL = dbSQL & ",'" & Trim(FtpData02.GSyokuNm) & "'"
