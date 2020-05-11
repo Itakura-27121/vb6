@@ -2255,6 +2255,9 @@ Private Function FtpChk02()
                 End If
             End If
         End If
+    Else
+        '空白はOKとし、既定値0(更新しない)をセット
+        FtpData02.GSyokuzaiCodeUpdateKubun = 0
     End If
     
     FtpChk02 = True
