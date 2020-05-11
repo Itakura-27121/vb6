@@ -2275,6 +2275,7 @@ Private Function FtpChk03()
 '*  更新履歴  :2014/09/12 Rev 14.9.12 自動承認、必須チェック時の大分類CD、中分類CD=0不許可対応　by 福岡
 '*  更新履歴　:2014/10/15 Rev 14.10.15 承認済時の大分類CD=0許可対応 by 福岡
 '*          　:Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            :Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '*****************************************************
     Dim xIdx As Integer
     Dim wDate   As String
@@ -6067,7 +6068,7 @@ Private Function dataUpdProc()
     If agIsUpdateGSyokuzaiCode Then
         '業者食材CDを更新
         dbSQL = "UPDATE M_業者企業食材 SET"
-        dbSQL = dbSQL & " 業者食材CD = '" & agUpdateTargetGSyokuzaiCode & "' "
+        dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
         dbSQL = dbSQL & ",修正ﾕｰｻﾞID = 'gmp330' "
         dbSQL = dbSQL & ",修正日付 = '" & xNow & "' "
         dbSQL = dbSQL & ",最終更新ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
@@ -6119,7 +6120,7 @@ Private Function dataUpdProc()
                 dbSQL = dbSQL & " " & xShokuzaiId
                 dbSQL = dbSQL & "," & xTempHaisoPtn
                 dbSQL = dbSQL & "," & FtpData01.GyousyaCd
-                dbSQL = dbSQL & ",'" & agUpdateTargetGSyokuzaiCode & "'"
+                dbSQL = dbSQL & ",'" & Trim(FtpData01.GyousyaSCd) & "'"
                 dbSQL = dbSQL & "," & FtpData01.KigyouCd
                 dbSQL = dbSQL & ",'" & Trim(FtpData01.KigyouSCd) & "'"
                 dbSQL = dbSQL & ",'gmp330'"
@@ -6193,6 +6194,7 @@ Private Function afUpdFDBData() As Boolean
 '*  更新履歴  : 2009/05/22 Rev9.5.22  ITFコード追加 by 北原
 '*  更新履歴  : 2009/10/05 Rev9.10.5  FDBﾌﾗｸﾞの判定方法変更 by 大庭
 '*            : Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '************************************************************************
     Dim xSql As String
     Dim xTempTbl() As String
@@ -6310,7 +6312,7 @@ Private Function afUpdFDBData() As Boolean
     Else
         xSql = xSql & ", " & Trim(FtpData01.KigyouCd)
     End If
-    xSql = xSql & ", '" & agUpdateTargetGSyokuzaiCode & "'"
+    xSql = xSql & ", '" & Trim(FtpData01.GyousyaSCd) & "'"
     xSql = xSql & ", '" & Trim(FtpData04.MakerCd) & "'"
     xSql = xSql & ", '" & Trim(FtpData04.MakerPrvCd) & "'"
     xSql = xSql & ", '" & Trim(FtpData04.SyohinCd) & "'"
@@ -6358,6 +6360,7 @@ Private Function afUpdZaikoData() As Boolean
 '*  戻り値　　: True:正常 False:異常
 '*  備考　　　: キー情報に該当するデータが既にある場合はDELETE-INSERT
 '*  更新履歴  : 2010/10/04 Rev10.10.4 新規作成　by 神田
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '************************************************************************
 Dim xSql As String
 Dim xTempTbl() As String
@@ -6431,7 +6434,7 @@ Dim xDateTo As String           '在庫管理期間終了日
         xSql = xSql & ", 更新日付 "
         xSql = xSql & ") values "
         xSql = xSql & "(  " & Trim(FtpData01.GyousyaCd)         '業者CD
-        xSql = xSql & ", '" & agUpdateTargetGSyokuzaiCode & "'" '業者食材CD
+        xSql = xSql & ", '" & Trim(FtpData01.GyousyaSCd) & "'"  '業者食材CD
         xSql = xSql & ",  " & xZaikoKigyoCd                     '企業CD
         xSql = xSql & ",  " & Trim(FtpData05.ZaikoKbn1)         '在庫管理区分1
         xSql = xSql & ",  " & Trim(FtpData05.ZaikoKbn2)         '在庫管理区分2
