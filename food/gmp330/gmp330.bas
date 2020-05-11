@@ -753,37 +753,33 @@ Private Sub FileSelProc()
                 LSet FtpData01 = FtpData
                 
                 'ＦＴＰファイル０２読み込み
-                ' - 仕入先食材コードを更新するかどうかを判断するために先に読み込む。
+                ' - 仕入先食材コードを更新するかどうかを判断するために、ＦＴＰファイル０１のチェックより先に読み込む。
                 Line Input #intNO, TextLine
+                FtpData.fsData = TextLine
                 Call asTxt_FTP02(TextLine)
                 
+                'ＦＴＰファイル０１のチェック
                 If FtpChk01 = False Then
                     errFlg = 1
                     xKihonErrFlg = 1
                 End If
+                
+                If errFlg = 0 Then
+                    'ＦＴＰファイル０２読み込み（読み込み済なので、カウントアップだけ実行）
+                    agInCnt = agInCnt + 1               '入力件数カウントアップ
+                    
+                    'ＦＴＰファイル０２のチェック
+                    If FtpChk02 = False Then
+                        errFlg = 1
+                        xKihonErrFlg = 1
+                    End If
+                End If
+                
             Else
                 Call afSetFTPErrForArray(0, 91, agInCnt & "行目で")
                 Call afApendErrTable(ERR_MSG)
                 errFlg = 1
                 
-                'ＦＴＰファイル０２読み込み
-                ' - 正常処理と辻褄を合わせるため先に読み込む。
-                Line Input #intNO, TextLine
-                Call asTxt_FTP02(TextLine)
-                
-            End If
-            
-            If errFlg = 0 Then
-                '（ＦＴＰファイル０２読み込み）
-                'Line Input #intNO, TextLine        '※読み込み済み
-                agInCnt = agInCnt + 1               '入力件数カウントアップ
-                FtpData.fsData = TextLine
-                'Call asTxt_FTP02(TextLine)         '※実行済み
-
-                If FtpChk02 = False Then
-                    errFlg = 1
-                    xKihonErrFlg = 1
-                End If
             End If
 
             If errFlg = 0 Then
