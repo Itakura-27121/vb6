@@ -4784,7 +4784,7 @@ Private Function dataUpdProc()
             adoConn.Execute dbSQL
             
             '食材ID取得
-            If cDaoGetData("M_業者企業食材", "食材ID", "業者CD=" & FtpData01.GyousyaCd & " AND 業者食材CD='" & FtpData02.UpdateTargetGSyokuzaiCode & "' AND 企業CD=" & FtpData01.KigyouCd, xTemp) = False Then
+            If cDaoGetData("M_業者企業食材", "食材ID", "業者CD=" & FtpData01.GyousyaCd & " AND 業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD=" & FtpData01.KigyouCd, xTemp) = False Then
                 GoTo ErrordataUpdProc
             End If
             xShokuzaiId = CLng(xTemp)
@@ -5560,7 +5560,59 @@ Private Function dataUpdProc()
                 End Select
             End If
 ' add-end 2014/06/10
-    
+
+            If FtpData02.IsUpdateGSyokuzaiCode Then
+                '業者食材CDを更新
+                
+                '①M_業者企業食材
+                dbSQL = "UPDATE M_業者企業食材 SET"
+                dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
+                dbSQL = dbSQL & ",修正ﾕｰｻﾞID = 'gmp330' "
+                dbSQL = dbSQL & ",修正日付 = '" & xNow & "' "
+                dbSQL = dbSQL & ",最終更新ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
+                dbSQL = dbSQL & ",最終更新日付 = '" & xLastUpdateDate & "' "
+                dbSQL = dbSQL & ",最終更新利用者区分 = " & LAST_UPDATE_COM_TYPE
+                dbSQL = dbSQL & ",最終更新ｽﾃｰﾀｽ = " & LAST_UPDATE_STATUS
+                dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
+                dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
+                dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "' "
+                    
+                adoConn.Execute dbSQL
+                
+                xKoushinFlg = 1
+                
+                '②M_仕入先追加配送ﾊﾟﾀｰﾝ
+                dbSQL = "UPDATE M_仕入先追加配送ﾊﾟﾀｰﾝ SET"
+                dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
+                dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
+                dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
+                dbSQL = dbSQL & " WHERE 食材ID = " & xShokuzaiId
+            
+                adoConn.Execute dbSQL
+                
+                '③M_FDB商品関連
+                dbSQL = "UPDATE M_FDB商品関連 SET"
+                dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
+                dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
+                dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
+                dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
+                dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
+                dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
+            
+                adoConn.Execute dbSQL
+                
+                '④M_食材在庫情報_卸
+                dbSQL = "UPDATE M_食材在庫情報_卸 SET"
+                dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
+                dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
+                dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
+                dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
+                dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
+                dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
+                
+                adoConn.Execute dbSQL
+            
+            End If
     End Select
 
     '食材IDから企業食材マスタと紐づけられている企業食材CDを取得
@@ -6055,65 +6107,12 @@ Private Function dataUpdProc()
         End If
         dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
         dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
-        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
+        dbSQL = dbSQL & "   AND 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "'"
             
         adoConn.Execute dbSQL
         
         xKoushinFlg = 1
 
-    End If
-
-    If FtpData02.IsUpdateGSyokuzaiCode Then
-        '業者食材CDを更新
-        
-        '①M_業者企業食材
-        dbSQL = "UPDATE M_業者企業食材 SET"
-        dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
-        dbSQL = dbSQL & ",修正ﾕｰｻﾞID = 'gmp330' "
-        dbSQL = dbSQL & ",修正日付 = '" & xNow & "' "
-        dbSQL = dbSQL & ",最終更新ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
-        dbSQL = dbSQL & ",最終更新日付 = '" & xLastUpdateDate & "' "
-        dbSQL = dbSQL & ",最終更新利用者区分 = " & LAST_UPDATE_COM_TYPE
-        dbSQL = dbSQL & ",最終更新ｽﾃｰﾀｽ = " & LAST_UPDATE_STATUS
-        dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
-        dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
-        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "' "
-            
-        adoConn.Execute dbSQL
-        
-        xKoushinFlg = 1
-        
-        '②M_仕入先追加配送ﾊﾟﾀｰﾝ
-        dbSQL = "UPDATE M_仕入先追加配送ﾊﾟﾀｰﾝ SET"
-        dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
-        dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
-        dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
-        dbSQL = dbSQL & " WHERE 食材ID = " & xShokuzaiId
-    
-        adoConn.Execute dbSQL
-        
-        '③M_FDB商品関連
-        dbSQL = "UPDATE M_FDB商品関連 SET"
-        dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
-        dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
-        dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
-        dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
-        dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
-        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
-    
-        adoConn.Execute dbSQL
-        
-        '④M_食材在庫情報_卸
-        dbSQL = "UPDATE M_食材在庫情報_卸 SET"
-        dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
-        dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
-        dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
-        dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
-        dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
-        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
-        
-        adoConn.Execute dbSQL
-    
     End If
 
     'M_仕入先追加配送ﾊﾟﾀｰﾝ更新処理
