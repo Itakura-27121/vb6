@@ -51,6 +51,7 @@ Attribute VB_Name = "gmp330"
 '*           ：Rev 17.3.22  備考がNULL→空文字、または温度帯がNULL→0となる場合は変更扱いとならないよう修正 by 末永
 '*           ：Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
 '*           ：Rev 19.4.23 マスタ値の新消費税区分開始日がNULL or 空文字だった場合'9999/99/99'と扱うように修正 by 川村
+'*           ：Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '************************************************************************
 
 '************************************************************************
@@ -142,7 +143,11 @@ Private Type Txt_FTP02           'ＦＴＰファイル（明細２）
     KikakuNmk                    As String  '規格カナ名称
     FuteikanTargetKubun          As String  '不定貫対象区分
     DenpyoMeisaiInputTargetKubun As String  '伝票明細入力対象区分
+    GSyokuzaiCodeUpdateKubun     As String  '仕入先食材コード更新区分
     yobi                         As String  '予備
+    '↑ここまでdatファイルより取得
+    UpdateTargetGSyokuzaiCode    As String  '更新対象の仕入先食材コード
+    IsUpdateGSyokuzaiCode        As Boolean '仕入先食材コード更新判断フラグ
 End Type
 Private Type Txt_FTP03      'ＦＴＰファイル（明細３）
     Kubun                   As String   'レコード区分
@@ -654,13 +659,14 @@ Private Sub FileSelProc()
 '*            : Rev 15.4.7  初期化処理追加 by tamura
 '*            : Rev 15.4.16 xLineBuffer_M04、xLineBuffer_M05がクリアされない不具合修正 by 江崎
 '*            : Rev 15.10.5 M01～M03のﾁｪｯｸでｴﾗｰ発生時は次のM01の食材を読見込むように修正 by 西野
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '************************************************************************
     Dim intNO       As Integer                  'ファイルNo
     Dim TextLine    As String
     Dim errFlg      As Byte
     Dim xTempError  As Integer
     Dim xLineBuffer As String
-' add-sta 2014/06/10
+
     Dim xLineBuffer_M04 As String
     Dim xLineBuffer_M05 As String
 
@@ -669,7 +675,7 @@ Private Sub FileSelProc()
 
     agTuikaHaisoPtnCnt = 0
     agTuikaHaisoPtnCd = ""
-' add-end 2014/06/10
+
     Dim xKihonErrFlg As Byte 'M01～M03がｴﾗｰだった場合のﾌﾗｸﾞ
 
     On Error GoTo Err_Proc
@@ -680,8 +686,7 @@ Private Sub FileSelProc()
 
     Open agSiireData(1, agIdx) & agFileNm For Input As #intNO            'オープン処理
     agInCnt = 0
-    'Rev 14.3.7 edit
-    'Do While (Not EOF(intNO)) And (errFlg = 0)
+
     Do While (Not EOF(intNO))
         Line Input #intNO, TextLine
         agInCnt = agInCnt + 1                   '入力件数カウントアップ
@@ -723,20 +728,16 @@ Private Sub FileSelProc()
     xTempError = agErrSeq
     Open agSiireData(1, agIdx) & agFileNm For Input As #intNO            'オープン処理
 
-'' add-sta 2008/11/20
+
     ' 念のため読込行文字列保存バッファをクリアしておく
     xLineBuffer = ""
-'' add-end 2008/11/20
+
     Do While (Not EOF(intNO)) And (errFlg = 0)
         Call ClrTbl
         xKihonErrFlg = 0
 
-'' chg-sta 2008/11/20
-''      If Not (agInCnt = -1 Or FtpDataEF.RecoredCnt = agInCnt) Then
         If Not (agInCnt = -1 Or FtpDataEF.RecoredCnt <= agInCnt) Then
-'' chg-end 2008/11/20
 
-'' chg-sta 2008/11/20
             If xLineBuffer = "" Then
                 Line Input #intNO, TextLine
                 'ＦＴＰファイル０１読み込み
@@ -746,33 +747,39 @@ Private Sub FileSelProc()
                 TextLine = xLineBuffer
                 xLineBuffer = ""
             End If
-''          '   ＦＴＰファイル０１読み込み
-''            Line Input #intNO, TextLine
-''            agInCnt = agInCnt + 1                   '入力件数カウントアップ
-'' chg-end 2008/11/20
+
             If afLenb(TextLine) = FTP01LEN Then
                 FtpData.fsData = TextLine
                 LSet FtpData01 = FtpData
+                
+                'ＦＴＰファイル０２読み込み
+                ' - 仕入先食材コードを更新するかどうかを判断するために、ＦＴＰファイル０１のチェックより先に読み込む。
+                Line Input #intNO, TextLine
+                FtpData.fsData = TextLine
+                Call asTxt_FTP02(TextLine)
+                
+                'ＦＴＰファイル０１のチェック
                 If FtpChk01 = False Then
                     errFlg = 1
                     xKihonErrFlg = 1
                 End If
+                
+                If errFlg = 0 Then
+                    'ＦＴＰファイル０２読み込み（読み込み済なので、カウントアップだけ実行）
+                    agInCnt = agInCnt + 1               '入力件数カウントアップ
+                    
+                    'ＦＴＰファイル０２のチェック
+                    If FtpChk02 = False Then
+                        errFlg = 1
+                        xKihonErrFlg = 1
+                    End If
+                End If
+                
             Else
                 Call afSetFTPErrForArray(0, 91, agInCnt & "行目で")
                 Call afApendErrTable(ERR_MSG)
                 errFlg = 1
-            End If
-            If errFlg = 0 Then
-                '   ＦＴＰファイル０２読み込み
-                Line Input #intNO, TextLine
-                agInCnt = agInCnt + 1               '入力件数カウントアップ
-                FtpData.fsData = TextLine
-                Call asTxt_FTP02(TextLine)
-
-                If FtpChk02 = False Then
-                    errFlg = 1
-                    xKihonErrFlg = 1
-                End If
+                
             End If
 
             If errFlg = 0 Then
@@ -789,7 +796,6 @@ Private Sub FileSelProc()
                 End If
             End If
 
-' add-sta 2014/06/10
             '次レコードを読み込み
             Line Input #intNO, TextLine
             agInCnt = agInCnt + 1               '入力件数カウントアップ
@@ -883,77 +889,12 @@ Private Sub FileSelProc()
             End If
 
             xLineBuffer = TextLine  'M01ﾃﾞｰﾀの可能性があるので保持
-' add-end 2014/06/10
+
 
             If xTempError = agErrSeq Then
-                'エラーが発生していなければ食材データ更新処理実施
-'' chg-sta 2008/11/20
-                If dataUpdProc Then
-' del-sta 2014/06/10
-'                    ' 業者食材マスタの更新に成功したので、FTPファイル04読込
-'                    Line Input #intNO, TextLine
-'                    ' 入力件数インクリメント
-'                    agInCnt = agInCnt + 1
-' del-end 2014/06/10
-''' chg-sta 2010/10/04
-'''                    ' データ区分をチェック
-'''                    If Left(TextLine, 3) = "M04" Then
-'''                        ' FDB連携データであるので処理を実施
-'''                        FtpData.fsData = TextLine
-'''                        Call asTxt_FTP04(TextLine)
-'''
-'''                        If FtpChk04 Then
-'''                            ' エラーが発生していなければFDB商品関連情報登録処理実施
-'''                            Call afUpdFDBData
-'''                        End If
-'''                    Else
-'''                        'FDB連携データで無いので読込行文字列保持バッファに格納
-'''                        xLineBuffer = TextLine
-'''                    End If
 
-' edit-sta 2014/06/10 M04とM05の存在チェックをバッファから判定する
-'                    ' データ区分をチェック
-'                    If Left(TextLine, 3) = "M04" Or Left(TextLine, 3) = "M05" Then
-'
-'                        '****FDB連携ﾃﾞｰﾀのとき****
-'                        If Left(TextLine, 3) = "M04" Then
-'                            FtpData.fsData = TextLine
-'                            Call asTxt_FTP04(TextLine)
-'                            If FtpChk04 Then
-'                                ' エラーが発生していなければFDB商品関連情報登録処理実施
-'                                If xTempError = agErrSeq Then
-'                                    Call afUpdFDBData
-'                                End If
-'                            End If
-'
-'                            '処理が終わったので次のﾚｺｰﾄﾞを読込
-'                            Line Input #intNO, TextLine
-'                            agInCnt = agInCnt + 1   '入力件数インクリメント
-'                            xLineBuffer = TextLine  'M01ﾃﾞｰﾀの可能性があるので保持
-'                            xTempError = agErrSeq   'FDB連携ﾃﾞｰﾀのｴﾗｰ件数ﾘｾｯﾄ
-'                        End If
-'
-'                        '****在庫管理情報ﾃﾞｰﾀのとき****
-'                        If Left(TextLine, 3) = "M05" Then
-'                            FtpData.fsData = TextLine
-'                            Call asTxt_FTP05(TextLine)
-'                            If FtpChk05 Then
-'                                'エラーが発生していなければ在庫管理情報登録処理実施
-'                                If xTempError = agErrSeq Then
-'                                    Call afUpdZaikoData
-'                                End If
-'                            End If
-'
-'                            '処理が終わったので次のﾚｺｰﾄﾞを読込
-'                            Line Input #intNO, TextLine
-'                            agInCnt = agInCnt + 1   '入力件数インクリメント
-'                            xLineBuffer = TextLine  'M01ﾃﾞｰﾀなので保持
-'                        End If
-'
-'                    Else
-'                        'FDB連携ﾃﾞｰﾀでも在庫管理情報ﾃﾞｰﾀでもないので読込行文字列保持バッファに格納
-'                        xLineBuffer = TextLine
-'                    End If
+                'エラーが発生していなければ食材データ更新処理実施
+                If dataUpdProc Then
 
                     'M04 or M05のデータが存在するかチェック
                     If Trim(xLineBuffer_M04) <> "" Or Trim(xLineBuffer_M05) <> "" Then
@@ -981,61 +922,10 @@ Private Sub FileSelProc()
                             End If
                         End If
                     End If
-' edit-end 2014/06/10
 
-''' chg-end 2010/10/04
                 End If
-''              Call dataUpdProc
-'' chg-end 2008/11/20
             Else
-' del-sta 2014/06/10
-'                'M04 or M05かチェック
-'                Line Input #intNO, TextLine
-'                ' 入力件数インクリメント
-'                agInCnt = agInCnt + 1
-' del-end 2014/06/10
 
-''' chg-sta 2010/10/04
-'''                ' データ区分をチェック
-'''                If Left(TextLine, 3) = "M04" Then
-'''                    ' FDB連携データであるので処理を実施
-'''                    FtpData.fsData = TextLine
-'''                    Call asTxt_FTP04(TextLine)
-'''                    Call FtpChk04 '食材でエラーが発生しているのでｴﾗｰﾁｪｯｸのみ
-
-' edit-sta 2014/06/10
-'                ' データ区分をチェック
-'                If Left(TextLine, 3) = "M04" Or Left(TextLine, 3) = "M05" Then
-'
-'                    '****FDB連携ﾃﾞｰﾀのとき****
-'                    If Left(TextLine, 3) = "M04" Then
-'                        FtpData.fsData = TextLine
-'                        Call asTxt_FTP04(TextLine)
-'                        Call FtpChk04 '食材でエラーが発生しているのでｴﾗｰﾁｪｯｸのみ
-'
-'                        '処理が終わったので次のﾚｺｰﾄﾞを読込
-'                        Line Input #intNO, TextLine
-'                        agInCnt = agInCnt + 1 '入力件数インクリメント
-'                        xLineBuffer = TextLine 'M01ﾃﾞｰﾀの可能性があるので保持
-'                    End If
-'
-'                    '****在庫管理情報ﾃﾞｰﾀのとき****
-'                    If Left(TextLine, 3) = "M05" Then
-'                        FtpData.fsData = TextLine
-'                        Call asTxt_FTP05(TextLine)
-'                        Call FtpChk05 '食材でエラーが発生しているのでｴﾗｰﾁｪｯｸのみ
-'
-'                        '処理が終わったので次のﾚｺｰﾄﾞを読込
-'                        Line Input #intNO, TextLine
-'                        agInCnt = agInCnt + 1 '入力件数インクリメント
-'                        xLineBuffer = TextLine 'M01ﾃﾞｰﾀなので保持
-'                    End If
-'''' chg-end 2010/10/04
-'
-'                Else
-'                    'FDB連携ﾃﾞｰﾀでも在庫管理情報ﾃﾞｰﾀでも無いので読込行文字列保持バッファに格納
-'                    xLineBuffer = TextLine
-'                End If
                 'M04 or M05のデータが存在するかチェック
                 If Trim(xLineBuffer_M04) <> "" Or Trim(xLineBuffer_M05) <> "" Then
                     '****FDB連携ﾃﾞｰﾀのとき****
@@ -1052,7 +942,7 @@ Private Sub FileSelProc()
                         Call FtpChk05 '食材でエラーが発生しているのでｴﾗｰﾁｪｯｸのみ
                     End If
                 End If
-' edit-end 2014/06/10
+
             End If
             xTempError = agErrSeq
 
@@ -1107,6 +997,7 @@ Private Function FtpChk01()
 '*  更新履歴  : Rev 14.9.26 「商品情報管理更新権限区分」項目取得条件変更　by 末永
 '*  更新履歴  : Rev 14.11.26 by tamura 食材ﾙｰﾙ取得時業者CDをヘッダー⇒明細の業者CDを使用する様修正
 '*          　: Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '*****************************************************
     Dim wDate   As String
     Dim pTBLName As String
@@ -1404,44 +1295,83 @@ Private Function FtpChk01()
     End If
 ' add-end 2014/06/10
 
-' del-sta 2014/06/10 データ取得に企業CDが必要なためチェック順序変更
-''   企業CD
-'    If Trim(FtpData01.KigyouCd) = "" Then
-'        '入力されていない場合はｴﾗｰ
-'        Call afSetFTPErrForArray(1, 3, "企業コード")
-'        If Not afApendErrTable("業者食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
-'            Exit Function
-'        End If
-'    End If
-'    If IsNumeric(FtpData01.KigyouCd) = False Then
-'        Call afSetFTPErrForArray(1, 1, "企業コード")
-'        If Not afApendErrTable("業者食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
-'            Exit Function
-'        End If
-'    Else
-'        'M_企業存在チェック
-'        pTBLName = "M_企業選択"
-'        pItemName = "企業CD"
-'        pWhereCnd = "企業CD = " & FtpData01.KigyouCd & " AND 仕入先CD=" & FtpData01.GyousyaCd
-'        If cDaoGetData(pTBLName, pItemName, pWhereCnd) = False Then
-'            Call afSetFTPErrForArray(1, 12, "")
-'            If Not afApendErrTable("業者食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
-'                Exit Function
-'            End If
-'        End If
-'
-'        pTBLName = "M_企業仕入先"
-'        pItemName = "相場品使用区分"
-'        pWhereCnd = "企業CD = " & FtpData01.KigyouCd & " AND 仕入先CD = " & FtpData01.GyousyaCd
-'        If cDaoGetData(pTBLName, pItemName, pWhereCnd, agSoubaKyokaKbn) = False Then
-'            agSoubaKyokaKbn = 1
-'        End If
-'    End If
-' del-end 2014/06/10
+
+    '業者食材CDの更新可否をチェック
+    ' ・仕入先食材コードの更新可否を取得
+    ' ・更新対象の仕入先食材コードを取得
+    ' ・FTPデータのエラーの考慮はしない
+    FtpData02.UpdateTargetGSyokuzaiCode = Trim(FtpData01.GyousyaSCd)
+
+    If Trim(FtpData02.GSyokuzaiCodeUpdateKubun) = "1" Then
+
+        '①業者CD、企業CD、企業食材CDで変更対象の業者食材CDを取得
+        dbSQL = ""
+        dbSQL = dbSQL & "SELECT 業者食材CD"
+        dbSQL = dbSQL & "  FROM M_業者企業食材"
+        dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
+        dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
+        dbSQL = dbSQL & "   AND 企業食材CD = '" & FtpData01.KigyouSCd & "'"
+        Select Case cDaoSel2Mem(dbSQL, xTemp())
+        Case SQL_NG
+            Call csPutLog("FtpChk01", dbErrDescription & "【" & dbSQL & "】", "Err_gmp330")
+            Exit Function
+        Case SQL_DATA_NONE
+            'データ無しの場合チェックエラー
+            Call afSetFTPErrForArray(1, 71, "0")
+            If Not afApendErrTable("企業食材コード(" & FtpData01.KigyouSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
+                Exit Function
+            End If
+            xCodeChkFlg = False
+        Case SQL_SUCCESS
+            If cGetArrayCount(xTemp) > 1 Then
+                '一意ではない場合チェックエラー
+                Call afSetFTPErrForArray(1, 71, CStr(cGetArrayCount(xTemp)))
+                If Not afApendErrTable("企業食材コード(" & FtpData01.KigyouSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
+                    Exit Function
+                End If
+                xCodeChkFlg = False
+            Else
+                '更新対象の仕入先食材コードを退避
+                FtpData02.UpdateTargetGSyokuzaiCode = xTemp(0, 0)
+                    
+                '②業者CD、企業CD、業者食材CDで業者食材CDを取得（存在チェック）
+                dbSQL = ""
+                dbSQL = dbSQL & "SELECT 業者食材CD"
+                dbSQL = dbSQL & "  FROM M_業者企業食材"
+                dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
+                dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
+                dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData01.GyousyaSCd & "'"
+                Select Case cDaoSel2Mem(dbSQL, xTemp())
+                Case SQL_NG
+                    Call csPutLog("FtpChk01", dbErrDescription & "【" & dbSQL & "】", "Err_gmp330")
+                    Exit Function
+                Case SQL_DATA_NONE
+                
+                    '仕入先食材コードの更新可（トランザクション内で使用）
+                    FtpData02.IsUpdateGSyokuzaiCode = True
+                    
+                Case SQL_SUCCESS
+                    If FtpData02.UpdateTargetGSyokuzaiCode <> xTemp(0, 0) Then
+                        '①②が一致しない場合、既に使用されている仕入先食材コードであるためチェックエラー
+                        Call afSetFTPErrForArray(1, 72, "")
+                        If Not afApendErrTable("企業食材コード(" & FtpData01.KigyouSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
+                            Exit Function
+                        End If
+                    Else
+                        '①②が一致する場合、チェックOK （更新処理はしない）
+                        ' - 仕入先食材コードが変更されておらず、仕入先食材コード更新区分が 1 の場合ここに来る）
+                        
+                    End If
+                End Select
+            End If
+        End Select
+    End If
 
 ' add-sta 2014/06/10
     If xCodeChkFlg = True Then
         '業者CD、業者食材CD、企業CDのチェックがOKの場合
+        
+        '企業CD,業者CD,業者食材CDを元に登録済み食材情報を取得
         dbSQL = ""
         dbSQL = dbSQL & "SELECT 食材ID"
         dbSQL = dbSQL & "      ,削除予定日付"
@@ -1449,7 +1379,7 @@ Private Function FtpChk01()
         dbSQL = dbSQL & "      ,企業食材CD"
         dbSQL = dbSQL & "  FROM M_業者企業食材"
         dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
-        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData01.GyousyaSCd & "'"
+        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
         dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
         Select Case cDaoSel2Mem(dbSQL, xTemp())
         Case SQL_NG
@@ -1576,14 +1506,14 @@ Private Function FtpChk01()
                     
                 Else
                     '頭文字+業者食材コードで自動付番
-                    If (cDaoGetData("M_企業食材", "企業CD", "企業食材CD='" & agRuleData.Initial & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 半製品区分 = 1 ", xValue)) Then
+                    If (cDaoGetData("M_企業食材", "企業CD", "企業食材CD='" & agRuleData.Initial & FtpData02.UpdateTargetGSyokuzaiCode & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 半製品区分 = 1 ", xValue)) Then
                         Call afSetFTPErrForArray(1, 39, "")
                         If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
                             Exit Function
                         End If
                     Else
                         '自動付番処理
-                        FtpData01.KigyouSCd = agRuleData.Initial & Trim(FtpData01.GyousyaSCd)
+                        FtpData01.KigyouSCd = agRuleData.Initial & FtpData02.UpdateTargetGSyokuzaiCode
                     End If
                     
                 End If
@@ -1659,7 +1589,7 @@ Private Function FtpChk01()
                         End If
                         '承認済チェック
                         xValue = "" 'Nishino add
-                        If (cDaoGetData("M_業者企業食材", "企業反映日付", "業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)) Then
+                        If (cDaoGetData("M_業者企業食材", "企業反映日付", "業者食材CD='" & FtpData02.UpdateTargetGSyokuzaiCode & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)) Then
                             If Not (xValue = "" Or IsNull(xValue)) Then
                                 '企業食材コード未入力チェック
                                 If Trim(FtpData01.KigyouSCd) = "" Then
@@ -1670,7 +1600,7 @@ Private Function FtpChk01()
                                 Else
                                     '企業食材コード変更チェック
                                     xValue = "" 'Nishino add
-                                    Call cDaoGetData("M_業者企業食材", "企業食材CD", "業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)
+                                    Call cDaoGetData("M_業者企業食材", "企業食材CD", "業者食材CD='" & FtpData02.UpdateTargetGSyokuzaiCode & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)
                                     If CStr(xValue) <> Trim(FtpData01.KigyouSCd) Then
                                         Call afSetFTPErrForArray(1, 14, "")
                                         If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
@@ -2049,7 +1979,7 @@ Private Function FtpChk01()
         End If
     Else
         If IsNumeric(FtpData01.GyousyaCd) And IsNumeric(FtpData01.KigyouCd) Then
-            pWhereCnd = "業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD = " & FtpData01.KigyouCd & " AND 業者CD = " & FtpData01.GyousyaCd
+            pWhereCnd = "業者食材CD='" & FtpData02.UpdateTargetGSyokuzaiCode & "' AND 企業CD = " & FtpData01.KigyouCd & " AND 業者CD = " & FtpData01.GyousyaCd
             xValue = "" 'Nishino add
             Call cDaoGetData("M_業者企業食材", "諸口区分", pWhereCnd, xValue)
             '新規ﾃﾞｰﾀの場合も0,1ﾁｪｯｸが行われるようにﾁｪｯｸ内容変更 Nishino
@@ -2157,6 +2087,7 @@ Private Function FtpChk02()
 '*  備考　　　:
 '*  更新履歴  : 2014/06/10 Rev 14.6.10 自動承認処理追加対応　by 内田
 '*          　: Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '*****************************************************
     Dim xIdx As Integer
     Dim wDate   As String
@@ -2300,6 +2231,29 @@ Private Function FtpChk02()
         End If
     End If
     
+    ' 仕入先食材コード更新区分
+    If Trim(FtpData02.GSyokuzaiCodeUpdateKubun) <> "" Then
+        If afIsNumeric(FtpData02.GSyokuzaiCodeUpdateKubun) = False Then
+            '数値チェック
+            Call afSetFTPErrForArray(1, 1, "仕入先食材コード更新区分")
+            If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
+                Exit Function
+            End If
+        Else
+            If (CInt(FtpData02.GSyokuzaiCodeUpdateKubun) <> 0) And _
+                (CInt(FtpData02.GSyokuzaiCodeUpdateKubun) <> 1) Then
+                '対象範囲チェック
+                Call afSetFTPErrForArray(1, 2, "仕入先食材コード更新区分")
+                If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
+                    Exit Function
+                End If
+            End If
+        End If
+    Else
+        '空白はOKとし、既定値0(更新しない)をセット
+        FtpData02.GSyokuzaiCodeUpdateKubun = 0
+    End If
+    
     FtpChk02 = True
 End Function
 
@@ -2319,6 +2273,7 @@ Private Function FtpChk03()
 '*  更新履歴  :2014/09/12 Rev 14.9.12 自動承認、必須チェック時の大分類CD、中分類CD=0不許可対応　by 福岡
 '*  更新履歴　:2014/10/15 Rev 14.10.15 承認済時の大分類CD=0許可対応 by 福岡
 '*          　:Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            :Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '*****************************************************
     Dim xIdx As Integer
     Dim wDate   As String
@@ -2359,7 +2314,7 @@ Private Function FtpChk03()
     End If
 
 ' add-sta 2014/06/10
-    If (cDaoGetData("M_業者企業食材", "企業反映日付", "業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)) Then
+    If (cDaoGetData("M_業者企業食材", "企業反映日付", "業者食材CD='" & FtpData02.UpdateTargetGSyokuzaiCode & "' AND 企業CD=" & FtpData01.KigyouCd & " AND 業者CD=" & FtpData01.GyousyaCd, xValue)) Then
         If xValue = "" Or IsNull(xValue) Then
             '未承認
             xShoninFlg = False
@@ -4154,6 +4109,7 @@ Private Function dataUpdProc()
 '*            :Rev 16.12.9  業者委任が『可』の設定時、業者が変更不可の項目が企業から変更されても、申請の際未承認になる不具合修正 by 力久
 '*           ：Rev 17.3.22  備考がNULL→空文字、または温度帯がNULL→0となる場合は変更扱いとならないよう修正 by 末永
 '*            :Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            :Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '*****************************************************
     Dim xRs As New Recordset
     Dim xSyounin As Integer
@@ -4454,7 +4410,7 @@ Private Function dataUpdProc()
     dbSQL = dbSQL & ", M_業者企業食材.企業更新ﾌﾗｸﾞ "
     dbSQL = dbSQL & " FROM (SELECT * FROM M_業者企業食材"
     dbSQL = dbSQL & "       WHERE 業者CD = " & FtpData01.GyousyaCd
-    dbSQL = dbSQL & "         AND 業者食材CD = '" & FtpData01.GyousyaSCd & "'"
+    dbSQL = dbSQL & "         AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
     dbSQL = dbSQL & "         AND M_業者企業食材.企業CD = " & FtpData01.KigyouCd & ") M_業者企業食材"
     dbSQL = dbSQL & " LEFT JOIN (SELECT * FROM M_企業食材"
     dbSQL = dbSQL & "            WHERE 企業CD = " & FtpData01.KigyouCd
@@ -4828,7 +4784,7 @@ Private Function dataUpdProc()
             adoConn.Execute dbSQL
             
             '食材ID取得
-            If cDaoGetData("M_業者企業食材", "食材ID", "業者CD=" & FtpData01.GyousyaCd & " AND 業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' AND 企業CD=" & FtpData01.KigyouCd, xTemp) = False Then
+            If cDaoGetData("M_業者企業食材", "食材ID", "業者CD=" & FtpData01.GyousyaCd & " AND 業者食材CD='" & FtpData02.UpdateTargetGSyokuzaiCode & "' AND 企業CD=" & FtpData01.KigyouCd, xTemp) = False Then
                 GoTo ErrordataUpdProc
             End If
             xShokuzaiId = CLng(xTemp)
@@ -5424,7 +5380,7 @@ Private Function dataUpdProc()
 
                 dbSQL = dbSQL & " WHERE 業者CD=" & FtpData01.GyousyaCd
                 dbSQL = dbSQL & "   AND 企業CD=" & FtpData01.KigyouCd
-                dbSQL = dbSQL & "   AND 業者食材CD='" & FtpData01.GyousyaSCd & "'"
+                dbSQL = dbSQL & "   AND 業者食材CD='" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
 
                 adoConn.Execute dbSQL
                 
@@ -6099,12 +6055,65 @@ Private Function dataUpdProc()
         End If
         dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
         dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
-        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData01.GyousyaSCd & "'"
+        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
             
         adoConn.Execute dbSQL
         
         xKoushinFlg = 1
 
+    End If
+
+    If FtpData02.IsUpdateGSyokuzaiCode Then
+        '業者食材CDを更新
+        
+        '①M_業者企業食材
+        dbSQL = "UPDATE M_業者企業食材 SET"
+        dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
+        dbSQL = dbSQL & ",修正ﾕｰｻﾞID = 'gmp330' "
+        dbSQL = dbSQL & ",修正日付 = '" & xNow & "' "
+        dbSQL = dbSQL & ",最終更新ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
+        dbSQL = dbSQL & ",最終更新日付 = '" & xLastUpdateDate & "' "
+        dbSQL = dbSQL & ",最終更新利用者区分 = " & LAST_UPDATE_COM_TYPE
+        dbSQL = dbSQL & ",最終更新ｽﾃｰﾀｽ = " & LAST_UPDATE_STATUS
+        dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
+        dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
+        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "' "
+            
+        adoConn.Execute dbSQL
+        
+        xKoushinFlg = 1
+        
+        '②M_仕入先追加配送ﾊﾟﾀｰﾝ
+        dbSQL = "UPDATE M_仕入先追加配送ﾊﾟﾀｰﾝ SET"
+        dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
+        dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
+        dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
+        dbSQL = dbSQL & " WHERE 食材ID = " & xShokuzaiId
+    
+        adoConn.Execute dbSQL
+        
+        '③M_FDB商品関連
+        dbSQL = "UPDATE M_FDB商品関連 SET"
+        dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
+        dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
+        dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
+        dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
+        dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
+        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
+    
+        adoConn.Execute dbSQL
+        
+        '④M_食材在庫情報_卸
+        dbSQL = "UPDATE M_食材在庫情報_卸 SET"
+        dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
+        dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
+        dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
+        dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
+        dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
+        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
+        
+        adoConn.Execute dbSQL
+    
     End If
 
     'M_仕入先追加配送ﾊﾟﾀｰﾝ更新処理
@@ -7222,6 +7231,7 @@ Sub asErrorSet(apstrMsg As Variant)
 '*  戻り値　　: なし
 '*  備考　　　:
 '*  更新履歴　: 2001/06/19 Ver 001 版数を001とする  by 山村
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '********************************************************************************
 Dim aplngIdx As Long
     aplngIdx = cGetArrayCount2(agstrError)
@@ -7245,7 +7255,11 @@ Sub asTxt_FTP02(xString As String)
         .KikakuNmk = MidBB(xString, 104, 20)                    '規格カナ名称
         .FuteikanTargetKubun = MidBB(xString, 124, 1)           '不定貫対象区分
         .DenpyoMeisaiInputTargetKubun = MidBB(xString, 125, 1)  '伝票明細入力対象区分
-        .yobi = MidBB(xString, 126, 3)                          '予備
+        .GSyokuzaiCodeUpdateKubun = MidBB(xString, 126, 1)      '仕入先食材コード更新区分
+        .yobi = MidBB(xString, 127, 2)                          '予備
+        '↑ここまでdatファイルより取得
+        .UpdateTargetGSyokuzaiCode = ""                         '更新対象の仕入先食材コード
+        .IsUpdateGSyokuzaiCode = False                          '仕入先食材コード更新判断フラグ
     End With
 End Sub
 
@@ -7470,6 +7484,7 @@ Public Sub csErrMsgSet(pErr As Integer, pStr As String)
 '*            : Rev 14.3.7  企業フォルダからの取込機能追加（イートアンド様対応） by 土井
 '*            : 2014/06/10 Rev 14.6.10 自動承認処理追加対応　by 内田
 '*            : Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '********************************************************************************
 
     Select Case pErr
@@ -7573,10 +7588,10 @@ Public Sub csErrMsgSet(pErr As Integer, pStr As String)
     Case 61
         ERR_MSG = pStr & "より過去の日付が入力されています"
 '  add-end 2010/10/04
-    'Rev 14.3.7 start add
     Case 71
-        ERR_MSG = "ヘッダーの仕入先コードで取引設定がありません（企業仕入先マスタ：" & pStr & "）"
-    'Rev 14.3.7 end
+        ERR_MSG = "企業コード、仕入先コード、企業食材コードが一意に決まらないため、仕入先食材コードを上書き更新できません（対象件数：" & pStr & "件）"
+    Case 72
+        ERR_MSG = "変更後の仕入先食材コードは既に使用されているため、仕入先食材コードを上書き更新できません"
     Case 91
         ERR_MSG = pStr & "フォーマットエラー"
     Case 92
