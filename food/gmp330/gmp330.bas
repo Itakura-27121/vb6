@@ -4153,8 +4153,10 @@ Private Function dataUpdProc()
     Const COL_NORMAL_UPD_FLG As Integer = 26    '通常品更新ﾌﾗｸﾞ
 ' add-end 2014/08/11
     
-    Const COL_SYONIN_STATUS As Integer = 27 '承認ステータス
-    Const COL_KIGYO_UPD_FLG As Integer = 28 '企業更新ﾌﾗｸﾞ
+    Const COL_SYONIN_STATUS As Integer = 27     '承認ステータス
+    Const COL_KIGYO_UPD_FLG As Integer = 28     '企業更新ﾌﾗｸﾞ
+    
+    Const COL_GYOSYA_SYOKU_CD As Integer = 29   '業者食材CD
     
     Dim xIdx As Integer
     Dim xTempHaisoPtn As Variant
@@ -4411,6 +4413,7 @@ Private Function dataUpdProc()
     dbSQL = dbSQL & " ELSE 承認履歴.ステータス END AS ステータス "
 ' 企業更新ﾌﾗｸﾞの取得
     dbSQL = dbSQL & ", M_業者企業食材.企業更新ﾌﾗｸﾞ "
+    dbSQL = dbSQL & ", M_業者企業食材.業者食材CD "
     dbSQL = dbSQL & " FROM (SELECT * FROM M_業者企業食材"
     dbSQL = dbSQL & "       WHERE 業者CD = " & FtpData01.GyousyaCd
     dbSQL = dbSQL & "         AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
@@ -5265,6 +5268,7 @@ Private Function dataUpdProc()
                             And xTempTbl(COL_TORIKAISI, 0) = Left(FtpData01.ToribiFrom, 4) & "/" & Mid(FtpData01.ToribiFrom, 5, 2) & "/" & Right(FtpData01.ToribiFrom, 2) _
                             And xTempTbl(COL_TORIEND, 0) = Left(FtpData01.ToribiTo, 4) & "/" & Mid(FtpData01.ToribiTo, 5, 2) & "/" & Right(FtpData01.ToribiTo, 2) _
                             And ((agRuleData.SobahinSyonin = 2 And xTempTbl(COL_URI_UPD_FLG, 0) = 0 And xNkaUriUpdFlg = False) Or agRuleData.SobahinSyonin = 1) _
+                            And ((agRuleData.GSyokuzaiCdSyonin = 2 And xTempTbl(COL_GYOSYA_SYOKU_CD, 0) = Trim(FtpData01.GyousyaSCd)) Or agRuleData.GSyokuzaiCdSyonin = 1) _
                             And ((agRuleData.GSyokuzaiNmSyonin = 2 And xTempTbl(COL_GYOSYA_SYOKU, 0) = Trim(FtpData02.GSyokuNm)) Or agRuleData.GSyokuzaiNmSyonin = 1) _
                             And ((agRuleData.GsyokuzaikanaSyonin = 2 And xTempTbl(COL_GYOSYA_SYOKU_KANA, 0) = Trim(FtpData02.GSyokuNmk)) Or agRuleData.GsyokuzaikanaSyonin = 1) _
                             And ((agRuleData.KikakuSyonin = 2 And xTempTbl(COL_KIKAKU, 0) = Trim(FtpData02.Kikaku)) Or agRuleData.KikakuSyonin = 1 Or agKikakuUpdFlg = 1) _
@@ -5327,6 +5331,7 @@ Private Function dataUpdProc()
                         '相場品以外の場合は食材ﾙｰﾙマスタの各承認通知に従う
                         If xTempTbl(COL_HANEI, 0) <> "" _
                             And (xTempTbl(COL_NORMAL_UPD_FLG, 0) = 0 And xNkaUriUpdFlg = False) _
+                            And ((agRuleData.GSyokuzaiCdSyonin = 2 And xTempTbl(COL_GYOSYA_SYOKU_CD, 0) = Trim(FtpData01.GyousyaSCd)) Or agRuleData.GSyokuzaiCdSyonin = 1) _
                             And ((agRuleData.GSyokuzaiNmSyonin = 2 And xTempTbl(COL_GYOSYA_SYOKU, 0) = Trim(FtpData02.GSyokuNm)) Or agRuleData.GSyokuzaiNmSyonin = 1) _
                             And ((agRuleData.GsyokuzaikanaSyonin = 2 And xTempTbl(COL_GYOSYA_SYOKU_KANA, 0) = Trim(FtpData02.GSyokuNmk)) Or agRuleData.GsyokuzaikanaSyonin = 1) _
                             And ((agRuleData.KikakuSyonin = 2 And xTempTbl(COL_KIKAKU, 0) = Trim(FtpData02.Kikaku)) Or agRuleData.KikakuSyonin = 1 Or agKikakuUpdFlg = 1) _
