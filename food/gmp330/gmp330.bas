@@ -5579,8 +5579,6 @@ Private Function dataUpdProc()
                     
                 adoConn.Execute dbSQL
                 
-                xKoushinFlg = 1
-                
                 '②M_仕入先追加配送ﾊﾟﾀｰﾝ
                 dbSQL = "UPDATE M_仕入先追加配送ﾊﾟﾀｰﾝ SET"
                 dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
@@ -5612,6 +5610,12 @@ Private Function dataUpdProc()
                 
                 adoConn.Execute dbSQL
             
+                If xKoushinFlg <> 1 Then
+                    '他項目の更新処理が行われてない場合は +1
+                    agUpdCnt = agUpdCnt + 1
+                End If
+                
+                xKoushinFlg = 1
             End If
     End Select
 
