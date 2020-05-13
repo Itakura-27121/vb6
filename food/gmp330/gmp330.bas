@@ -4290,6 +4290,9 @@ Private Function dataUpdProc()
     dbSQL = dbSQL & " AND M_業者企業食材.食材承認ルートCD = " & CCur(FtpData03.ShokuzaiShoninRouteCode) & " "
 ' add-end 2014/06/10
     dbSQL = dbSQL & " AND M_業者企業食材.企業更新ﾌﾗｸﾞ = 0 "
+    If FtpData02.IsUpdateGSyokuzaiCode Then
+        dbSQL = dbSQL & " AND M_業者企業食材.業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
+    End If
     dbSQL = dbSQL & " THEN 0 ELSE 1 END AS 更新ﾌﾗｸﾞ"
     '--------------------------更新チェック終了--------------------
     
@@ -5207,6 +5210,9 @@ Private Function dataUpdProc()
                     dbSQL = dbSQL & ",業者単価単位=" & xTempTbl(COL_TANKA, 0)
                 End If
                 
+                If FtpData02.IsUpdateGSyokuzaiCode Then
+                    dbSQL = dbSQL & ",業者食材CD='" & Trim(FtpData01.GyousyaSCd) & "' "
+                End If
                 If IsNull(xTempTbl(COL_HANEI, 0)) Or xTempTbl(COL_HANEI, 0) = "" Then
                     dbSQL = dbSQL & ",企業食材CD='" & Trim(FtpData01.KigyouSCd) & "'"
                 End If
@@ -5562,24 +5568,9 @@ Private Function dataUpdProc()
 ' add-end 2014/06/10
 
             If FtpData02.IsUpdateGSyokuzaiCode Then
-                '業者食材CDを更新
+                'M.業者企業食材.業者食材CDを更新した場合、以下のテーブルについても更新する。
                 
-                '①M_業者企業食材
-                dbSQL = "UPDATE M_業者企業食材 SET"
-                dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
-                dbSQL = dbSQL & ",修正ﾕｰｻﾞID = 'gmp330' "
-                dbSQL = dbSQL & ",修正日付 = '" & xNow & "' "
-                dbSQL = dbSQL & ",最終更新ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
-                dbSQL = dbSQL & ",最終更新日付 = '" & xLastUpdateDate & "' "
-                dbSQL = dbSQL & ",最終更新利用者区分 = " & LAST_UPDATE_COM_TYPE
-                dbSQL = dbSQL & ",最終更新ｽﾃｰﾀｽ = " & LAST_UPDATE_STATUS
-                dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
-                dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
-                dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "' "
-                    
-                adoConn.Execute dbSQL
-                
-                '②M_FDB商品関連
+                '①M_FDB商品関連
                 dbSQL = "SELECT * FROM M_FDB商品関連 "
                 dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
                 dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
@@ -5603,7 +5594,7 @@ Private Function dataUpdProc()
                         GoTo ErrordataUpdProc
                 End Select
                 
-                '③M_食材在庫情報_卸
+                '②M_食材在庫情報_卸
                 dbSQL = "SELECT * FROM M_食材在庫情報_卸 "
                 dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
                 dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
@@ -5627,13 +5618,6 @@ Private Function dataUpdProc()
                         GoTo ErrordataUpdProc
                 End Select
                 
-            
-                If xKoushinFlg <> 1 Then
-                    '他項目の更新処理が行われてない場合は +1
-                    agUpdCnt = agUpdCnt + 1
-                End If
-                
-                xKoushinFlg = 1
             End If
     End Select
 
