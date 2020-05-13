@@ -5579,16 +5579,7 @@ Private Function dataUpdProc()
                     
                 adoConn.Execute dbSQL
                 
-                '②M_仕入先追加配送ﾊﾟﾀｰﾝ
-                dbSQL = "UPDATE M_仕入先追加配送ﾊﾟﾀｰﾝ SET"
-                dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
-                dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
-                dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
-                dbSQL = dbSQL & " WHERE 食材ID = " & xShokuzaiId
-            
-                adoConn.Execute dbSQL
-                
-                '③M_FDB商品関連
+                '②M_FDB商品関連
                 dbSQL = "UPDATE M_FDB商品関連 SET"
                 dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
                 dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
@@ -5599,7 +5590,7 @@ Private Function dataUpdProc()
             
                 adoConn.Execute dbSQL
                 
-                '④M_食材在庫情報_卸
+                '③M_食材在庫情報_卸
                 dbSQL = "UPDATE M_食材在庫情報_卸 SET"
                 dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
                 dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
