@@ -3155,6 +3155,7 @@ Private Function FtpChk06()
 '*  備考　　　:
 '*  更新履歴  : 2014/06/10 Rev14.6.10 新規作成 by 内田
 '*          　: Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
+'*            : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
 '*****************************************************
     Dim xIdx As Integer
     Dim xChkIdx As Integer
@@ -3212,7 +3213,6 @@ Private Function FtpChk06()
         If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
             Exit Function
         End If
-        Exit Function
     End If
     
     For xIdx = 1 To 4
@@ -5579,39 +5579,61 @@ Private Function dataUpdProc()
                     
                 adoConn.Execute dbSQL
                 
+                '②M_FDB商品関連
+                dbSQL = "SELECT * FROM M_FDB商品関連 "
+                dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
+                dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
+                dbSQL = dbSQL & "   AND 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "'"
+                Select Case cDaoSel2Mem(dbSQL, xTempTbl())
+                    Case SQL_SUCCESS
+                        '存在する場合、更新はしない
+                        
+                    Case SQL_DATA_NONE
+                        dbSQL = "UPDATE M_FDB商品関連 SET"
+                        dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
+                        dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
+                        dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
+                        dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
+                        dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
+                        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
+                        
+                        adoConn.Execute dbSQL
+                        
+                    Case SQL_NG
+                        GoTo ErrordataUpdProc
+                End Select
+                
+                '③M_食材在庫情報_卸
+                dbSQL = "SELECT * FROM M_食材在庫情報_卸 "
+                dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
+                dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
+                dbSQL = dbSQL & "   AND 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "'"
+                Select Case cDaoSel2Mem(dbSQL, xTempTbl())
+                    Case SQL_SUCCESS
+                        '存在する場合、更新はしない
+                        
+                    Case SQL_DATA_NONE
+                        dbSQL = "UPDATE M_食材在庫情報_卸 SET"
+                        dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
+                        dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
+                        dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
+                        dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
+                        dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
+                        dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
+                        
+                        adoConn.Execute dbSQL
+                        
+                    Case SQL_NG
+                        GoTo ErrordataUpdProc
+                End Select
+                
+            
+                If xKoushinFlg <> 1 Then
+                    '他項目の更新処理が行われてない場合は +1
+                    agUpdCnt = agUpdCnt + 1
+                End If
+                
                 xKoushinFlg = 1
-                
-                '②M_仕入先追加配送ﾊﾟﾀｰﾝ
-                dbSQL = "UPDATE M_仕入先追加配送ﾊﾟﾀｰﾝ SET"
-                dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
-                dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
-                dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
-                dbSQL = dbSQL & " WHERE 食材ID = " & xShokuzaiId
-            
-                adoConn.Execute dbSQL
-                
-                '③M_FDB商品関連
-                dbSQL = "UPDATE M_FDB商品関連 SET"
-                dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
-                dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
-                dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
-                dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
-                dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
-                dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
-            
-                adoConn.Execute dbSQL
-                
-                '④M_食材在庫情報_卸
-                dbSQL = "UPDATE M_食材在庫情報_卸 SET"
-                dbSQL = dbSQL & " 業者食材CD = '" & Trim(FtpData01.GyousyaSCd) & "' "
-                dbSQL = dbSQL & ",ﾕｰｻﾞID = '" & LAST_UPDATE_USER_ID & "' "
-                dbSQL = dbSQL & ",更新日付 = '" & xLastUpdateDate & "' "
-                dbSQL = dbSQL & " WHERE 業者CD = " & Trim(FtpData01.GyousyaCd)
-                dbSQL = dbSQL & "   AND 企業CD = " & Trim(FtpData01.KigyouCd)
-                dbSQL = dbSQL & "   AND 業者食材CD = '" & FtpData02.UpdateTargetGSyokuzaiCode & "'"
-                
-                adoConn.Execute dbSQL
-            
             End If
     End Select
 
