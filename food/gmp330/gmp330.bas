@@ -1310,7 +1310,7 @@ Private Function FtpChk01()
         dbSQL = dbSQL & "  FROM M_業者企業食材"
         dbSQL = dbSQL & " WHERE 業者CD = " & FtpData01.GyousyaCd
         dbSQL = dbSQL & "   AND 企業CD = " & FtpData01.KigyouCd
-        dbSQL = dbSQL & "   AND 企業食材CD = '" & FtpData01.KigyouSCd & "'"
+        dbSQL = dbSQL & "   AND 企業食材CD = '" & Trim(FtpData01.KigyouSCd) & "'"
         Select Case cDaoSel2Mem(dbSQL, xTemp())
         Case SQL_NG
             Call csPutLog("FtpChk01", dbErrDescription & "【" & dbSQL & "】", "Err_gmp330")
@@ -7467,15 +7467,48 @@ Dim xSpace34 As String * 34
         xTempLine = xTempLine & FtpData01.KigyouSCd
     End Select
     
-    xCnt = 89 - ZenCnt(ERR_MSG)
-    
-    xFTPLine = xTempLine & Format(pErr, "00") & Left(ERR_MSG, xCnt)
+    xFTPLine = xTempLine & Format(pErr, "00") & afConvartLeftBString(ERR_MSG, 89)
     
     xCnt = cGetArrayCount2(agAryFTPErr)
     ReDim Preserve agAryFTPErr(xCnt)
         
     agAryFTPErr(xCnt) = xFTPLine & Chr(13) & Chr(10)
     
+End Function
+
+Public Function afConvartLeftBString(vTarget As String, vLength As Integer) As String
+'********************************************************************************
+'*  関数名    : afConvartLeftBString
+'*  版数      : 001
+'*  機能概要  : 文字列の先頭から指定バイト数だけ取り出す
+'*  引数      : vTarget : 元の長い文字列
+'*            : vLength : 取り出すバイト数
+'*  戻り値    : 取り出し後の文字列
+'*  備考      :
+'*  更新履歴  : Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
+'********************************************************************************
+  Dim xTempStr As String
+  Dim xReturn As String
+
+  'Unicodeからいったん変換
+  xTempStr = StrConv(vTarget, vbFromUnicode)
+
+  '末尾の文字の有効性をチェック
+  If LenB(xTempStr) <= vLength Then
+    '取り出すバイト以内なら引数をそのまま返す
+    xReturn = vTarget
+  Else
+    '取り出すバイト以上なら
+    If LenB(StrConv(LeftB(xTempStr, vLength), vbUnicode)) = LenB(StrConv(LeftB(xTempStr, vLength + 1), vbUnicode)) Then
+      '指定バイトと指定バイト＋１の文字数が同じなら
+      xReturn = StrConv(LeftB(xTempStr, vLength - 1), vbUnicode) & " "
+    Else
+      xReturn = StrConv(LeftB(xTempStr, vLength), vbUnicode)
+    End If
+  End If
+
+  afConvartLeftBString = xReturn
+
 End Function
 
 Public Sub csErrMsgSet(pErr As Integer, pStr As String)
