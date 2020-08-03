@@ -7,6 +7,7 @@ Attribute VB_Name = "gmpb00"
 '* 更新履歴    : 2005/05/03 Ver 5.5.3 対象仕入先の取得方法をﾊﾟｽを元に作成するように変更  by 山村
 '* 更新履歴    : 2005/08/19 Rev5.8.19 ファイルフォーマット変更(単価適用区分、配送パターンCD)に対応 by 安倍
 '* 更新履歴    : Rev 19.4.5 No.18_015 軽減税率対応(s-57)  by 藤本
+'* 更新履歴    : Rev 20.8.3 【保守対応】No.178 FTP食材アンマッチデータ抽出の条件を変更(s-967) by 吉村み
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -321,10 +322,11 @@ Private Function afGetData() As Boolean
 '*  更新履歴　: 2004/08/19 Ver 001 版数を001とする  by 山村
 '*            : 2005/08/19 Rev5.8.19 ファイルフォーマット変更対応 by 安倍
 '*            : Rev 19.4.5 No.18_015 軽減税率対応(s-57)  by 藤本
+'*            : Rev 20.8.3 【保守対応】No.178 FTP食材アンマッチデータ抽出の条件を変更(s-967) by 吉村み
 '************************************************************************
 Dim xTempTbl() As String
-'システム日付より1年前の日時を取得
-Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("yyyy", -1, Now), "yyyy/MM/dd hh:mm:ss")
+'システム日付より半年前の日時を取得
+Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, Now), "yyyy/MM/dd hh:mm:ss")
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("afGetData", "食材ｱﾝﾏｯﾁﾃﾞｰﾀ取得", "gmpb00", CInt(agLogFlg))
     
