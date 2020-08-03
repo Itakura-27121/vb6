@@ -441,7 +441,7 @@ Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, N
     dbSQL = dbSQL & "    AND  M_業者企業食材.中分類CD <> M_企業食材.中分類CD"
     dbSQL = dbSQL & "    AND  M_業者企業食材.企業食材名称 <> M_企業食材.企業食材名称"
     dbSQL = dbSQL & "    AND  M_業者企業食材.企業食材ｶﾅ名称 <> M_企業食材.企業食材ｶﾅ名称))"
-    '最新更新がシステム日付よりも１年以上前の食材は抽出対象外とする
+    '最新更新がシステム日付よりも半年以上前の食材は抽出対象外とする
     dbSQL = dbSQL & "    AND ( "
     dbSQL = dbSQL & "         ISNULL(M_業者企業食材.企業反映日付, '') > '" & xLatestUpdateLimit & "'"
     dbSQL = dbSQL & "      OR ISNULL(M_業者企業食材.確認日付, '')     > '" & xLatestUpdateLimit & "'"
