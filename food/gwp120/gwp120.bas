@@ -9,6 +9,7 @@ Attribute VB_Name = "gwp120"
 '*                                        AirTriq接続用ユーザID,ﾊﾟｽﾜｰﾄﾞをINIファイルからではなくDBから取得に変更 by 安倍
 '*              ： 2008/05/13 Rev 8.5.13 AirTriq異常時対応 by大庭
 '*              ： 2009/08/31 Rev 9.8.31 処理対象ﾌｧｲﾙにZMater.cabを追加 by 鈴木
+'*              ： 2020/09/02 Rev 20.9.3  No.183 AirTriq Javaバージョンアップ対応（サーバー）（s-1076） javaをフルパス指定に変更 by 鈴木
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -767,7 +768,8 @@ Private Function afCreateCommand(ByVal xMode As String, ByRef tAirTriqInfo As Ai
 '*            : tAirTriqInfo: AirTriq接続情報保持ユーザ定義型
 '*  戻り値　　: <> "": 実行コマンド文字列, = "": 異常
 '*  備考　　　:
-'*  更新履歴　: 2006/05/19 Rev 6.5.19 新規作成 by 安倍
+'*  更新履歴  : 2006/05/19 Rev 6.5.19 新規作成 by 安倍
+'*            : 2020/09/02 Rev 20.9.3  No.183 AirTriq Javaバージョンアップ対応（サーバー）（s-1076） javaをフルパス指定に変更 by 鈴木
 '********************************************************************************
     Dim xStr As String
 
@@ -780,7 +782,9 @@ Private Function afCreateCommand(ByVal xMode As String, ByRef tAirTriqInfo As Ai
     xStr = "(set classpath=) "
     xStr = xStr & " & (" & Left(agtDCAInfo.ExePath, 1) & ":) "
     xStr = xStr & " & (cd " & agtDCAInfo.ExePath & ") "
-    xStr = xStr & " & (java "
+    'xStr = xStr & " & (java "
+    'xStr = xStr & " & (""C:\Program Files (x86)\Java\jre7\bin\java.exe"" "
+    xStr = xStr & " & (""C:\Program Files\Java\jre1.8.0_202\bin\java.exe"" "
     If agtDCAInfo.ProxyServer <> "" Then
         ' プロクシサーバの指定があるならば
         xStr = xStr & " -Dhttps.proxyHost=" & agtDCAInfo.ProxyServer
