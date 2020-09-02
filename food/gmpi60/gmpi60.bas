@@ -4,6 +4,7 @@ Attribute VB_Name = "gmpi60"
 '*  引数        ： 第1引数 :ｾｯｼｮﾝID
 '*              ： 第2引数 :作成日時
 '*  更新履歴    ： 2012/11/15 Rev 12.11.15 新規作成 by 酒匂
+'*              ： 2020/09/02 Rev 20.9.3  No.183 AirTriq Javaバージョンアップ対応（サーバー）（s-1076） javaをフルパス指定に変更 by 鈴木
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -691,6 +692,7 @@ Private Function afCreateCommand(ByVal xMode As String, ByRef tAirTriqInfo As Ai
 '*  戻り値　　: <> "": 実行コマンド文字列, = "": 異常
 '*  備考　　　:
 '* 更新履歴 　: 2012/11/15 Rev 12.11.15 新規作成 by 酒匂
+'*            : 2020/09/02 Rev 20.9.3  No.183 AirTriq Javaバージョンアップ対応（サーバー）（s-1076） javaをフルパス指定に変更 by 鈴木
 '********************************************************************************
     Dim xStr As String
 
@@ -703,7 +705,9 @@ Private Function afCreateCommand(ByVal xMode As String, ByRef tAirTriqInfo As Ai
     xStr = "(set classpath=) "
     xStr = xStr & " & (" & Left(agtDCAInfo.ExePath, 1) & ":) "
     xStr = xStr & " & (cd " & agtDCAInfo.ExePath & ") "
-    xStr = xStr & " & (java "
+    'xStr = xStr & " & (java "
+    'xStr = xStr & " & (""C:\Program Files (x86)\Java\jre7\bin\java.exe"" "
+    xStr = xStr & " & (""C:\Program Files\Java\jre1.8.0_202\bin\java.exe"" "
     If agtDCAInfo.ProxyServer <> "" Then
         ' プロクシサーバの指定があるならば
         xStr = xStr & " -Dhttps.proxyHost=" & agtDCAInfo.ProxyServer
