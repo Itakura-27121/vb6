@@ -631,7 +631,7 @@ Private Function afCheckFileState(ByRef tAirTriqInfo() As AirTriqInfo) As Boolea
 
                         If xExtractTime = "" Then
                             ' 処理対象外ファイルだった(M_FTP抽出条件管理に未登録)
-                            xRunFile = "dummy.csv"
+                            'xRunFile = "dummy.csv"  '★zantei_gwp120.exeの場合はコメントを外す
                             Call csPutLog("afCheckFileState", xFile(xIdx) & "は処理対象外", "gwp120", CInt(agLogFlg))
                         Else
                             ' 処理対象ファイルだった
