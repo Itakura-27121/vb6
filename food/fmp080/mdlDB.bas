@@ -16,6 +16,7 @@ Option Base 0
 '*                : Rev 12.11.9  JICFSの条件が効いていない不具合を修正 By 田坂
 '*                : Rev 12.11.12 未使用関数を削除 By 田坂
 '*                : Rev 14.7.29  食の安心２次対応 by 土井
+'*                : Rev 20.11.27 No.165 食の安心情報サービスへのアレルゲン一覧表の機能追加（s-1037） by 鈴木
 '************************************************************************
 
 
@@ -439,23 +440,40 @@ Public Function afSelectWhereCondition(vtypeTargetPattern As TYPE_PATTERN_DATA _
                                     , ByRef rintWhereConditionCnt_JICFS As Integer _
                                     , ByRef rarrWhereConditionTbl_JICFS() As String _
                                     , ByRef rintWhereConditionCnt_Allergen As Integer _
-                                    , ByRef rarrWhereConditionTbl_Allergen() As String) As Boolean
+                                    , ByRef rarrWhereConditionTbl_Allergen() As String _
+                                    , ByRef rintWhereConditionCnt_Chiku As Integer _
+                                    , ByRef rarrWhereConditionTbl_Chiku() As String _
+                                    , ByRef rintWhereConditionCnt_Gyotai As Integer _
+                                    , ByRef rarrWhereConditionTbl_Gyotai() As String _
+                                    , ByRef rintWhereConditionCnt_Tenpo As Integer _
+                                    , ByRef rarrWhereConditionTbl_Tenpo() As String _
+                                    , ByRef rintWhereConditionCnt_Bumon As Integer _
+                                    , ByRef rarrWhereConditionTbl_Bumon() As String) As Boolean
 '************************************************************************
 '*  関数名　　: Public Function afSelectWhereCondition() AS Boolean
 '*  版数　　　: 001
 '*  機能概要　: 商品情報抽出時の条件を取得する
-'*  引数　　　: vtypeTargetPattern             : DLﾊﾟﾀｰﾝ情報
-'*  　　    　: rarrWhereConditionTbl          : 商品情報出力条件の一覧(OUT)
-'*  　　    　: rintWhereConditionCnt_Maker    : 商品情報出力条件_ﾒｰｶｰの件数(OUT)
-'*  　　    　: rarrWhereConditionTbl_Maker    : 商品情報出力条件_ﾒｰｶｰの一覧(OUT)
-'*  　　    　: rintWhereConditionCnt_JICFS    : 商品情報出力条件_JICFSの件数(OUT)
-'*  　　    　: rarrWhereConditionTbl_JICFS    : 商品情報出力条件_JICFSの一覧(OUT)
-'*  　　    　: rintWhereConditionCnt_Allergen : 商品情報出力条件_ｱﾚﾙｹﾞﾝの件数(OUT)
-'*  　　    　: rarrWhereConditionTbl_Allergen : 商品情報出力条件_ｱﾚﾙｹﾞﾝの一覧(OUT)
+'*  引数      : vtypeTargetPattern             : DLﾊﾟﾀｰﾝ情報
+'*            : rarrWhereConditionTbl          : 商品情報出力条件の一覧(OUT)
+'*            : rintWhereConditionCnt_Maker    : 商品情報出力条件_ﾒｰｶｰの件数(OUT)
+'*            : rarrWhereConditionTbl_Maker    : 商品情報出力条件_ﾒｰｶｰの一覧(OUT)
+'*            : rintWhereConditionCnt_JICFS    : 商品情報出力条件_JICFSの件数(OUT)
+'*            : rarrWhereConditionTbl_JICFS    : 商品情報出力条件_JICFSの一覧(OUT)
+'*            : rintWhereConditionCnt_Allergen : 商品情報出力条件_ｱﾚﾙｹﾞﾝの件数(OUT)
+'*            : rarrWhereConditionTbl_Allergen : 商品情報出力条件_ｱﾚﾙｹﾞﾝの一覧(OUT)
+'*            : rintWhereConditionCnt_Chiku    : 商品情報出力条件_地区の件数(OUT)
+'*            : rarrWhereConditionTbl_Chiku    : 商品情報出力条件_地区の一覧(OUT)
+'*            : rintWhereConditionCnt_Gyotai   : 商品情報出力条件_業態の件数(OUT)
+'*            : rarrWhereConditionTbl_Gyotai   : 商品情報出力条件_業態の一覧(OUT)
+'*            : rintWhereConditionCnt_Tenpo    : 商品情報出力条件_店舗の件数(OUT)
+'*            : rarrWhereConditionTbl_Tenpo    : 商品情報出力条件_店舗の一覧(OUT)
+'*            : rintWhereConditionCnt_Bumon    : 商品情報出力条件_部門の件数(OUT)
+'*            : rarrWhereConditionTbl_Bumon    : 商品情報出力条件_部門の一覧(OUT)
 '*  戻り値　　: True:成功、False:失敗
 '*  備考　　　:
 '*  更新履歴　: 2009/11/17 Ver 001 版数を001とする By 鈴木
-'*  更新履歴　: Rev 14.7.29  食の安心２次対応 by 土井
+'*            : Rev 14.7.29  食の安心２次対応 by 土井
+'*            : Rev 20.11.27 No.165 食の安心情報サービスへのアレルゲン一覧表の機能追加（s-1037） by 鈴木
 '************************************************************************
     Dim xSql As String
     
@@ -513,13 +531,14 @@ On Error GoTo Err_Proc
     xSql = xSql & "     , 必須項目_一部"
     xSql = xSql & "     , 必須項目_取引先"
     xSql = xSql & "     , 店舗区分"
-    'Rev 14.7.29 start add
     xSql = xSql & "     , 参照対象"
     xSql = xSql & "     , 取扱食材基準日"
     xSql = xSql & "     , 商品情報登録元_企業"
     xSql = xSql & "     , 商品情報登録元_仕入先"
     xSql = xSql & "     , 商品情報登録元_ﾒｰｶｰ"
-    'Rev 14.7.29 end
+    xSql = xSql & "     , IsNull(仕入実績期間区分, -1)"
+    xSql = xSql & "     , IsNull(仕入実績期間From, '9999/99/99')"
+    xSql = xSql & "     , IsNull(仕入実績期間To, '9999/99/99')"
     xSql = xSql & "  FROM WM_FDB商品情報出力条件"
     xSql = xSql & " WHERE SESSIONID = '" & vtypeTargetPattern.strSessionID & "'"
     xSql = xSql & "   AND 作成日時  = '" & vtypeTargetPattern.strCreateDate & "'"
@@ -593,6 +612,82 @@ On Error GoTo Err_Proc
             rintWhereConditionCnt_Allergen = UBound(rarrWhereConditionTbl_Allergen, 2) + 1
     End Select
     
+    '----------------------------------------------
+    '　⑤ WM_FDB商品情報出力条件_地区から抽出条件を取得
+    '----------------------------------------------
+    xSql = ""
+    xSql = xSql & "SELECT 地区CD"
+    xSql = xSql & "  FROM WM_FDB商品情報出力条件_地区"
+    xSql = xSql & " WHERE 作成日時  = '" & vtypeTargetPattern.strCreateDate & "'"
+    xSql = xSql & "   AND SESSIONID = '" & vtypeTargetPattern.strSessionID & "'"
+    'SQL実行
+    Select Case cDaoSel2Mem(xSql, rarrWhereConditionTbl_Chiku())
+        Case SQL_NG
+            Call asPutDBErrLog("afSelectWhereCondition", xSql)
+            Exit Function
+        Case SQL_DATA_NONE
+            rintWhereConditionCnt_Chiku = 0
+        Case SQL_SUCCESS
+            rintWhereConditionCnt_Chiku = UBound(rarrWhereConditionTbl_Chiku, 2) + 1
+    End Select
+    
+    '----------------------------------------------
+    '　⑥ WM_FDB商品情報出力条件_業態から抽出条件を取得
+    '----------------------------------------------
+    xSql = ""
+    xSql = xSql & "SELECT 業態CD"
+    xSql = xSql & "  FROM WM_FDB商品情報出力条件_業態"
+    xSql = xSql & " WHERE 作成日時  = '" & vtypeTargetPattern.strCreateDate & "'"
+    xSql = xSql & "   AND SESSIONID = '" & vtypeTargetPattern.strSessionID & "'"
+    'SQL実行
+    Select Case cDaoSel2Mem(xSql, rarrWhereConditionTbl_Gyotai())
+        Case SQL_NG
+            Call asPutDBErrLog("afSelectWhereCondition", xSql)
+            Exit Function
+        Case SQL_DATA_NONE
+            rintWhereConditionCnt_Gyotai = 0
+        Case SQL_SUCCESS
+            rintWhereConditionCnt_Gyotai = UBound(rarrWhereConditionTbl_Gyotai, 2) + 1
+    End Select
+    
+    '----------------------------------------------
+    '　⑦ WM_FDB商品情報出力条件_店舗から抽出条件を取得
+    '----------------------------------------------
+    xSql = ""
+    xSql = xSql & "SELECT 店舗CD"
+    xSql = xSql & "  FROM WM_FDB商品情報出力条件_店舗"
+    xSql = xSql & " WHERE 作成日時  = '" & vtypeTargetPattern.strCreateDate & "'"
+    xSql = xSql & "   AND SESSIONID = '" & vtypeTargetPattern.strSessionID & "'"
+    'SQL実行
+    Select Case cDaoSel2Mem(xSql, rarrWhereConditionTbl_Tenpo())
+        Case SQL_NG
+            Call asPutDBErrLog("afSelectWhereCondition", xSql)
+            Exit Function
+        Case SQL_DATA_NONE
+            rintWhereConditionCnt_Tenpo = 0
+        Case SQL_SUCCESS
+            rintWhereConditionCnt_Tenpo = UBound(rarrWhereConditionTbl_Tenpo, 2) + 1
+    End Select
+    
+    '----------------------------------------------
+    '　⑧ WM_FDB商品情報出力条件_部門から抽出条件を取得
+    '----------------------------------------------
+    xSql = ""
+    xSql = xSql & "SELECT RIGHT('0000' + Convert(Varchar, 部門CD), 4) + 部門名称"
+    xSql = xSql & "  FROM WM_FDB商品情報出力条件_部門"
+    xSql = xSql & " WHERE 作成日時  = '" & vtypeTargetPattern.strCreateDate & "'"
+    xSql = xSql & "   AND SESSIONID = '" & vtypeTargetPattern.strSessionID & "'"
+    'SQL実行
+    Select Case cDaoSel2Mem(xSql, rarrWhereConditionTbl_Bumon())
+        Case SQL_NG
+            Call asPutDBErrLog("afSelectWhereCondition", xSql)
+            Exit Function
+        Case SQL_DATA_NONE
+            rintWhereConditionCnt_Bumon = 0
+        Case SQL_SUCCESS
+            rintWhereConditionCnt_Bumon = UBound(rarrWhereConditionTbl_Bumon, 2) + 1
+    End Select
+    
     '正常終了
     afSelectWhereCondition = True
     Exit Function
@@ -647,10 +742,17 @@ Public Function afInsertSearchWkFDBData(vintMode As Integer, _
                                     vintWhereConditionCnt_JICFS As Integer, _
                                     varrWhereConditionTbl_JICFS() As String, _
                                     vintWhereConditionCnt_Allergen As Integer, _
-                                    varrWhereConditionTbl_Allergen() As String) As Boolean
+                                    varrWhereConditionTbl_Allergen() As String, _
+                                    vintWhereConditionCnt_Chiku As Integer, _
+                                    varrWhereConditionTbl_Chiku() As String, _
+                                    vintWhereConditionCnt_Gyotai As Integer, _
+                                    varrWhereConditionTbl_Gyotai() As String, _
+                                    vintWhereConditionCnt_Tenpo As Integer, _
+                                    varrWhereConditionTbl_Tenpo() As String, _
+                                    vintWhereConditionCnt_Bumon As Integer, _
+                                    varrWhereConditionTbl_Bumon() As String) As Boolean
 '************************************************************************
 '*  関数名    : Public Function afInsertSearchWkFDBData As Boolean
-'*  版数　　　: 002
 '*  機能概要  : ワークの抽出対象商品一覧と抽出条件を元に商品の絞込みを行う
 '*  引数　　　: vintMode                       : モード変数(2:仕入先 3:企業(卸/ﾒｰｶｰ登録商品) 4:企業(企業登録商品) 6:ﾒｰｶｰ)
 '*      　　　: vtypePgInfo                    : PG情報
@@ -662,6 +764,14 @@ Public Function afInsertSearchWkFDBData(vintMode As Integer, _
 '*  　　    　: varrWhereConditionTbl_JICFS    : 商品情報出力条件_JICFSの一覧
 '*  　　    　: vintWhereConditionCnt_Allergen : 商品情報出力条件_ｱﾚﾙｹﾞﾝの件数
 '*  　　    　: varrWhereConditionTbl_Allergen : 商品情報出力条件_ｱﾚﾙｹﾞﾝの一覧
+'*            : vintWhereConditionCnt_Chiku    : 商品情報出力条件_地区の件数
+'*            : varrWhereConditionTbl_Chiku    : 商品情報出力条件_地区の一覧
+'*            : vintWhereConditionCnt_Gyotai   : 商品情報出力条件_業態の件数
+'*            : varrWhereConditionTbl_Gyotai   : 商品情報出力条件_業態の一覧
+'*            : vintWhereConditionCnt_Tenpo    : 商品情報出力条件_店舗の件数
+'*            : varrWhereConditionTbl_Tenpo    : 商品情報出力条件_店舗の一覧
+'*            : vintWhereConditionCnt_Bumon    : 商品情報出力条件_部門の件数
+'*            : varrWhereConditionTbl_Bumon    : 商品情報出力条件_部門の一覧
 '*  戻り値　　: True:成功 False:失敗
 '*  備考      :
 '*  更新履歴  : 2009/11/17 Ver 001 版数を001とする By 鈴木
@@ -669,6 +779,7 @@ Public Function afInsertSearchWkFDBData(vintMode As Integer, _
 '*  　　　　　: 2012/01/30 Ver 003 速度アップのためワークテーブルへの中間データ登録を廃止しサブクエリ化 By 酒匂
 '*            : Rev 12.11.9  JICFSの条件が効いていない不具合を修正 By 田坂
 '*            : Rev 14.7.29  食の安心２次対応 by 土井
+'*            : Rev 20.11.27 No.165 食の安心情報サービスへのアレルゲン一覧表の機能追加（s-1037） by 鈴木
 '************************************************************************
     Dim xSql As String
     Dim xSqlTemp As String
@@ -679,6 +790,7 @@ Public Function afInsertSearchWkFDBData(vintMode As Integer, _
     Dim xblnFinet As Boolean
     Dim xstrFcKbn As String
     
+    '【TODO】抽出SQLの記載を追加
     
 On Error GoTo Err_Proc
     
@@ -962,8 +1074,33 @@ On Error GoTo Err_Proc
         vstrChkMustItemInputed = Trim(varrWhereConditionTbl(G_CON_WHERE_MUST_ITEM_ALL, 0))
         vstrChkMustItemUnInputed = Trim(varrWhereConditionTbl(G_CON_WHERE_MUST_ITEM_PART, 0))
         xSql = xSql & afGetSearchSql_MustItem(vstrChkMustItemInputed, vstrChkMustItemUnInputed, xintMustItemCnt, xarrMustItemTbl)
+        '▽ 仕入実績
+        Dim vstrKikanKubun
+        Dim vstrKikanFrom
+        Dim vstrKikanTo
+        Dim varrChikuCsv
+        Dim varrGyotaiCsv
+        Dim varrTenpoCsv
+        Dim varrBumonCsv
+        vstrKikanKubun = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_KBN, 0))
+        vstrKikanFrom = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_FROM, 0))
+        vstrKikanTo = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_TO, 0))
+        If vintWhereConditionCnt_Chiku <> 0 Then
+            varrChikuCsv = afArrayToCsv(varrWhereConditionTbl_Chiku)
+        End If
+        If vintWhereConditionCnt_Gyotai <> 0 Then
+            varrGyotaiCsv = afArrayToCsv(varrWhereConditionTbl_Gyotai)
+        End If
+        If vintWhereConditionCnt_Tenpo <> 0 Then
+            varrTenpoCsv = afArrayToCsv(varrWhereConditionTbl_Tenpo)
+        End If
+        If vintWhereConditionCnt_Bumon <> 0 Then
+            varrBumonCsv = afArrayToCsv(varrWhereConditionTbl_Bumon)
+        End If
+        xSql = xSql & afGetSearchSql_ShiireJisseki(vstrKikanKubun, vstrKikanFrom, vstrKikanTo, varrChikuCsv, varrGyotaiCsv, varrTenpoCsv, varrBumonCsv)
     End If
-        Call asPutLog("afCreateWkFDBData", xSql)
+    
+    Call asPutLog("afCreateWkFDBData", xSql)
 
     '----------------------------------------------
     '　SQL実行

@@ -11,6 +11,7 @@ Option Base 0
 '*                : Rev 14.9.4   食の安心３次対応 by 西野
 '*                : Rev 15.4.21  レスポンス対応  by tamura
 '*                : Rev 15.5.19  商品関連有無が画面で選択した企業/仕入先以外で関連付けされたものも対象となるバグ修正 by tamura
+'*                : Rev 20.11.27 No.165 食の安心情報サービスへのアレルゲン一覧表の機能追加（s-1037） by 鈴木
 '************************************************************************
 
 
@@ -121,28 +122,7 @@ Public Function afGetSqlJOINFDBData(vintKigyoFlg As Integer) As String
 '************************************************************************
     Dim xSql As String
     xSql = ""
-'    xSql = xSql & "  LEFT JOIN"
-'    xSql = xSql & "       M_FDB_JICFSコード大分類 WITH(NOLOCK)"
-'    xSql = xSql & "    ON SUBSTRING(M_FDB商品情報_商品基本他.[ＪＩＣＦＳコード（標準分類）],1,1) = M_FDB_JICFSコード大分類.大分類CD "
-'    xSql = xSql & "  LEFT JOIN"
-'    xSql = xSql & "       M_FDB_JICFSコード中分類 WITH(NOLOCK)"
-'    xSql = xSql & "    ON SUBSTRING(M_FDB商品情報_商品基本他.[ＪＩＣＦＳコード（標準分類）],1,1) = M_FDB_JICFSコード中分類.大分類CD "
-'    xSql = xSql & "   AND SUBSTRING(M_FDB商品情報_商品基本他.[ＪＩＣＦＳコード（標準分類）],2,1) = M_FDB_JICFSコード中分類.中分類CD "
-'    xSql = xSql & "  LEFT JOIN"
-'    xSql = xSql & "       M_FDB_JICFSコード小分類 WITH(NOLOCK)"
-'    xSql = xSql & "    ON SUBSTRING(M_FDB商品情報_商品基本他.[ＪＩＣＦＳコード（標準分類）],1,1) = M_FDB_JICFSコード小分類.大分類CD "
-'    xSql = xSql & "   AND SUBSTRING(M_FDB商品情報_商品基本他.[ＪＩＣＦＳコード（標準分類）],2,1) = M_FDB_JICFSコード小分類.中分類CD "
-'    xSql = xSql & "   AND SUBSTRING(M_FDB商品情報_商品基本他.[ＪＩＣＦＳコード（標準分類）],3,2) = M_FDB_JICFSコード小分類.小分類CD "
-'    xSql = xSql & "  LEFT JOIN"
-'    xSql = xSql & "       M_FDB_JICFSコード細分類 WITH(NOLOCK)"
-'    xSql = xSql & "    ON SUBSTRING(M_FDB商品情報_商品基本他.[ＪＩＣＦＳコード（標準分類）],1,1) = M_FDB_JICFSコード細分類.大分類CD "
-'    xSql = xSql & "   AND SUBSTRING(M_FDB商品情報_商品基本他.[ＪＩＣＦＳコード（標準分類）],2,1) = M_FDB_JICFSコード細分類.中分類CD "
-'    xSql = xSql & "   AND SUBSTRING(M_FDB商品情報_商品基本他.[ＪＩＣＦＳコード（標準分類）],3,2) = M_FDB_JICFSコード細分類.小分類CD "
-'    xSql = xSql & "   AND SUBSTRING(M_FDB商品情報_商品基本他.[ＪＩＣＦＳコード（標準分類）],5,2) = M_FDB_JICFSコード細分類.細分類CD "
-'    xSql = xSql & "  LEFT JOIN"
-'    xSql = xSql & "       M_FDB内容量単位 WITH(NOLOCK)"
-'    xSql = xSql & "    ON M_FDB商品情報_商品基本他.内容量単位コード = M_FDB内容量単位.単位CD"
-     If vintKigyoFlg = 0 Then
+    If vintKigyoFlg = 0 Then
         xSql = xSql & "  LEFT JOIN"
         xSql = xSql & "       M_FDB商品情報_表示1 WITH(NOLOCK)"
         xSql = xSql & "    ON M_FDB商品情報_商品基本他.業者CD                     = M_FDB商品情報_表示1.業者CD"
@@ -399,23 +379,12 @@ Public Function afGetSqlJoinWkToFoodInfo( _
             xSql = xSql & "   AND WM_FDB商品情報.共通商品コード             = M_FDB商品情報_商品基本他.共通商品コード "
             xSql = xSql & "  LEFT JOIN"
             xSql = xSql & "       (SELECT *"
-            'Rev 14.7.29 edit
-            'xSql = xSql & "          FROM M_業者企業食材 WITH(NOLOCK)"
-            'xSql = xSql & "         WHERE 企業CD = " & vlngKigyouCd
-            'xSql = xSql & "       ) M_業者企業食材"
-            'xSql = xSql & "    ON WM_FDB商品情報.業者CD     = M_業者企業食材.業者CD "
-            'xSql = xSql & "   AND WM_FDB商品情報.業者食材CD = M_業者企業食材.業者食材CD "
-            'xSql = xSql & "  LEFT JOIN"
-            'xSql = xSql & "       M_企業食材 WITH(NOLOCK)"
-            'xSql = xSql & "    ON M_業者企業食材.企業CD     = M_企業食材.企業CD"
-            'xSql = xSql & "   AND M_業者企業食材.企業食材CD = M_企業食材.企業食材CD"
             xSql = xSql & "          FROM VM_企業業者食材一覧 WITH(NOLOCK)"
             xSql = xSql & "         WHERE VM_企業業者食材一覧.企業CD = " & vlngKigyouCd
             xSql = xSql & "           AND 企業反映日付 <> '' "
             xSql = xSql & "       ) VM_企業業者食材一覧"
             xSql = xSql & "    ON WM_FDB商品情報.業者CD     = VM_企業業者食材一覧.業者CD "
             xSql = xSql & "   AND WM_FDB商品情報.業者食材CD = VM_企業業者食材一覧.業者食材CD "
-            'Rev 14.9.4 Add
             xSql = xSql & "  LEFT JOIN"
             xSql = xSql & "              (SELECT CASE WHEN M_FDB商品関連.企業CD <> 0 THEN M_FDB商品関連.企業CD ELSE " & vlngKigyouCd & " END AS 企業CD,"
             xSql = xSql & "                      M_FDB商品関連.業者CD,"
@@ -467,23 +436,12 @@ Public Function afGetSqlJoinWkToFoodInfo( _
             xSql = xSql & "   AND WM_FDB商品情報.共通商品コード             = M_FDB商品情報_商品基本他.共通商品コード "
             xSql = xSql & "  LEFT JOIN "
             xSql = xSql & "       (SELECT *"
-            'Rev 14.7.29 edit
-            'xSql = xSql & "          FROM M_業者企業食材 WITH(NOLOCK)"
-            'xSql = xSql & "         WHERE 企業CD = " & vlngKigyouCd
-            'xSql = xSql & "       ) M_業者企業食材"
-            'xSql = xSql & "    ON WM_FDB商品情報.業者CD     = M_業者企業食材.業者CD "
-            'xSql = xSql & "   AND WM_FDB商品情報.業者食材CD = M_業者企業食材.業者食材CD "
-            'xSql = xSql & "  LEFT JOIN"
-            'xSql = xSql & "       M_企業食材 WITH(NOLOCK)"
-            'xSql = xSql & "    ON M_業者企業食材.企業CD     = M_企業食材.企業CD"
-            'xSql = xSql & "   AND M_業者企業食材.企業食材CD = M_企業食材.企業食材CD"
             xSql = xSql & "          FROM VM_企業業者食材一覧 WITH(NOLOCK)"
             xSql = xSql & "         WHERE VM_企業業者食材一覧.企業CD = " & vlngKigyouCd
             xSql = xSql & "           AND 企業反映日付 <> '' "
             xSql = xSql & "       ) VM_企業業者食材一覧"
             xSql = xSql & "    ON WM_FDB商品情報.業者CD     = VM_企業業者食材一覧.業者CD "
             xSql = xSql & "   AND WM_FDB商品情報.業者食材CD = VM_企業業者食材一覧.業者食材CD "
-            'Rev 14.9.4 Add
             xSql = xSql & "  LEFT JOIN"
             xSql = xSql & "       M_FDB商品関連_企業 M_FDB商品関連 WITH(NOLOCK)"
             xSql = xSql & "    ON WM_FDB商品情報.商品情報業者CD             = CASE WHEN M_FDB商品関連.FDBFLG =1 THEN 0 ELSE M_FDB商品関連.業者CD END"
@@ -683,9 +641,6 @@ Public Function afGetSearchSql_GFoodName(vstrInputText As String)
     'SQL文を生成
     xSql = ""
     If vstrInputText <> "" Then
-        'Rev 14.7.29 edit
-        'xSql = xSql & " AND (   M_業者企業食材.業者食材名称   Like '%" & vstrInputText & "%'"
-        'xSql = xSql & "      OR M_業者企業食材.業者食材ｶﾅ名称 Like '%" & vstrInputText & "%'"
         xSql = xSql & " AND (   VM_企業業者食材一覧.業者食材名称   Like '%" & vstrInputText & "%'"
         xSql = xSql & "      OR VM_企業業者食材一覧.業者食材ｶﾅ名称 Like '%" & vstrInputText & "%'"
         xSql = xSql & "     )"
@@ -711,8 +666,6 @@ Public Function afGetSearchSql_ShokuzaiName(vstrInputText As String)
     'SQL文を生成
     xSql = ""
     If vstrInputText <> "" Then
-        'xSql = xSql & " AND (   M_企業食材.企業食材名称   Like '%" & vstrInputText & "%'"
-        'xSql = xSql & "      OR M_企業食材.企業食材ｶﾅ名称 Like '%" & vstrInputText & "%'"
         xSql = xSql & " AND (   VM_企業業者食材一覧.企業食材名称   Like '%" & vstrInputText & "%'"
         xSql = xSql & "      OR VM_企業業者食材一覧.企業食材ｶﾅ名称 Like '%" & vstrInputText & "%'"
         xSql = xSql & "     )"
@@ -890,6 +843,94 @@ Public Function afGetSearchSql_Jicfs(vstrSelectCsv As String)
     
     'SQL文を返却
     afGetSearchSql_Jicfs = xSql
+    
+End Function
+
+Public Function afGetSearchSql_ShiireJisseki(vstrKikanKubun As String, vstrKikanFrom As String, vstrKikanTo As String, varrChikuCsv As String, varrGyotaiCsv As String, varrTenpoCsv As String, varrBumonCsv As String)
+'************************************************************************
+'*  関数名      : afGetSearchSql_ShiireJisseki()
+'*  機能概要    : 仕入実績の検索条件SQLを取得する
+'*  引数        : vstrKikanKubun : 期間区分（0:値指定、1:範囲指定）
+'*              : vstrKikanFrom  : 期間開始日
+'*              : vstrKikanTo    : 期間終了日
+'*              : varrChikuCsv   : 選択地区コードのCSV
+'*              : varrGyotaiCsv  : 選択業態コードのCSV
+'*              : varrTenpoCsv   : 選択店舗コードの配列
+'*              : varrBumonCsv   : 選択部門コード+部門名称のCSV
+'*  戻り値      : " AND (条件) "という型式のSQL文
+'*  備考        : 
+'*              : Rev 20.11.27 新規作成 by 鈴木
+'************************************************************************
+    Dim xSql As String
+    Dim xSqlTemp As String
+    Dim xSqlSearch As String
+    
+    afGetSearchSql_ShiireJisseki = ""
+    
+    '区分が想定外⇒抽出不要
+    If vstrKikanKubun <> "0" And vstrKikanKubun <> "1" Then
+        Exit Function
+    End If
+    '値指定でFrom指定無し⇒抽出不要
+    If vstrKikanKubun = "0" And vstrKikanFrom = "9999/99/99" Then
+        Exit Function
+    End If
+    '期間指定でFrom、Toともに指定無し⇒抽出不要
+    If vstrKikanKubun = "1" And vstrKikanFrom = "9999/99/99" And vstrKikanTo = "9999/99/99" Then
+        Exit Function
+    End If
+    'セレクト選択無し⇒抽出不要
+    If Trim(varrChikuCsv & varrGyotaiCsv & varrTenpoCsv & varrBumonCsv) = "" Then
+        Exit Function
+    End If
+    
+    'SQL文を生成
+    xSql = ""
+    xSql = xSql & " AND EXISTS"
+    xSql = xSql & "     (SELECT *"
+    xSql = xSql & "        FROM S_仕入伝票HF WITH(NOLOCK)"
+    xSql = xSql & "        LEFT JOIN"
+    xSql = xSql & "             S_仕入伝票MF WITH(NOLOCK)"
+    xSql = xSql & "          ON S_仕入伝票MF.企業CD = S_仕入伝票HF.企業CD"
+    xSql = xSql & "         AND S_仕入伝票MF.企業伝票番号 = S_仕入伝票HF.企業伝票番号"
+    xSql = xSql & "       INNER JOIN"
+    xSql = xSql & "             M_店舗 WITH(NOLOCK)"
+    xSql = xSql & "          ON M_店舗.企業CD = S_仕入伝票HF.企業CD"
+    xSql = xSql & "         AND M_店舗.店舗CD = S_仕入伝票HF.店舗CD"
+    xSql = xSql & "        LEFT JOIN"
+    xSql = xSql & "             M_部門 WITH(NOLOCK)"
+    xSql = xSql & "          ON M_部門.企業CD = S_仕入伝票HF.企業CD"
+    xSql = xSql & "         AND M_部門.店舗CD = S_仕入伝票HF.店舗CD"
+    xSql = xSql & "         AND M_部門.部門CD = S_仕入伝票HF.部門CD"
+    xSql = xSql & "       WHERE S_仕入伝票HF.企業CD = VM_企業業者食材一覧.企業CD"
+    If vstrKikanKubun = "0" Then
+        xSql = xSql & "         AND S_仕入伝票HF.精算仕入日 = '" & vstrKikanFrom & "'"
+    Else
+        If vstrKikanFrom <> "9999/99/99" Then
+            xSql = xSql & "         AND S_仕入伝票HF.精算仕入日 >= '" & vstrKikanFrom & "'"
+        End If
+        If vstrKikanTo <> "9999/99/99" Then
+            xSql = xSql & "         AND S_仕入伝票HF.精算仕入日 <= '" & vstrKikanTo & "'"
+        End If
+    End If
+    If varrChikuCsv <> "" Then
+    xSql = xSql & "         AND M_店舗.地区CD IN (" & varrChikuCsv & ")"
+    End If
+    If varrGyotaiCsv <> "" Then
+    xSql = xSql & "         AND M_店舗.業態CD IN (" & varrGyotaiCsv & ")"
+    End If
+    If varrTenpoCsv <> "" Then
+    xSql = xSql & "         AND M_店舗.店舗CD IN (" & varrTenpoCsv & ")"
+    End If
+    If varrBumonCsv <> "" Then
+    xSql = xSql & "         AND Right(('0000' + Convert(Varchar, M_部門.部門CD)), 4) + M_部門.部門名称 IN ('" & Replace(varrBumonCsv, ",", "','") & "')"
+    End If
+    xSql = xSql & "         AND S_仕入伝票MF.仕入数量 <> 0"
+    xSql = xSql & "         AND S_仕入伝票MF.企業食材CD = VM_企業業者食材一覧.企業食材CD"
+    xSql = xSql & "     ) "
+    
+    'SQL文を返却
+    afGetSearchSql_ShiireJisseki = xSql
     
 End Function
 
@@ -1138,14 +1179,10 @@ Public Function afGetSearchSql_Genzairyo(vstrTxtGenzairyo As String, vstrRdoGenz
     If vstrTxtGenzairyo <> "" Then
         Select Case vstrRdoGenzairyo
             Case G_CON_SEARCH_KUBUN_AND, G_CON_SEARCH_KUBUN_OR 'ANDまたはOR
-'                xSqlTemp = xSqlTemp & "(   WM_FDB商品情報.[検索_原材料（個別）]    Like '%" & G_CON_SEARCH_REPLACE & "%'"
-'                xSqlTemp = xSqlTemp & " OR WM_FDB商品情報.[検索_一括表示:原材料名] Like '%" & G_CON_SEARCH_REPLACE & "%'"
                  xSqlTemp = xSqlTemp & "(   M_FDB商品情報_品質詳細.[原材料(個別)]    Like '%" & G_CON_SEARCH_REPLACE & "%'"
                 xSqlTemp = xSqlTemp & " OR M_FDB商品情報_表示1.[一括表示:原材料名] Like '%" & G_CON_SEARCH_REPLACE & "%'"
                 xSqlTemp = xSqlTemp & ")"
             Case G_CON_SEARCH_KUBUN_NONE '含まない
-'                xSqlTemp = xSqlTemp & "(    WM_FDB商品情報.[検索_原材料（個別）]    Not Like '%" & G_CON_SEARCH_REPLACE & "%'"
-'                xSqlTemp = xSqlTemp & " AND WM_FDB商品情報.[検索_一括表示:原材料名] Not Like '%" & G_CON_SEARCH_REPLACE & "%'"
                 xSqlTemp = xSqlTemp & "(    M_FDB商品情報_品質詳細.[原材料(個別)]    Not Like '%" & G_CON_SEARCH_REPLACE & "%'"
                 xSqlTemp = xSqlTemp & " AND M_FDB商品情報_表示1.[一括表示:原材料名] Not Like '%" & G_CON_SEARCH_REPLACE & "%'"
                 xSqlTemp = xSqlTemp & ")"
@@ -1240,12 +1277,10 @@ Public Function afGetSearchSql_GenzairyoGensanCu(vstrTxtGenzairyoGensanCu As Str
                 End If
                 '検索条件記入
                 If vstrRdoGenzairyoGensanCu <> G_CON_SEARCH_KUBUN_NONE Then
-'                    xSql = xSql & " WM_FDB商品情報.検索_原材料原産地 Like '%" & xarrMaterialCountry(xIdx) & "%'"
                     xSql = xSql & " (M_FDB商品情報_表示2.産地表示対象原材料の産地 + ' ' + M_FDB商品情報_表示1.[一括表示:原料原産地名]) " & _
                                      "Like '%" & xarrMaterialCountry(xIdx) & "%'"
                 Else
                     '『含まない』の場合、Not Likeで検索
-'                    xSql = xSql & " WM_FDB商品情報.検索_原材料原産地 Not Like '%" & xarrMaterialCountry(xIdx) & "%'"
                     xSql = xSql & " (M_FDB商品情報_表示2.産地表示対象原材料の産地 + ' ' + M_FDB商品情報_表示1.[一括表示:原料原産地名]) " & _
                                      "Not Like '%" & xarrMaterialCountry(xIdx) & "%'"
                
@@ -1497,10 +1532,6 @@ Public Function afGetSqlSubQuery_Shiire(vtypePgInfo As TYPE_PG_INFO _
     xSql = xSql & "SELECT DISTINCT"
     xSql = xSql & "       '" & vtypeTargetPattern.strWkSessionId & "' AS SESSIONID"
     xSql = xSql & "     , '" & vtypeTargetPattern.strWkCreateDate & "' AS 作成日時"
-    'xSql = xSql & "     , '' AS 業者食材CD"
-    'xSql = xSql & "     , '' AS 業者食材名称"
-    'xSql = xSql & "     , 0 AS 業者CD"
-    'xSql = xSql & "     , '' AS 業者名称"
     xSql = xSql & "     , ISNULL(M_業者企業食材.業者食材CD, '') AS 業者食材CD"
     xSql = xSql & "     , ISNULL(M_業者企業食材.業者食材名称, '') AS 業者食材名称"
     xSql = xSql & "     , ISNULL(M_業者企業食材.業者CD, 0) AS 業者CD"
@@ -1514,7 +1545,6 @@ Public Function afGetSqlSubQuery_Shiire(vtypePgInfo As TYPE_PG_INFO _
     xSql = xSql & "     , CASE WHEN IsNull(M_FDB_JICFSコード大分類.大分類名称, '') <> ''"
     xSql = xSql & "            THEN M_FDB_JICFSコード大分類.大分類名称 + '/' + M_FDB_JICFSコード中分類.中分類名称 + '/' + M_FDB_JICFSコード小分類.小分類名称 + '/' + M_FDB_JICFSコード細分類.細分類名称"
     xSql = xSql & "            ELSE '' END AS JICFS名称"
-'    xSql = xSql & "     , M_FDB商品情報_価格他.メーカー希望小売価格 AS 希望小売価格"
     xSql = xSql & "     , 0 AS 希望小売価格"
     xSql = xSql & "     , M_FDB商品情報_商品基本他.内容量 AS 内容量"
     xSql = xSql & "     , M_FDB内容量単位.単位名称 AS 内容量単位"
@@ -1614,52 +1644,44 @@ Public Function afGetSqlSubQuery_Shiire(vtypePgInfo As TYPE_PG_INFO _
     xSql = xSql & " WHERE ("
     '                         自社登録情報
     xSql = xSql & "           M_FDB商品情報_商品基本他.業者CD = " & vtypeTargetPattern.lngDLUserKigyoCd
-    Dim xblnFlgSelfRegist As Boolean
-    xblnFlgSelfRegist = False
-    'Rev 14.7.29 edit 不要データはあとで削除する仕組みに変更
-    'If vtypeTargetPattern.blnFlgWkData Then
-    '    xblnFlgSelfRegist = Trim(varrWhereConditionTbl(G_CON_WHERE_SELF_REGIST, 0)) = "1"
-    'End If
-    If xblnFlgSelfRegist = False Then
-        '自社登録商品のみフラグが立っていない場合のみ以下の条件を追加
-        '                         メーカーがASPIT上で登録して、公開設定されている情報
-        xSql = xSql & "        OR (    M_FDB商品情報_商品基本他.業者CD  = 0"
-        xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ     = 0"
-        xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ     = 0"
-        xSql = xSql & "            AND CASE WHEN IsNull(M_FDBASPIT使用期間.ASPIT使用開始日, '') = ''"
-        xSql = xSql & "                     THEN '0000/00/00'"
-        xSql = xSql & "                     ELSE M_FDBASPIT使用期間.ASPIT使用開始日"
-        xSql = xSql & "                 END <= '" & Format(Now(), "yyyy/mm/dd") & "'"
-        xSql = xSql & "            AND CASE WHEN IsNull(M_FDBASPIT使用期間.ASPIT使用終了日, '') = ''"
-        xSql = xSql & "                     THEN '9999/99/99'"
-        xSql = xSql & "                     ELSE M_FDBASPIT使用期間.ASPIT使用終了日"
-        xSql = xSql & "                 END >= '" & Format(DateAdd("yyyy", -1, Now()), "yyyy/mm/dd") & "'"
+    '自社登録商品のみフラグが立っていない場合のみ以下の条件を追加
+    '                         メーカーがASPIT上で登録して、公開設定されている情報
+    xSql = xSql & "        OR (    M_FDB商品情報_商品基本他.業者CD  = 0"
+    xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ     = 0"
+    xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ     = 0"
+    xSql = xSql & "            AND CASE WHEN IsNull(M_FDBASPIT使用期間.ASPIT使用開始日, '') = ''"
+    xSql = xSql & "                     THEN '0000/00/00'"
+    xSql = xSql & "                     ELSE M_FDBASPIT使用期間.ASPIT使用開始日"
+    xSql = xSql & "                 END <= '" & Format(Now(), "yyyy/mm/dd") & "'"
+    xSql = xSql & "            AND CASE WHEN IsNull(M_FDBASPIT使用期間.ASPIT使用終了日, '') = ''"
+    xSql = xSql & "                     THEN '9999/99/99'"
+    xSql = xSql & "                     ELSE M_FDBASPIT使用期間.ASPIT使用終了日"
+    xSql = xSql & "                 END >= '" & Format(DateAdd("yyyy", -1, Now()), "yyyy/mm/dd") & "'"
+    xSql = xSql & "           )"
+    '                         関連づいているメーカーがASPIT上で登録した情報
+    xSql = xSql & "        OR (    M_ﾕｰｻﾞ関連付け.ﾕｰｻﾞID = '" & vtypeTargetPattern.strDLUserLogonId & "'"
+    xSql = xSql & "            AND M_ﾕｰｻﾞ関連付け.企業CD =  " & vtypeTargetPattern.lngDLUserKigyoCd
+    xSql = xSql & "           )"
+    If ((vtypePgInfo.blnTaskStartFlg = False) Or (vtypeTargetPattern.blnAspitRegOnly = False)) And (vblnFinet = True) Then
+        '                         ASP起動またはAspitのみﾌﾗｸﾞが立っていないかつ、DL者がファイネットに参加している場合のみ
+        '                         ファイネットからの登録情報を抽出対象に含む
+        xSql = xSql & "        OR (    M_FDB商品情報_商品基本他.業者CD    = 0"
+        xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ       = 1"
+        xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ       = 0"
+        xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD      = 0"
+        xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.企業公開商品ﾌﾗｸﾞ = 0"
         xSql = xSql & "           )"
-        '                         関連づいているメーカーがASPIT上で登録した情報
-        xSql = xSql & "        OR (    M_ﾕｰｻﾞ関連付け.ﾕｰｻﾞID = '" & vtypeTargetPattern.strDLUserLogonId & "'"
-        xSql = xSql & "            AND M_ﾕｰｻﾞ関連付け.企業CD =  " & vtypeTargetPattern.lngDLUserKigyoCd
+    End If
+    If ((vtypePgInfo.blnTaskStartFlg = False) Or (vtypeTargetPattern.blnAspitRegOnly = False)) And (vblnFinet = False) Then
+        '                         ASP起動またはAspitのみﾌﾗｸﾞが立っていないかつ、DL者がファイネットに未参加の場合のみ
+        '                         企業が仕入に公開している商品情報を抽出対象に含む(ただし関連付がある商品に限る)
+        xSql = xSql & "        OR (    M_FDB商品情報_商品基本他.業者CD    = 0"
+        xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ       = 1"
+        xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ       = 0"
+        xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD      = 0"
+        xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.企業公開商品ﾌﾗｸﾞ = 1"
+        xSql = xSql & "            AND M_FDB商品関連.業者CD IS NOT NULL"
         xSql = xSql & "           )"
-        If ((vtypePgInfo.blnTaskStartFlg = False) Or (vtypeTargetPattern.blnAspitRegOnly = False)) And (vblnFinet = True) Then
-            '                         ASP起動またはAspitのみﾌﾗｸﾞが立っていないかつ、DL者がファイネットに参加している場合のみ
-            '                         ファイネットからの登録情報を抽出対象に含む
-            xSql = xSql & "        OR (    M_FDB商品情報_商品基本他.業者CD    = 0"
-            xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ       = 1"
-            xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ       = 0"
-            xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD      = 0"
-            xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.企業公開商品ﾌﾗｸﾞ = 0"
-            xSql = xSql & "           )"
-        End If
-        If ((vtypePgInfo.blnTaskStartFlg = False) Or (vtypeTargetPattern.blnAspitRegOnly = False)) And (vblnFinet = False) Then
-            '                         ASP起動またはAspitのみﾌﾗｸﾞが立っていないかつ、DL者がファイネットに未参加の場合のみ
-            '                         企業が仕入に公開している商品情報を抽出対象に含む(ただし関連付がある商品に限る)
-            xSql = xSql & "        OR (    M_FDB商品情報_商品基本他.業者CD    = 0"
-            xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.ﾌｧｲﾈｯﾄﾌﾗｸﾞ       = 1"
-            xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.非公開ﾌﾗｸﾞ       = 0"
-            xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD      = 0"
-            xSql = xSql & "            AND M_FDBﾒｰｶｰ登録商品.企業公開商品ﾌﾗｸﾞ = 1"
-            xSql = xSql & "            AND M_FDB商品関連.業者CD IS NOT NULL"
-            xSql = xSql & "           )"
-        End If
     End If
     xSql = xSql & "       )"
     '定期出力時のみの抽出条件
@@ -1700,15 +1722,7 @@ Public Function afGetSqlSubQuery_Shiire(vtypePgInfo As TYPE_PG_INFO _
             xSql = xSql & "    OR  M_業者企業食材.業者食材ｶﾅ名称 LIKE '%" & Trim(varrWhereConditionTbl(G_CON_WHERE_GFOOD_NAME, 0)) & "%')"
             xblnFlgGFood = True
         End If
-        'Rev 14.7.29 edit
-        ''取扱終了日
-        'If (Trim(varrWhereConditionTbl(G_CON_WHERE_ADD_NON_HANDLING, 0)) <> "1") And (xblnFlgGFood = True) Then
-        '    xSql = xSql & "   AND IsNull(M_業者企業食材.取扱開始日, '0000/00/00') <= '" & Format(Now(), "yyyy/mm/dd") & "'"
-        '    xSql = xSql & "   AND IsNull(M_業者企業食材.取扱終了日, '9999/99/99') >= '" & Format(Now(), "yyyy/mm/dd") & "'"
-        '    xblnFlgGFood = True
-        'End If
         '食材取扱基準日
-        'If (Trim(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0)) <> "") And (xblnFlgGFood = True) Then
         If (Trim(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0)) <> "") Then
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱開始日, '0000/00/00') <= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱終了日, '9999/99/99') >= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
@@ -1725,7 +1739,6 @@ Public Function afGetSqlSubQuery_Shiire(vtypePgInfo As TYPE_PG_INFO _
             Case Else
                 '関連付け"全て"の場合
                 xSql = xSql & "   AND (   M_業者企業食材.業者CD Is Not Null"
-                'xSql = xSql & "   AND ((M_業者企業食材.商品情報管理区分 = 0 AND M_業者企業食材.企業CD Is Not Null)"  'Rev 14.7.29 edit
                 xSql = xSql & "        OR M_FDB商品関連.メーカーコード Is Null"
                 xSql = xSql & "       )"
         End Select
@@ -1784,7 +1797,6 @@ Public Function afGetSqlSubQuery_Kigyo(vtypePgInfo As TYPE_PG_INFO _
     xSql = xSql & "     , CASE WHEN IsNull(M_FDB_JICFSコード大分類.大分類名称, '') <> ''"
     xSql = xSql & "            THEN M_FDB_JICFSコード大分類.大分類名称 + '/' + M_FDB_JICFSコード中分類.中分類名称 + '/' + M_FDB_JICFSコード小分類.小分類名称 + '/' + M_FDB_JICFSコード細分類.細分類名称"
     xSql = xSql & "            ELSE '' END AS JICFS名称"
-'    xSql = xSql & "     , M_FDB商品情報_価格他.メーカー希望小売価格 AS 希望小売価格"
     xSql = xSql & "     , 0 AS 希望小売価格"
     xSql = xSql & "     , M_FDB商品情報_商品基本他.内容量 AS 内容量"
     xSql = xSql & "     , M_FDB内容量単位.単位名称 AS 内容量単位"
@@ -1895,12 +1907,6 @@ Public Function afGetSqlSubQuery_Kigyo(vtypePgInfo As TYPE_PG_INFO _
         If Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIRE_CD, 0)) <> "0" Then
             xSql = xSql & "   AND M_業者企業食材.業者CD = " & varrWhereConditionTbl(G_CON_WHERE_SHIIRE_CD, 0)
         End If
-        'Rev 14.7.29 edit
-        ''取扱終了日
-        'If Trim(varrWhereConditionTbl(G_CON_WHERE_ADD_NON_HANDLING, 0)) <> "1" Then
-        '    xSql = xSql & "   AND IsNull(M_業者企業食材.取扱開始日, '0000/00/00') <= '" & Format(Now(), "yyyy/mm/dd") & "'"
-        '    xSql = xSql & "   AND IsNull(M_業者企業食材.取扱終了日, '9999/99/99') >= '" & Format(Now(), "yyyy/mm/dd") & "'"
-        'End If
         '食材取扱基準日
         If Trim(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0)) <> "" Then
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱開始日, '0000/00/00') <= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
@@ -1929,7 +1935,6 @@ Public Function afGetSqlSubQuery_Kigyo(vtypePgInfo As TYPE_PG_INFO _
             Case Else
                 '関連付け"全て"の場合
                 xSql = xSql & "   AND (   M_業者企業食材.企業CD Is Not Null"
-                'xSql = xSql & "   AND ((M_業者企業食材.商品情報管理区分 = 0 AND M_業者企業食材.企業CD Is Not Null)"  'Rev 14.7.29 edit
                 xSql = xSql & "        OR M_FDB商品関連.メーカーコード Is Null"
                 xSql = xSql & "       )"
         End Select
@@ -1994,7 +1999,6 @@ Public Function afGetSqlSubQuery_KigyoSelfRegist(vtypePgInfo As TYPE_PG_INFO _
     xSql = xSql & "     , CASE WHEN IsNull(M_FDB_JICFSコード大分類.大分類名称, '') <> ''"
     xSql = xSql & "            THEN M_FDB_JICFSコード大分類.大分類名称 + '/' + M_FDB_JICFSコード中分類.中分類名称 + '/' + M_FDB_JICFSコード小分類.小分類名称 + '/' + M_FDB_JICFSコード細分類.細分類名称"
     xSql = xSql & "            ELSE '' END AS JICFS名称"
-'    xSql = xSql & "     , M_FDB商品情報_価格他.メーカー希望小売価格 AS 希望小売価格"
     xSql = xSql & "     , 0 AS 希望小売価格"
     xSql = xSql & "     , M_FDB商品情報_商品基本他.内容量 AS 内容量"
     xSql = xSql & "     , M_FDB内容量単位.単位名称 AS 内容量単位"
@@ -2069,14 +2073,6 @@ Public Function afGetSqlSubQuery_KigyoSelfRegist(vtypePgInfo As TYPE_PG_INFO _
     '                         自社取扱商品と結びついている商品情報
     xSql = xSql & "        OR M_業者企業食材.企業CD = " & vtypeTargetPattern.lngDLUserKigyoCd
     xSql = xSql & "       )"
-''    xSql = xSql & "   AND CASE WHEN IsNull(M_FDBASPIT使用期間.ASPIT使用開始日, '') = ''"
-''    xSql = xSql & "            THEN '0000/00/00'"
-''    xSql = xSql & "            ELSE M_FDBASPIT使用期間.ASPIT使用開始日"
-''    xSql = xSql & "        END <= '" & Format(Now(), "yyyy/mm/dd") & "'"
-''    xSql = xSql & "   AND CASE WHEN IsNull(M_FDBASPIT使用期間.ASPIT使用終了日, '') = ''"
-''    xSql = xSql & "            THEN '9999/99/99'"
-''    xSql = xSql & "            ELSE M_FDBASPIT使用期間.ASPIT使用終了日"
-''    xSql = xSql & "        END >= '" & Format(DateAdd("yyyy", -1, Now()), "yyyy/mm/dd") & "'"
     If vtypeTargetPattern.blnFlgWkData And (vtypeTargetPattern.intDLUserKigyoKbn = 4) Then
         xSql = xSql & "   AND M_FDB商品情報条件設定_非公開商品.業者CD Is Null "
     End If
@@ -2121,13 +2117,9 @@ Public Function afGetSqlSubQuery_KigyoSelfRegist(vtypePgInfo As TYPE_PG_INFO _
         Select Case Trim(varrWhereConditionTbl(G_CON_WHERE_RELATION, 0))
             Case "0"
                 '関連付け"有"の場合
-                'xSql = xSql & "   AND M_業者企業食材.商品情報管理区分 = 0"
                 xSql = xSql & "   AND M_業者企業食材.企業CD Is Not Null"
             Case "1"
                 '関連付け"無"の場合
-                'xSql = xSql & "   AND (   M_業者企業食材.商品情報管理区分 = 1"
-                'xSql = xSql & "        OR M_業者企業食材.企業CD Is Null"
-                'xSql = xSql & "       )"
                 xSql = xSql & "   AND M_FDB商品関連.メーカーコード Is Null"
             Case Else
                 '関連付け"全て"の場合
@@ -2135,12 +2127,6 @@ Public Function afGetSqlSubQuery_KigyoSelfRegist(vtypePgInfo As TYPE_PG_INFO _
                 xSql = xSql & "        OR M_FDB商品関連.メーカーコード Is Null"
                 xSql = xSql & "       )"
         End Select
-        'Rev 14.7.29 edit
-        ''取扱終了日
-        'If (Trim(varrWhereConditionTbl(G_CON_WHERE_ADD_NON_HANDLING, 0)) <> "1") And (xblnFlgGFood = True) Then
-        '    xSql = xSql & "   AND IsNull(M_業者企業食材.取扱開始日, '0000/00/00') <= '" & Format(Now(), "yyyy/mm/dd") & "'"
-        '    xSql = xSql & "   AND IsNull(M_業者企業食材.取扱終了日, '9999/99/99') >= '" & Format(Now(), "yyyy/mm/dd") & "'"
-        'End If
         '食材取扱基準日
         If (Trim(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0)) <> "") And (xblnFlgGFood = True) Then
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱開始日, '0000/00/00') <= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
@@ -2194,7 +2180,6 @@ Public Function afGetSqlSubQuery_Maker(vtypePgInfo As TYPE_PG_INFO _
     xSql = xSql & "     , CASE WHEN IsNull(M_FDB_JICFSコード大分類.大分類名称, '') <> ''"
     xSql = xSql & "            THEN M_FDB_JICFSコード大分類.大分類名称 + '/' + M_FDB_JICFSコード中分類.中分類名称 + '/' + M_FDB_JICFSコード小分類.小分類名称 + '/' + M_FDB_JICFSコード細分類.細分類名称"
     xSql = xSql & "            ELSE '' END AS JICFS名称 "
-'    xSql = xSql & "     , M_FDB商品情報_価格他.メーカー希望小売価格"
     xSql = xSql & "     , 0 AS 希望小売価格"
     xSql = xSql & "     , M_FDB商品情報_商品基本他.内容量 AS 内容量"
     xSql = xSql & "     , M_FDB内容量単位.単位名称 AS 内容量単位"

@@ -1,7 +1,7 @@
 Attribute VB_Name = "fmp080mdl"
 '************************************************************************
 '*  ファイル名    : FMP080
-'*  版数          : 14.9.4
+'*  版数          : 20.11.27
 '*  機能概要      : FDB商品情報抽出
 '*  備考          :
 '*  更新履歴      : 2009/04/23 新規作成 by 鈴木
@@ -17,6 +17,7 @@ Attribute VB_Name = "fmp080mdl"
 '*                : Rev 12.9.4  食の安心３次対応(企業が仕入先へ商品情報を公開) by 西野
 '*                : Rev 15.4.21  レスポンス対応 by tamura
 '*                : Rev 15.5.19  商品関連有無が画面で選択した企業/仕入先以外で関連付けされたものも対象となるバグ修正 by tamura
+'*                : Rev 20.11.27 No.165 食の安心情報サービスへのアレルゲン一覧表の機能追加（s-1037） by 鈴木
 '************************************************************************
 Option Explicit
 
@@ -39,6 +40,14 @@ Private apintWhereConditionCnt_JICFS      As Integer    '選択JICFS件数
 Private aparrWhereConditionTbl_JICFS()    As String     '選択JICFS一覧
 Private apintWhereConditionCnt_Allergen   As Integer    '選択ｱﾚﾙｹﾞﾝ件数
 Private aparrWhereConditionTbl_Allergen() As String     '選択ｱﾚﾙｹﾞﾝ一覧
+Private apintWhereConditionCnt_Chiku      As Integer    '選択地区件数
+Private aparrWhereConditionTbl_Chiku()    As String     '選択地区一覧
+Private apintWhereConditionCnt_Gyotai     As Integer    '選択業態件数
+Private aparrWhereConditionTbl_Gyotai()   As String     '選択業態一覧
+Private apintWhereConditionCnt_Tenpo      As Integer    '選択店舗件数
+Private aparrWhereConditionTbl_Tenpo()    As String     '選択店舗一覧
+Private apintWhereConditionCnt_Bumon      As Integer    '選択部門件数
+Private aparrWhereConditionTbl_Bumon()    As String     '選択部門一覧
 '出力ﾌｧｲﾙ情報
 Private aparrOutputFileInfo()   As TYPE_OUTPUT_FILE_INFO
 
@@ -253,7 +262,15 @@ On Error GoTo ErrorHandler
                                     , apintWhereConditionCnt_JICFS _
                                     , aparrWhereConditionTbl_JICFS _
                                     , apintWhereConditionCnt_Allergen _
-                                    , aparrWhereConditionTbl_Allergen) Then
+                                    , aparrWhereConditionTbl_Allergen _
+                                    , apintWhereConditionCnt_Chiku _
+                                    , aparrWhereConditionTbl_Chiku _
+                                    , apintWhereConditionCnt_Gyotai _
+                                    , aparrWhereConditionTbl_Gyotai _
+                                    , apintWhereConditionCnt_Tenpo _
+                                    , aparrWhereConditionTbl_Tenpo _
+                                    , apintWhereConditionCnt_Bumon _
+                                    , aparrWhereConditionTbl_Bumon) Then
                 'エラ－
                 xstrErrMsg = "抽出対象商品の検索条件取得処理ｴﾗｰ"
                 GoTo NextLabel  '▽次データへ▽
@@ -574,9 +591,10 @@ Private Function afCreateWkFDBData(vtypePatternData As TYPE_PATTERN_DATA) As Boo
 '*  引数　　　: vtypePatternData : 対象DLﾊﾟﾀｰﾝ情報
 '*  戻り値　　: True:成功 False:失敗
 '*  備考      :
-'*  更新履歴　: 2009/11/17 Ver 001 版数を001とする By 鈴木
-'*  　　　　  : 2010/09/16 Ver 002 PB/NB公開設定 By 樋野
-'*  　　　　  : 2012/01/30 Ver 003 速度アップのためワークテーブルへの中間データ登録を廃止しサブクエリ化 By 酒匂
+'*  更新履歴  : 2009/11/17 Ver 001 版数を001とする By 鈴木
+'*            : 2010/09/16 Ver 002 PB/NB公開設定 By 樋野
+'*            : 2012/01/30 Ver 003 速度アップのためワークテーブルへの中間データ登録を廃止しサブクエリ化 By 酒匂
+'*            : Rev 20.11.27 No.165 食の安心情報サービスへのアレルゲン一覧表の機能追加（s-1037） by 鈴木
 '************************************************************************
     Dim xblnResult As Boolean
     Dim xintDLUserKigyouKbn As Integer
@@ -633,19 +651,6 @@ Private Function afCreateWkFDBData(vtypePatternData As TYPE_PATTERN_DATA) As Boo
         apblnWkDelFlg = True
     End If
     
-''    '----------------------------------------------
-''    '　検索対象データをワークに登録する(処理対象ﾊﾟﾀｰﾝの企業区分別)  →12.1.30 ワークの中間登録廃止
-''    '----------------------------------------------
-''    Select Case xintDLUserKigyouKbn
-''        Case 2: xblnResult = afInsertWkFDBData_Shiire(aptypePgInfo, vtypePatternData, aparrWhereConditionTbl)
-''        Case 3: xblnResult = afInsertWkFDBData_Kigyo(aptypePgInfo, vtypePatternData, aparrWhereConditionTbl)
-''        Case 6: xblnResult = afInsertWkFDBData_Maker(aptypePgInfo, vtypePatternData, aparrWhereConditionTbl)
-''    End Select
-''    If Not xblnResult Then
-''        'エラー
-''        Exit Function
-''    End If
-    
     
     '----------------------------------------------
     '　検索対象データをワークに登録する(サブクエリ使用)
@@ -661,7 +666,15 @@ Private Function afCreateWkFDBData(vtypePatternData As TYPE_PATTERN_DATA) As Boo
                                     , apintWhereConditionCnt_JICFS _
                                     , aparrWhereConditionTbl_JICFS _
                                     , apintWhereConditionCnt_Allergen _
-                                    , aparrWhereConditionTbl_Allergen) Then
+                                    , aparrWhereConditionTbl_Allergen _
+                                    , apintWhereConditionCnt_Chiku _
+                                    , aparrWhereConditionTbl_Chiku _
+                                    , apintWhereConditionCnt_Gyotai _
+                                    , aparrWhereConditionTbl_Gyotai _
+                                    , apintWhereConditionCnt_Tenpo _
+                                    , aparrWhereConditionTbl_Tenpo _
+                                    , apintWhereConditionCnt_Bumon _
+                                    , aparrWhereConditionTbl_Bumon) Then
         'エラー
         Exit Function
     End If
@@ -676,7 +689,15 @@ Private Function afCreateWkFDBData(vtypePatternData As TYPE_PATTERN_DATA) As Boo
                                     , apintWhereConditionCnt_JICFS _
                                     , aparrWhereConditionTbl_JICFS _
                                     , apintWhereConditionCnt_Allergen _
-                                    , aparrWhereConditionTbl_Allergen) Then
+                                    , aparrWhereConditionTbl_Allergen _
+                                    , apintWhereConditionCnt_Chiku _
+                                    , aparrWhereConditionTbl_Chiku _
+                                    , apintWhereConditionCnt_Gyotai _
+                                    , aparrWhereConditionTbl_Gyotai _
+                                    , apintWhereConditionCnt_Tenpo _
+                                    , aparrWhereConditionTbl_Tenpo _
+                                    , apintWhereConditionCnt_Bumon _
+                                    , aparrWhereConditionTbl_Bumon) Then
             'エラー
             Exit Function
         End If

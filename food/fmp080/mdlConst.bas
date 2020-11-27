@@ -4,7 +4,7 @@ Option Base 0
 '************************************************************************
 '*  モジュール名  : mdlConst
 '*  機能概要      : グローバル定数・変数・構造体格納用モジュール
-'*  備考          :
+'*  備考          : 
 '*  更新履歴      : 2009/11/17 新規作成 By 鈴木
 '*                : 2010/07/12 ﾊﾟﾀｰﾝ設定の項目名出力ﾌﾗｸﾞに対応 By 鈴木
 '*                : Rev 10.7.23  Finet連携用ﾃﾞｰﾀ抽出に対応 By 土井
@@ -12,6 +12,7 @@ Option Base 0
 '*                : Rev 10.10.19 検索置換文字列、検索区分の定数を追加 By 鈴木
 '*                : Rev 12.3.21 抽出数上限エラーを追加 By 鈴木
 '*                : Rev 14.7.29 食の安心２次対象 by 土井
+'*                : Rev 20.11.27 No.165 食の安心情報サービスへのアレルゲン一覧表の機能追加（s-1037） by 鈴木
 '************************************************************************
 
 '■ 定数
@@ -73,11 +74,14 @@ Public Const G_CON_WHERE_MUST_ITEM_ALL = 31     '必須項目_全て(0:off 1:on)
 Public Const G_CON_WHERE_MUST_ITEM_PART = 32    '必須項目_一部(0:off 1:on)
 Public Const G_CON_WHERE_MUST_ITEM_OTHER = 33   '必須項目_取引先(0:off 1:on)
 Public Const G_CON_WHERE_COM_TYPE = 34          '店舗区分
-Public Const G_CON_WHERE_REF_TARGET = 35        '参照対象               Rev 14.7.29 add
-Public Const G_CON_WHERE_FOOD_BASEDATE = 36     '取扱食材基準日         Rev 14.7.29 add
-Public Const G_CON_WHERE_INPUT_KIGYO = 37       '商品情報登録元_企業    Rev 14.7.29 add
-Public Const G_CON_WHERE_INPUT_SHIIRESAKI = 38  '商品情報登録元_仕入先  Rev 14.7.29 add
-Public Const G_CON_WHERE_INPUT_MAKER = 39       '商品情報登録元_ﾒｰｶｰ    Rev 14.7.29 add
+Public Const G_CON_WHERE_REF_TARGET = 35        '参照対象
+Public Const G_CON_WHERE_FOOD_BASEDATE = 36     '取扱食材基準日
+Public Const G_CON_WHERE_INPUT_KIGYO = 37       '商品情報登録元_企業
+Public Const G_CON_WHERE_INPUT_SHIIRESAKI = 38  '商品情報登録元_仕入先
+Public Const G_CON_WHERE_INPUT_MAKER = 39       '商品情報登録元_ﾒｰｶｰ
+Public Const G_CON_WHERE_SHIIREKIKAN_KBN = 40   '仕入実績期間区分
+Public Const G_CON_WHERE_SHIIREKIKAN_FROM = 41  '仕入実績期間From
+Public Const G_CON_WHERE_SHIIREKIKAN_TO = 42    '仕入実績期間To
 
 '商品情報抽出条件_JICFS
 Public Const G_CON_WHERE_JICFS_LARGE_CD = 0     '大分類CD
