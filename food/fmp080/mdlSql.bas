@@ -855,7 +855,7 @@ Public Function afGetSearchSql_ShiireJisseki(vstrKikanKubun As String, vstrKikan
 '*              : vstrKikanTo    : 期間終了日
 '*              : varrChikuCsv   : 選択地区コードのCSV
 '*              : varrGyotaiCsv  : 選択業態コードのCSV
-'*              : varrTenpoCsv   : 選択店舗コードの配列
+'*              : varrTenpoCsv   : 選択店舗コードのCSV
 '*              : varrBumonCsv   : 選択部門コード+部門名称のCSV
 '*  戻り値      : " AND (条件) "という型式のSQL文
 '*  備考        : 
