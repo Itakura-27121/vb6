@@ -1589,8 +1589,8 @@ On Error GoTo Err_Proc
                 With rarrOutputFileInfo(xIdx).arrItem(xJdx)
                     'アレルゲンの文言変換を加味
                     Dim xstrItemName As String
-                    If vtypePatternData.strAllerOutputKbn = "2" Then
-                        'パターン設定文言に変換する
+                    If (vtypePatternData.strAllerOutputKbn = "2") And (Instr(.strItemName, "アレルギー物質：") = 1) Then
+                        '設定文言での出力かつアレルゲン項目の場合、設定文言に変換する
                         xstrItemName = "CASE " & .strTableName & ".[" & .strItemName & "] "
                         xstrItemName = xstrItemName & " WHEN '1' THEN '" & vtypePatternData.strAllerWord_Include & "'"
                         xstrItemName = xstrItemName & " WHEN '2' THEN '" & vtypePatternData.strAllerWord_NotInclude & "'"
