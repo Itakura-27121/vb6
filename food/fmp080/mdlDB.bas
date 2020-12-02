@@ -1075,13 +1075,13 @@ On Error GoTo Err_Proc
         vstrChkMustItemUnInputed = Trim(varrWhereConditionTbl(G_CON_WHERE_MUST_ITEM_PART, 0))
         xSql = xSql & afGetSearchSql_MustItem(vstrChkMustItemInputed, vstrChkMustItemUnInputed, xintMustItemCnt, xarrMustItemTbl)
         'Å§ édì¸é¿ê—
-        Dim vstrKikanKubun
-        Dim vstrKikanFrom
-        Dim vstrKikanTo
-        Dim varrChikuCsv
-        Dim varrGyotaiCsv
-        Dim varrTenpoCsv
-        Dim varrBumonCsv
+        Dim vstrKikanKubun As String
+        Dim vstrKikanFrom As String
+        Dim vstrKikanTo As String
+        Dim varrChikuCsv As String
+        Dim varrGyotaiCsv As String
+        Dim varrTenpoCsv As String
+        Dim varrBumonCsv As String
         vstrKikanKubun = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_KBN, 0))
         vstrKikanFrom = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_FROM, 0))
         vstrKikanTo = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_TO, 0))
