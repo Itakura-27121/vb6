@@ -159,6 +159,11 @@ Public Type TYPE_PATTERN_DATA
     strSearchedWkCreateDate As String    'ワーク作成用作成日時(検索条件適用済み)
     blnAddHeaderLine        As Boolean   'ヘッダ行を出力するかどうか
     lngKigyoCD              As Long      'パターン企業コード  Rev 10.7.23
+    strAllerOutputKbn        As String    'ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分
+    strAllerWord_Include     As String    'ｱﾚﾙｷﾞｰ情報出力文言_含む
+    strAllerWord_NotInclude  As String    'ｱﾚﾙｷﾞｰ情報出力文言_含まない
+    strAllerWord_NotEntered  As String    'ｱﾚﾙｷﾞｰ情報出力文言_未入力
+    strAllerWord_RegistLater As String    'ｱﾚﾙｷﾞｰ情報出力文言_後日登録
 End Type
 
 'マスタ項目別情報
