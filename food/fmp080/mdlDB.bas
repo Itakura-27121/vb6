@@ -83,8 +83,13 @@ On Error GoTo Err_Proc
         xSql = xSql & "     , IsNull(M_FDB抽出条件管理.条件ﾌﾗｸﾞ, 0)"
         xSql = xSql & "     , 1 AS WKﾃﾞｰﾀﾌﾗｸﾞ"
         xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.項目名出力ﾌﾗｸﾞ"
-        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.企業CD"   'Rev 10.7.23 add
-        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.食材情報ﾌｧｲﾙ名"   'Rev 10.9.16 add
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.企業CD"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.食材情報ﾌｧｲﾙ名"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_含む"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_含まない"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_未入力"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_後日登録"
         xSql = xSql & "  FROM M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ"
         xSql = xSql & "  LEFT JOIN"
         xSql = xSql & "       WM_商品情報出力処理対象"
@@ -118,8 +123,13 @@ On Error GoTo Err_Proc
         xSql = xSql & "     , IsNull(M_FDB抽出条件管理.条件ﾌﾗｸﾞ, 0)"
         xSql = xSql & "     , 0 AS WKﾃﾞｰﾀﾌﾗｸﾞ"
         xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.項目名出力ﾌﾗｸﾞ"
-        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.企業CD"   'Rev 10.7.23 add
-        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.食材情報ﾌｧｲﾙ名"   'Rev 10.9.16 add
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.企業CD"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.食材情報ﾌｧｲﾙ名"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_含む"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_含まない"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_未入力"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_後日登録"
         xSql = xSql & "  FROM M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ"
         xSql = xSql & "  LEFT JOIN"
         xSql = xSql & "       M_FDB抽出条件管理"
@@ -153,8 +163,13 @@ On Error GoTo Err_Proc
         xSql = xSql & "     , IsNull(M_FDB抽出条件管理.条件ﾌﾗｸﾞ, 0)"
         xSql = xSql & "     , 1 AS WKﾃﾞｰﾀﾌﾗｸﾞ"
         xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.項目名出力ﾌﾗｸﾞ"
-        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.企業CD"   'Rev 10.7.23 add
-        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.食材情報ﾌｧｲﾙ名"   'Rev 10.9.16 add
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.企業CD"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.食材情報ﾌｧｲﾙ名"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_含む"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_含まない"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_未入力"
+        xSql = xSql & "     , M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ.ｱﾚﾙｷﾞｰ情報出力文言_後日登録"
         xSql = xSql & "  FROM M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ"
         xSql = xSql & "  LEFT JOIN"
         xSql = xSql & "       WM_商品情報出力処理対象"
@@ -235,8 +250,13 @@ On Error GoTo Err_Proc
                 End If
                 .blnFlgWkData = Trim(CStr(xarrData(19, xIdx))) = "1"
                 .blnAddHeaderLine = Trim(CStr(xarrData(20, xIdx))) = "1"
-                .lngKigyoCD = Trim(CLng(xarrData(21, xIdx)))    'Rev 10.7.23 add
-                .strFileName_Syoku = Trim(CStr(xarrData(22, xIdx)))    'Rev 10.9.16 add
+                .lngKigyoCD = Trim(CLng(xarrData(21, xIdx)))
+                .strFileName_Syoku = Trim(CStr(xarrData(22, xIdx)))
+                .strAllerOutputKbn = Trim(CStr(xarrData(23, xIdx)))
+                .strAllerWord_Include = Trim(CStr(xarrData(24, xIdx)))
+                .strAllerWord_NotInclude = Trim(CStr(xarrData(25, xIdx)))
+                .strAllerWord_NotEntered = Trim(CStr(xarrData(26, xIdx)))
+                .strAllerWord_RegistLater = Trim(CStr(xarrData(27, xIdx)))
             End With
             
             'ASP起動の場合、処理対象ﾊﾟﾀｰﾝは１つのみ　※M_FDB抽出条件管理.FDB出力先ﾊﾟｽが複数登録されている場合に対応
@@ -1526,7 +1546,6 @@ Public Function afSelectFoodInfoData(vtypePatternData As TYPE_PATTERN_DATA, _
                                     ByRef rarrOutputFileInfo() As TYPE_OUTPUT_FILE_INFO) As Boolean
 '************************************************************************
 '*  関数名    : Public Function afSelectFoodInfoData As Boolean
-'*  版数　　　: 002
 '*  機能概要  : 商品情報取得
 '*  引数　　　: vtypePatternData      : 対象ﾊﾟﾀｰﾝ情報
 '*      　　　: varrWhereConditionTbl : 検索条件
@@ -1534,10 +1553,11 @@ Public Function afSelectFoodInfoData(vtypePatternData As TYPE_PATTERN_DATA, _
 '*  戻り値　　: True:成功 False:失敗
 '*  備考      :
 '*  更新履歴  : 2009/11/17 Ver 001 版数を001とする by 鈴木
-'*  　　　　  : 2010/09/16 Ver 002 PB/NB公開判定   By 樋野
-'*  　　　　  : 2011/01/14 Ver 003 SQLの速度改善   By 鈴木
-'*  　　　　  : Rev 14.7.29 食の安心２次対応 by 土井
-'*  　　　　  : Rev 14.9.4  食の安心３次対応 by 西野
+'*            : 2010/09/16 Ver 002 PB/NB公開判定   By 樋野
+'*            : 2011/01/14 Ver 003 SQLの速度改善   By 鈴木
+'*            : Rev 14.7.29 食の安心２次対応 by 土井
+'*            : Rev 14.9.4  食の安心３次対応 by 西野
+'*            : Rev アレルゲンの文言変換対応 by 鈴木
 '************************************************************************
     Dim xSql As String
     Dim xSqlTemp As String
@@ -1565,24 +1585,38 @@ On Error GoTo Err_Proc
                 If xJdx <> 0 Then
                     xSql = xSql & ", "
                 End If
-                '非公開ﾌﾗｸﾞを加味
+                
                 With rarrOutputFileInfo(xIdx).arrItem(xJdx)
+                    'アレルゲンの文言変換を加味
+                    Dim xstrItemName As String
+                    If vtypePatternData.strAllerOutputKbn = "2" Then
+                        'パターン設定文言に変換する
+                        xstrItemName = "CASE " & .strTableName & ".[" & .strItemName & "] "
+                        xstrItemName = xstrItemName & " WHEN '1' THEN '" & vtypePatternData.strAllerWord_Include & "'"
+                        xstrItemName = xstrItemName & " WHEN '2' THEN '" & vtypePatternData.strAllerWord_NotInclude & "'"
+                        xstrItemName = xstrItemName & " WHEN '0' THEN '" & vtypePatternData.strAllerWord_NotEntered & "'"
+                        xstrItemName = xstrItemName & " WHEN '*' THEN '" & vtypePatternData.strAllerWord_RegistLater & "'"
+                        xstrItemName = xstrItemName & " ELSE '' END "
+                    Else
+                        'DB内のコード値のまま出力
+                        xstrItemName = .strTableName & ".[" & .strItemName & "]"
+                    End If
+                    '非公開ﾌﾗｸﾞを加味
                     Select Case True
                         Case .blnSecret
                             '商品情報条件設定の非公開項目設定がされている場合
                             xSql = xSql & "Null"
-                        
                         Case .blnPublicItemQuality
                             '品質公開項目の場合、品質非公開ﾌﾗｸﾞが立っている商品であればデータを取得しない
                             xSql = xSql & "CASE WHEN WM_FDB商品情報.品質非公開ﾌﾗｸﾞ = 1"
                             xSql = xSql & "     THEN Null"
-                            xSql = xSql & "     ELSE " & .strTableName & ".[" & .strItemName & "]"
+                            xSql = xSql & "     ELSE " & xstrItemName
                             xSql = xSql & " END "
                         Case .blnPublicItemValue
                             '価格公開項目の場合、品質非公開ﾌﾗｸﾞが立っている商品であればデータを取得しない
                             xSql = xSql & "CASE WHEN WM_FDB商品情報.価格非公開ﾌﾗｸﾞ = 1"
                             xSql = xSql & "     THEN Null"
-                            xSql = xSql & "     ELSE " & .strTableName & ".[" & .strItemName & "]"
+                            xSql = xSql & "     ELSE " & xstrItemName
                             xSql = xSql & " END "
                         Case .blnPBNBfg    'Ins 10.09.16
                             'PB/NB判定
@@ -1592,11 +1626,11 @@ On Error GoTo Err_Proc
                                 xSql = xSql & "CASE WHEN WM_FDB商品情報.[PB/NB分類コード] = " & .intPBNBcd
                             End If
                             xSql = xSql & "     THEN Null"
-                            xSql = xSql & "     ELSE " & .strTableName & ".[" & .strItemName & "]"
+                            xSql = xSql & "     ELSE " & xstrItemName
                             xSql = xSql & " END "
                         Case Else
                             'その他の場合、データ取得
-                            xSql = xSql & .strTableName & ".[" & .strItemName & "]"
+                            xSql = xSql & xstrItemName
                     End Select
                 End With
                 '同名項目の場合を考慮して一意な別名を列につける
