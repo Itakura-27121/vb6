@@ -879,10 +879,6 @@ Public Function afGetSearchSql_ShiireJisseki(vstrKikanKubun As String, vstrKikan
     If vstrKikanKubun = "1" And vstrKikanFrom = "9999/99/99" And vstrKikanTo = "9999/99/99" Then
         Exit Function
     End If
-    'セレクト選択無し⇒抽出不要
-    If Trim(varrChikuCsv & varrGyotaiCsv & varrTenpoCsv & varrBumonCsv) = "" Then
-        Exit Function
-    End If
     
     'SQL文を生成
     xSql = ""
