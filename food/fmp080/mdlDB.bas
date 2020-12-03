@@ -44,7 +44,7 @@ Public Function afSelectTargetPatternList(vtypePgInfo As TYPE_PG_INFO _
 On Error GoTo Err_Proc
     
     '========== ログ出力(TXT) ==========
-    Call asPutLog("Main", "抽出対象ﾊﾟﾀｰﾝ取得処理開始")
+    Call asPutLog("afSelectTargetPatternList", "抽出対象ﾊﾟﾀｰﾝ取得処理開始")
     
     
     '----------------------------------------------
@@ -1120,7 +1120,7 @@ On Error GoTo Err_Proc
         xSql = xSql & afGetSearchSql_ShiireJisseki(vstrKikanKubun, vstrKikanFrom, vstrKikanTo, varrChikuCsv, varrGyotaiCsv, varrTenpoCsv, varrBumonCsv)
     End If
     
-    Call asPutLog("afCreateWkFDBData", xSql)
+    Call asPutLog("afInsertSearchWkFDBData", xSql)
 
     '----------------------------------------------
     '　SQL実行
@@ -1180,7 +1180,7 @@ On Error GoTo Err_Proc
                 xSql = afGetSqlInsertWkFDBData()    '←【共通】INSERT文
                 xSql = xSql & afGetSqlSubQueryFood_Tenpo(vtypePgInfo, vtypeTargetPattern, varrWhereConditionTbl)
         End Select
-        Call asPutLog("afCreateWkFDBData", xSql)
+        Call asPutLog("afInsertSearchWkFoodData", xSql)
 
         '----------------------------------------------
         '　SQL実行
@@ -2026,7 +2026,7 @@ End Function
 Public Function afUpdateProcStatus(vtypePgInfo As TYPE_PG_INFO _
                                 , vintStatus As Integer) As Boolean
 '************************************************************************
-'*  関数名　　: Public Function afInsertProcStatus() AS Boolean
+'*  関数名　　: Public Function afUpdateProcStatus() AS Boolean
 '*  版数　　　: 001
 '*  機能概要　: W_処理状況を更新する
 '*  引数　　　: vtypePgInfo : PG情報

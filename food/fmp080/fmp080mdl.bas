@@ -753,7 +753,7 @@ Private Function afCreateWkFOODData(vtypePatternData As TYPE_PATTERN_DATA) As Bo
     afCreateWkFOODData = False
     
     '========== ログ出力(TXT) ==========
-    Call asPutLog("afCreateWkFDBData", "検索対象データのワーク登録処理開始(食材)")
+    Call asPutLog("afCreateWkFOODData", "検索対象データのワーク登録処理開始(食材)")
        
     '----------------------------------------------
     '　ワーク作成用の変数設定

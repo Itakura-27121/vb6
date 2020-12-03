@@ -899,6 +899,7 @@ Public Function afGetSearchSql_ShiireJisseki(vstrKikanKubun As String, vstrKikan
     xSql = xSql & "         AND M_•”–å.“X•ÜCD = S_d“ü“`•[HF.“X•ÜCD"
     xSql = xSql & "         AND M_•”–å.•”–åCD = S_d“ü“`•[HF.•”–åCD"
     xSql = xSql & "       WHERE S_d“ü“`•[HF.Šé‹ÆCD = VM_Šé‹Æ‹ÆÒHŞˆê——.Šé‹ÆCD"
+    xSql = xSql & "         AND S_d“ü“`•[HF.d“üæCD = VM_Šé‹Æ‹ÆÒHŞˆê——.‹ÆÒCD"
     If vstrKikanKubun = "0" Then
         xSql = xSql & "         AND S_d“ü“`•[HF.¸Zd“ü“ú = '" & vstrKikanFrom & "'"
     Else
@@ -921,8 +922,8 @@ Public Function afGetSearchSql_ShiireJisseki(vstrKikanKubun As String, vstrKikan
     If varrBumonCsv <> "" Then
     xSql = xSql & "         AND Right(('0000' + Convert(Varchar, M_•”–å.•”–åCD)), 4) + M_•”–å.•”–å–¼Ì IN ('" & Replace(varrBumonCsv, ",", "','") & "')"
     End If
+    xSql = xSql & "         AND S_d“ü“`•[MF.‹ÆÒHŞCD = VM_Šé‹Æ‹ÆÒHŞˆê——.‹ÆÒHŞCD"
     xSql = xSql & "         AND S_d“ü“`•[MF.d“ü”—Ê <> 0"
-    xSql = xSql & "         AND S_d“ü“`•[MF.Šé‹ÆHŞCD = VM_Šé‹Æ‹ÆÒHŞˆê——.Šé‹ÆHŞCD"
     xSql = xSql & "     ) "
     
     'SQL•¶‚ğ•Ô‹p
