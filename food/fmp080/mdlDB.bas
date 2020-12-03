@@ -1563,6 +1563,7 @@ Public Function afSelectFoodInfoData(vtypePatternData As TYPE_PATTERN_DATA, _
     Dim xSqlTemp As String
     Dim xIdx As Integer
     Dim xJdx As Integer
+    Dim xstrItemName As String
     
 On Error GoTo Err_Proc
     
@@ -1588,7 +1589,6 @@ On Error GoTo Err_Proc
                 
                 With rarrOutputFileInfo(xIdx).arrItem(xJdx)
                     'アレルゲンの文言変換を加味
-                    Dim xstrItemName As String
                     If (vtypePatternData.strAllerOutputKbn = "2") And (Instr(.strItemName, "アレルギー物質：") = 1) Then
                         '設定文言での出力かつアレルゲン項目の場合、設定文言に変換する
                         xstrItemName = "CASE " & .strTableName & ".[" & .strItemName & "] "
@@ -1794,14 +1794,28 @@ On Error GoTo Err_Proc
                     If xJdx <> 0 Then
                         xSql = xSql & ","
                     End If
-                    '非公開ﾌﾗｸﾞを加味
+                    
                     With rarrOutputFileInfo(xIdx).arrItem(xJdx)
+                        'アレルゲンの文言変換を加味
+                        If (vtypePatternData.strAllerOutputKbn = "2") And (Instr(.strItemName, "アレルギー物質：") = 1) Then
+                            '設定文言での出力かつアレルゲン項目の場合、設定文言に変換する
+                            xstrItemName = "CASE " & .strTableName & ".[" & .strItemName & "] "
+                            xstrItemName = xstrItemName & " WHEN '1' THEN '" & vtypePatternData.strAllerWord_Include & "'"
+                            xstrItemName = xstrItemName & " WHEN '2' THEN '" & vtypePatternData.strAllerWord_NotInclude & "'"
+                            xstrItemName = xstrItemName & " WHEN '0' THEN '" & vtypePatternData.strAllerWord_NotEntered & "'"
+                            xstrItemName = xstrItemName & " WHEN '*' THEN '" & vtypePatternData.strAllerWord_RegistLater & "'"
+                            xstrItemName = xstrItemName & " ELSE '' END "
+                        Else
+                            'DB内のコード値のまま出力
+                            xstrItemName = .strTableName & ".[" & .strItemName & "]"
+                        End If
+                        '非公開ﾌﾗｸﾞを加味
                         Select Case True
-                            Case rarrOutputFileInfo(xIdx).arrItem(xJdx).blnSecret
+                            Case .blnSecret
                                 '商品情報条件設定の非公開項目設定がされている場合
                                 xSql = xSql & "Null"
                             
-                            Case rarrOutputFileInfo(xIdx).arrItem(xJdx).blnPBNBfg    'Ins 10.09.16
+                            Case .blnPBNBfg    'Ins 10.09.16
                                 'PB/NB判定
                                 If .intPBNBcd = 9 Then
                                     xSql = xSql & "CASE WHEN WM_FDB商品情報.[PB/NB分類コード] IN (1, 2) "
@@ -1809,11 +1823,11 @@ On Error GoTo Err_Proc
                                     xSql = xSql & "CASE WHEN WM_FDB商品情報.[PB/NB分類コード] = " & .intPBNBcd
                                 End If
                                 xSql = xSql & "     THEN Null"
-                                xSql = xSql & "     ELSE " & .strTableName & ".[" & rarrOutputFileInfo(xIdx).arrItem(xJdx).strItemName & "]"
+                                xSql = xSql & "     ELSE " & xstrItemName
                                 xSql = xSql & " END "
                             Case Else
                                 'その他の場合、データ取得
-                                xSql = xSql & rarrOutputFileInfo(xIdx).arrItem(xJdx).strTableName & ".[" & .strItemName & "]"
+                                xSql = xSql & xstrItemName
                         End Select
                     End With
                 Next
