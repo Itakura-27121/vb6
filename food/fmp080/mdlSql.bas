@@ -1620,7 +1620,12 @@ Public Function afGetSqlSubQuery_Shiire(vtypePgInfo As TYPE_PG_INFO _
     xSql = xSql & "       M_ﾕｰｻﾞ関連付け"
     xSql = xSql & "    ON M_ﾒｰｶｰ.ASPITﾒｰｶｰCD = M_ﾕｰｻﾞ関連付け.関連企業CD"
     xSql = xSql & "  LEFT JOIN"
-    xSql = xSql & "       (" & afGetSqlJoinTableFdbToFood(2, vtypeTargetPattern.lngDLUserKigyoCd, 0, CLng(varrWhereConditionTbl(G_CON_WHERE_KIGYO_CD, 0)))
+    xSql = xSql & "       ("
+    If vtypeTargetPattern.blnFlgWkData Then
+        xSql = xSql & afGetSqlJoinTableFdbToFood(2, vtypeTargetPattern.lngDLUserKigyoCd, 0, CLng(varrWhereConditionTbl(G_CON_WHERE_KIGYO_CD, 0)))
+    Else
+        xSql = xSql & afGetSqlJoinTableFdbToFood(2, vtypeTargetPattern.lngDLUserKigyoCd, 0, 0)
+    End If
     xSql = xSql & "       ) M_FDB商品関連"
     xSql = xSql & "    ON M_FDB商品情報_商品基本他.業者CD                     = M_FDB商品関連.変換業者CD"
     xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカーコード             = M_FDB商品関連.メーカーコード"
@@ -1850,7 +1855,12 @@ Public Function afGetSqlSubQuery_Kigyo(vtypePgInfo As TYPE_PG_INFO _
     xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDBﾒｰｶｰ登録商品.メーカープライベートコード "
     xSql = xSql & "   AND M_FDB商品情報_商品基本他.共通商品コード             = M_FDBﾒｰｶｰ登録商品.共通商品コード"
     xSql = xSql & "  LEFT JOIN"
-    xSql = xSql & "       (" & afGetSqlJoinTableFdbToFood(3, vtypeTargetPattern.lngDLUserKigyoCd, 0, CLng(varrWhereConditionTbl(G_CON_WHERE_SHIIRE_CD, 0)))
+    xSql = xSql & "       ("
+    If vtypeTargetPattern.blnFlgWkData Then
+        xSql = xSql & afGetSqlJoinTableFdbToFood(3, vtypeTargetPattern.lngDLUserKigyoCd, 0, CLng(varrWhereConditionTbl(G_CON_WHERE_SHIIRE_CD, 0)))
+    Else
+        xSql = xSql & afGetSqlJoinTableFdbToFood(3, vtypeTargetPattern.lngDLUserKigyoCd, 0, 0)
+    End If
     xSql = xSql & "       ) M_FDB商品関連"
     xSql = xSql & "    ON M_FDB商品情報_商品基本他.業者CD                     = M_FDB商品関連.変換業者CD"
     xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカーコード             = M_FDB商品関連.メーカーコード "
@@ -2024,7 +2034,12 @@ Public Function afGetSqlSubQuery_KigyoSelfRegist(vtypePgInfo As TYPE_PG_INFO _
     '◆◇◆◇◆◇◆↓From句↓◆◇◆◇◆◇◆
     xSql = xSql & "  FROM M_FDB商品情報_商品基本他_企業 M_FDB商品情報_商品基本他 WITH(NOLOCK)"
     xSql = xSql & "  LEFT JOIN"
-    xSql = xSql & "       (" & afGetSqlJoinTableFdbToFood(3, vtypeTargetPattern.lngDLUserKigyoCd, 1, CLng(varrWhereConditionTbl(G_CON_WHERE_SHIIRE_CD, 0)))
+    xSql = xSql & "       ("
+    If vtypeTargetPattern.blnFlgWkData Then
+        xSql = xSql & afGetSqlJoinTableFdbToFood(3, vtypeTargetPattern.lngDLUserKigyoCd, 1, CLng(varrWhereConditionTbl(G_CON_WHERE_SHIIRE_CD, 0)))
+    Else
+        xSql = xSql & afGetSqlJoinTableFdbToFood(3, vtypeTargetPattern.lngDLUserKigyoCd, 1, 0)
+    End If
     xSql = xSql & "       ) M_FDB商品関連"
     xSql = xSql & "    ON M_FDB商品情報_商品基本他.企業CD                     = M_FDB商品関連.変換業者CD "
     xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカーコード             = M_FDB商品関連.メーカーコード"
