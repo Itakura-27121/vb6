@@ -803,7 +803,15 @@ Private Function afCreateWkFOODData(vtypePatternData As TYPE_PATTERN_DATA) As Bo
     '商品情報と関連付いていない食材情報を取得する
     If Not afInsertSearchWkFoodData(aptypePgInfo _
                                     , vtypePatternData _
-                                    , aparrWhereConditionTbl) Then
+                                    , aparrWhereConditionTbl _
+                                    , apintWhereConditionCnt_Chiku _
+                                    , aparrWhereConditionTbl_Chiku _
+                                    , apintWhereConditionCnt_Gyotai _
+                                    , aparrWhereConditionTbl_Gyotai _
+                                    , apintWhereConditionCnt_Tenpo _
+                                    , aparrWhereConditionTbl_Tenpo _
+                                    , apintWhereConditionCnt_Bumon _
+                                    , aparrWhereConditionTbl_Bumon) Then
         'エラー
         Exit Function
     End If
