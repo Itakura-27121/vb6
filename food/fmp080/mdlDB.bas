@@ -1095,7 +1095,7 @@ On Error GoTo Err_Proc
         vstrChkMustItemUnInputed = Trim(varrWhereConditionTbl(G_CON_WHERE_MUST_ITEM_PART, 0))
         xSql = xSql & afGetSearchSql_MustItem(vstrChkMustItemInputed, vstrChkMustItemUnInputed, xintMustItemCnt, xarrMustItemTbl)
         '¤ d“üÀÑ
-        xSql = xSql & afGetSearchSql_ShiireJisseki("VM_Šé‹Æ‹ÆÒHŞˆê——" _
+        xSql = xSql & afGetSearchSql_ShiireJisseki("VM_Šé‹Æ‹ÆÒHŞˆê——", _
                                     varrWhereConditionTbl, _
                                     vintWhereConditionCnt_Chiku, _
                                     varrWhereConditionTbl_Chiku, _

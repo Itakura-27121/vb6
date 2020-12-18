@@ -2396,7 +2396,7 @@ Public Function afGetSqlSubQueryFood_Kigyo(vtypePgInfo As TYPE_PG_INFO _
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱開始日, '0000/00/00') <= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱終了日, '9999/99/99') >= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
         End If
-        xSql = xSql & afGetSearchSql_ShiireJisseki("M_業者企業食材" _
+        xSql = xSql & afGetSearchSql_ShiireJisseki("M_業者企業食材", _
                                                  varrWhereConditionTbl, _
                                                  vintWhereConditionCnt_Chiku, _
                                                  varrWhereConditionTbl_Chiku, _
@@ -2518,7 +2518,7 @@ Public Function afGetSqlSubQueryFood_Tenpo(vtypePgInfo As TYPE_PG_INFO _
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱終了日, '9999/99/99') >= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
         End If
         '仕入実績
-        xSql = xSql & afGetSearchSql_ShiireJisseki("M_業者企業食材" _
+        xSql = xSql & afGetSearchSql_ShiireJisseki("M_業者企業食材", _
                                                  varrWhereConditionTbl, _
                                                  vintWhereConditionCnt_Chiku, _
                                                  varrWhereConditionTbl_Chiku, _
