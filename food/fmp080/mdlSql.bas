@@ -846,26 +846,59 @@ Public Function afGetSearchSql_Jicfs(vstrSelectCsv As String)
     
 End Function
 
-Public Function afGetSearchSql_ShiireJisseki(vstrKikanKubun As String, vstrKikanFrom As String, vstrKikanTo As String, varrChikuCsv As String, varrGyotaiCsv As String, varrTenpoCsv As String, varrBumonCsv As String)
+Public Function afGetSearchSql_ShiireJisseki(vstrTableName As String, _
+                                    varrWhereConditionTbl() As String, _
+                                    vintWhereConditionCnt_Chiku As Integer, _
+                                    varrWhereConditionTbl_Chiku() As String, _
+                                    vintWhereConditionCnt_Gyotai As Integer, _
+                                    varrWhereConditionTbl_Gyotai() As String, _
+                                    vintWhereConditionCnt_Tenpo As Integer, _
+                                    varrWhereConditionTbl_Tenpo() As String, _
+                                    vintWhereConditionCnt_Bumon As Integer, _
+                                    varrWhereConditionTbl_Bumon() As String)
 '************************************************************************
 '*  関数名      : afGetSearchSql_ShiireJisseki()
 '*  機能概要    : 仕入実績の検索条件SQLを取得する
-'*  引数        : vstrKikanKubun : 期間区分（0:値指定、1:範囲指定）
-'*              : vstrKikanFrom  : 期間開始日
-'*              : vstrKikanTo    : 期間終了日
-'*              : varrChikuCsv   : 選択地区コードのCSV
-'*              : varrGyotaiCsv  : 選択業態コードのCSV
-'*              : varrTenpoCsv   : 選択店舗コードのCSV
-'*              : varrBumonCsv   : 選択部門コード+部門名称のCSV
+'*  引数        : vstrTableName                  : 抽出対象テーブル名
+'*              : varrWhereConditionTbl()        : 検索条件
+'*              : vintWhereConditionCnt_Chiku    : 商品情報出力条件_地区の件数
+'*              : varrWhereConditionTbl_Chiku()  : 商品情報出力条件_地区の一覧
+'*              : vintWhereConditionCnt_Gyotai   : 商品情報出力条件_業態の件数
+'*              : varrWhereConditionTbl_Gyotai() : 商品情報出力条件_業態の一覧
+'*              : vintWhereConditionCnt_Tenpo    : 商品情報出力条件_店舗の件数
+'*              : varrWhereConditionTbl_Tenpo()  : 商品情報出力条件_店舗の一覧
+'*              : vintWhereConditionCnt_Bumon    : 商品情報出力条件_部門の件数
+'*              : varrWhereConditionTbl_Bumon()  : 商品情報出力条件_部門の一覧
 '*  戻り値      : " AND (条件) "という型式のSQL文
 '*  備考        : 
 '*              : Rev 20.11.27 新規作成 by 鈴木
 '************************************************************************
-    Dim xSql As String
-    Dim xSqlTemp As String
-    Dim xSqlSearch As String
+    Dim xSql           As String
+    Dim vstrKikanKubun As String
+    Dim vstrKikanFrom  As String
+    Dim vstrKikanTo    As String
+    Dim varrChikuCsv   As String
+    Dim varrGyotaiCsv  As String
+    Dim varrTenpoCsv   As String
+    Dim varrBumonCsv   As String
     
     afGetSearchSql_ShiireJisseki = ""
+    
+    vstrKikanKubun = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_KBN, 0))
+    vstrKikanFrom = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_FROM, 0))
+    vstrKikanTo = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_TO, 0))
+    If vintWhereConditionCnt_Chiku <> 0 Then
+        varrChikuCsv = afArrayToCsv(varrWhereConditionTbl_Chiku)
+    End If
+    If vintWhereConditionCnt_Gyotai <> 0 Then
+        varrGyotaiCsv = afArrayToCsv(varrWhereConditionTbl_Gyotai)
+    End If
+    If vintWhereConditionCnt_Tenpo <> 0 Then
+        varrTenpoCsv = afArrayToCsv(varrWhereConditionTbl_Tenpo)
+    End If
+    If vintWhereConditionCnt_Bumon <> 0 Then
+        varrBumonCsv = afArrayToCsv(varrWhereConditionTbl_Bumon)
+    End If
     
     '区分が想定外⇒抽出不要
     If vstrKikanKubun <> "0" And vstrKikanKubun <> "1" Then
@@ -898,8 +931,8 @@ Public Function afGetSearchSql_ShiireJisseki(vstrKikanKubun As String, vstrKikan
     xSql = xSql & "          ON M_部門.企業CD = S_仕入伝票HF.企業CD"
     xSql = xSql & "         AND M_部門.店舗CD = S_仕入伝票HF.店舗CD"
     xSql = xSql & "         AND M_部門.部門CD = S_仕入伝票HF.部門CD"
-    xSql = xSql & "       WHERE S_仕入伝票HF.企業CD = VM_企業業者食材一覧.企業CD"
-    xSql = xSql & "         AND S_仕入伝票HF.仕入先CD = VM_企業業者食材一覧.業者CD"
+    xSql = xSql & "       WHERE S_仕入伝票HF.企業CD = ” & vstrTableName & ”.企業CD"
+    xSql = xSql & "         AND S_仕入伝票HF.仕入先CD = ” & vstrTableName & ”.業者CD"
     If vstrKikanKubun = "0" Then
         xSql = xSql & "         AND S_仕入伝票HF.精算仕入日 = '" & vstrKikanFrom & "'"
     Else
@@ -922,7 +955,7 @@ Public Function afGetSearchSql_ShiireJisseki(vstrKikanKubun As String, vstrKikan
     If varrBumonCsv <> "" Then
     xSql = xSql & "         AND Right(('0000' + Convert(Varchar, M_部門.部門CD)), 4) + M_部門.部門名称 IN ('" & Replace(varrBumonCsv, ",", "','") & "')"
     End If
-    xSql = xSql & "         AND S_仕入伝票MF.業者食材CD = VM_企業業者食材一覧.業者食材CD"
+    xSql = xSql & "         AND S_仕入伝票MF.業者食材CD = ” & vstrTableName & ”.業者食材CD"
     xSql = xSql & "         AND S_仕入伝票MF.仕入数量 <> 0"
     xSql = xSql & "     ) "
     
@@ -2261,7 +2294,15 @@ End Function
 
 Public Function afGetSqlSubQueryFood_Kigyo(vtypePgInfo As TYPE_PG_INFO _
                                     , vtypeTargetPattern As TYPE_PATTERN_DATA _
-                                    , varrWhereConditionTbl() As String) As String
+                                    , varrWhereConditionTbl() As String _
+                                    , vintWhereConditionCnt_Chiku As Integer _
+                                    , varrWhereConditionTbl_Chiku() As String _
+                                    , vintWhereConditionCnt_Gyotai As Integer _
+                                    , varrWhereConditionTbl_Gyotai() As String _
+                                    , vintWhereConditionCnt_Tenpo As Integer _
+                                    , varrWhereConditionTbl_Tenpo() As String _
+                                    , vintWhereConditionCnt_Bumon As Integer _
+                                    , varrWhereConditionTbl_Bumon() As String) As String
 '************************************************************************
 '*  関数名    : Public Function afGetSqlSubQueryFood_Kigyo
 '*  機能概要  : 検索対象の元となるサブクエリを取得(企業)
@@ -2355,7 +2396,16 @@ Public Function afGetSqlSubQueryFood_Kigyo(vtypePgInfo As TYPE_PG_INFO _
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱開始日, '0000/00/00') <= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱終了日, '9999/99/99') >= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
         End If
-        
+        xSql = xSql & afGetSearchSql_ShiireJisseki("M_業者企業食材" _
+                                                 varrWhereConditionTbl, _
+                                                 vintWhereConditionCnt_Chiku, _
+                                                 varrWhereConditionTbl_Chiku, _
+                                                 vintWhereConditionCnt_Gyotai, _
+                                                 varrWhereConditionTbl_Gyotai, _
+                                                 vintWhereConditionCnt_Tenpo, _
+                                                 varrWhereConditionTbl_Tenpo, _
+                                                 vintWhereConditionCnt_Bumon, _
+                                                 varrWhereConditionTbl_Bumon)
     End If
 
     '正常終了
@@ -2365,7 +2415,15 @@ End Function
 
 Public Function afGetSqlSubQueryFood_Tenpo(vtypePgInfo As TYPE_PG_INFO _
                                     , vtypeTargetPattern As TYPE_PATTERN_DATA _
-                                    , varrWhereConditionTbl() As String) As String
+                                    , varrWhereConditionTbl() As String _
+                                    , vintWhereConditionCnt_Chiku As Integer _
+                                    , varrWhereConditionTbl_Chiku() As String _
+                                    , vintWhereConditionCnt_Gyotai As Integer _
+                                    , varrWhereConditionTbl_Gyotai() As String _
+                                    , vintWhereConditionCnt_Tenpo As Integer _
+                                    , varrWhereConditionTbl_Tenpo() As String _
+                                    , vintWhereConditionCnt_Bumon As Integer _
+                                    , varrWhereConditionTbl_Bumon() As String) As String
 '************************************************************************
 '*  関数名    : Public Function afGetSqlSubQueryFood_Tenpo
 '*  機能概要  : 検索対象の元となるサブクエリを取得(店舗)
@@ -2459,7 +2517,17 @@ Public Function afGetSqlSubQueryFood_Tenpo(vtypePgInfo As TYPE_PG_INFO _
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱開始日, '0000/00/00') <= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱終了日, '9999/99/99') >= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
         End If
-        
+        '仕入実績
+        xSql = xSql & afGetSearchSql_ShiireJisseki("M_業者企業食材" _
+                                                 varrWhereConditionTbl, _
+                                                 vintWhereConditionCnt_Chiku, _
+                                                 varrWhereConditionTbl_Chiku, _
+                                                 vintWhereConditionCnt_Gyotai, _
+                                                 varrWhereConditionTbl_Gyotai, _
+                                                 vintWhereConditionCnt_Tenpo, _
+                                                 varrWhereConditionTbl_Tenpo, _
+                                                 vintWhereConditionCnt_Bumon, _
+                                                 varrWhereConditionTbl_Bumon)
     End If
 
     '正常終了
@@ -2559,7 +2627,6 @@ Public Function afGetSqlSubQueryFood_Shiire(vtypePgInfo As TYPE_PG_INFO _
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱開始日, '0000/00/00') <= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
             xSql = xSql & "   AND IsNull(M_業者企業食材.取扱終了日, '9999/99/99') >= '" & Format(varrWhereConditionTbl(G_CON_WHERE_FOOD_BASEDATE, 0), "yyyy/mm/dd") & "'"
         End If
-        
     End If
 
     '正常終了

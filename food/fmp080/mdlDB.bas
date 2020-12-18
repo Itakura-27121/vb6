@@ -1095,29 +1095,16 @@ On Error GoTo Err_Proc
         vstrChkMustItemUnInputed = Trim(varrWhereConditionTbl(G_CON_WHERE_MUST_ITEM_PART, 0))
         xSql = xSql & afGetSearchSql_MustItem(vstrChkMustItemInputed, vstrChkMustItemUnInputed, xintMustItemCnt, xarrMustItemTbl)
         '▽ 仕入実績
-        Dim vstrKikanKubun As String
-        Dim vstrKikanFrom As String
-        Dim vstrKikanTo As String
-        Dim varrChikuCsv As String
-        Dim varrGyotaiCsv As String
-        Dim varrTenpoCsv As String
-        Dim varrBumonCsv As String
-        vstrKikanKubun = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_KBN, 0))
-        vstrKikanFrom = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_FROM, 0))
-        vstrKikanTo = Trim(varrWhereConditionTbl(G_CON_WHERE_SHIIREKIKAN_TO, 0))
-        If vintWhereConditionCnt_Chiku <> 0 Then
-            varrChikuCsv = afArrayToCsv(varrWhereConditionTbl_Chiku)
-        End If
-        If vintWhereConditionCnt_Gyotai <> 0 Then
-            varrGyotaiCsv = afArrayToCsv(varrWhereConditionTbl_Gyotai)
-        End If
-        If vintWhereConditionCnt_Tenpo <> 0 Then
-            varrTenpoCsv = afArrayToCsv(varrWhereConditionTbl_Tenpo)
-        End If
-        If vintWhereConditionCnt_Bumon <> 0 Then
-            varrBumonCsv = afArrayToCsv(varrWhereConditionTbl_Bumon)
-        End If
-        xSql = xSql & afGetSearchSql_ShiireJisseki(vstrKikanKubun, vstrKikanFrom, vstrKikanTo, varrChikuCsv, varrGyotaiCsv, varrTenpoCsv, varrBumonCsv)
+        xSql = xSql & afGetSearchSql_ShiireJisseki("VM_企業業者食材一覧" _
+                                    varrWhereConditionTbl, _
+                                    vintWhereConditionCnt_Chiku, _
+                                    varrWhereConditionTbl_Chiku, _
+                                    vintWhereConditionCnt_Gyotai, _
+                                    varrWhereConditionTbl_Gyotai, _
+                                    vintWhereConditionCnt_Tenpo, _
+                                    varrWhereConditionTbl_Tenpo, _
+                                    vintWhereConditionCnt_Bumon, _
+                                    varrWhereConditionTbl_Bumon)
     End If
     
     Call asPutLog("afInsertSearchWkFDBData", xSql)
@@ -1141,15 +1128,30 @@ End Function
 
 Public Function afInsertSearchWkFoodData(vtypePgInfo As TYPE_PG_INFO, _
                                         vtypeTargetPattern As TYPE_PATTERN_DATA, _
-                                        varrWhereConditionTbl() As String) As Boolean
+                                        varrWhereConditionTbl() As String, _
+                                        vintWhereConditionCnt_Chiku As Integer, _
+                                        varrWhereConditionTbl_Chiku() As String, _
+                                        vintWhereConditionCnt_Gyotai As Integer, _
+                                        varrWhereConditionTbl_Gyotai() As String, _
+                                        vintWhereConditionCnt_Tenpo As Integer, _
+                                        varrWhereConditionTbl_Tenpo() As String, _
+                                        vintWhereConditionCnt_Bumon As Integer, _
+                                        varrWhereConditionTbl_Bumon() As String) As Boolean
 '************************************************************************
 '*  関数名    : Public Function afInsertSearchWkFoodData As Boolean
-'*  版数　　　: 002
 '*  機能概要  : 抽出条件を元に食材の絞込みを行う
-'*  引数　　　: vtypePgInfo                    : PG情報
-'*      　　　: vtypeTargetPattern             : DLﾊﾟﾀｰﾝ情報
-'*      　　　: varrWhereConditionTbl          : 検索条件
-'*  戻り値　　: True:成功 False:失敗
+'*  引数      : vtypePgInfo                    : PG情報
+'*            : vtypeTargetPattern             : DLﾊﾟﾀｰﾝ情報
+'*            : varrWhereConditionTbl          : 検索条件
+'*            : vintWhereConditionCnt_Chiku    : 商品情報出力条件_地区の件数
+'*            : varrWhereConditionTbl_Chiku()  : 商品情報出力条件_地区の一覧
+'*            : vintWhereConditionCnt_Gyotai   : 商品情報出力条件_業態の件数
+'*            : varrWhereConditionTbl_Gyotai() : 商品情報出力条件_業態の一覧
+'*            : vintWhereConditionCnt_Tenpo    : 商品情報出力条件_店舗の件数
+'*            : varrWhereConditionTbl_Tenpo()  : 商品情報出力条件_店舗の一覧
+'*            : vintWhereConditionCnt_Bumon    : 商品情報出力条件_部門の件数
+'*            : varrWhereConditionTbl_Bumon()  : 商品情報出力条件_部門の一覧
+'*  戻り値    : True:成功 False:失敗
 '*  備考      :
 '*  更新履歴  : Rev 14.7.29  食の安心２次対応 by 土井
 '************************************************************************
@@ -1172,13 +1174,35 @@ On Error GoTo Err_Proc
         Select Case varrWhereConditionTbl(G_CON_WHERE_COM_TYPE, 0)
             Case 2:  '仕入先
                 xSql = afGetSqlInsertWkFDBData2()    '←【共通】INSERT文
-                xSql = xSql & afGetSqlSubQueryFood_Shiire(vtypePgInfo, vtypeTargetPattern, varrWhereConditionTbl)
+                xSql = xSql & afGetSqlSubQueryFood_Shiire(vtypePgInfo, _
+                                                        vtypeTargetPattern, _
+                                                        varrWhereConditionTbl)
             Case 3:  '企業
                 xSql = afGetSqlInsertWkFDBData()    '←【共通】INSERT文
-                xSql = xSql & afGetSqlSubQueryFood_Kigyo(vtypePgInfo, vtypeTargetPattern, varrWhereConditionTbl)
+                xSql = xSql & afGetSqlSubQueryFood_Kigyo(vtypePgInfo, _
+                                                        vtypeTargetPattern, _
+                                                        varrWhereConditionTbl, _
+                                                        vintWhereConditionCnt_Chiku, _
+                                                        varrWhereConditionTbl_Chiku, _
+                                                        vintWhereConditionCnt_Gyotai, _
+                                                        varrWhereConditionTbl_Gyotai, _
+                                                        vintWhereConditionCnt_Tenpo, _
+                                                        varrWhereConditionTbl_Tenpo, _
+                                                        vintWhereConditionCnt_Bumon, _
+                                                        varrWhereConditionTbl_Bumon)
             Case 4:  '店舗
                 xSql = afGetSqlInsertWkFDBData()    '←【共通】INSERT文
-                xSql = xSql & afGetSqlSubQueryFood_Tenpo(vtypePgInfo, vtypeTargetPattern, varrWhereConditionTbl)
+                xSql = xSql & afGetSqlSubQueryFood_Tenpo(vtypePgInfo, _
+                                                        vtypeTargetPattern, _
+                                                        varrWhereConditionTbl, _
+                                                        vintWhereConditionCnt_Chiku, _
+                                                        varrWhereConditionTbl_Chiku, _
+                                                        vintWhereConditionCnt_Gyotai, _
+                                                        varrWhereConditionTbl_Gyotai, _
+                                                        vintWhereConditionCnt_Tenpo, _
+                                                        varrWhereConditionTbl_Tenpo, _
+                                                        vintWhereConditionCnt_Bumon, _
+                                                        varrWhereConditionTbl_Bumon )
         End Select
         Call asPutLog("afInsertSearchWkFoodData", xSql)
 
