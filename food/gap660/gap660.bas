@@ -13,6 +13,7 @@ Option Base 0
 '   Revision 18.5.25  DBサーバー移行 レスポンス改善  by 末永
 '   Revision 18.6.19  No.18_024 宅配システム営業日報人件費率計算式変更(s-854) 検索条件に人件費率計算追加 by tamura
 '   Revision 18.9.18  No.18_037 レスポンス改善(s-867) NOLOCKヒント付与、ワークのキー項目順変更対応 by 松尾
+'   Rev 21.5.16       No.226 宅配システム 新サイトデータ連携対応 by tamura
 '************************************************************************
 
     Private apintJiKigyoCd As Long                  '自企業CD(ﾛｸﾞｲﾝ企業 or FCｵｰﾅｰ,ｻﾞｰ企業)
@@ -1169,6 +1170,7 @@ Private Function afUpdUriage() As Boolean
 '* 更新履歴 : 2007/12/13 Ver 7.12.13 新規作成　 by 大庭
 '*          : 2009/06/05 Ver 002   日別データ出力に対応 By 鈴木
 '*          : 2010/03/10 Rev 10.3.10 帳票SVF化対応 By 大庭
+'*          : Rev 21.5.16  No.226 宅配システム 新サイトデータ連携対応 by tamura
 '************************************************************************
     Dim xSql As String
     Dim xIdx As Integer
@@ -1215,7 +1217,7 @@ On Error GoTo Err_Proc:
     xSql = xSql & " 売上合計_ﾃﾞﾘﾊﾞﾘｰ名称='" & xDataTbl(0, 0) & "' "
     xSql = xSql & ",売上合計_TO名称='" & xDataTbl(0, 1) & "' "
     xSql = xSql & ",売上合計_社内販売名称='" & xDataTbl(0, 2) & "' "
-    xSql = xSql & ",売上合計_NET販売名称='" & xDataTbl(0, 3) & "' "
+    xSql = xSql & ",売上合計_NET販売名称='" & xDataTbl(0, 3) & "（配達）' "
     xSql = xSql & " Where 作成日時='" & apstrSakuseiDate & "'"
     xSql = xSql & "   and SESSIONID='" & apintSessionID & "'"
     xSql = xSql & "   and 企業CD=" & agKigyoTenpoTbl(COL_KIGYOCD, apintIdx)
@@ -1242,7 +1244,8 @@ On Error GoTo Err_Proc:
         
         '★販売区分別、時間帯(17時まで／17時から)別のデータを集計
         '*********************************** mod-start Rev10.3.10 By大庭 (0でもUPDATEするよう修正 ※ﾃｰﾌﾞﾙの初期値をNULLにしたため）
-        xSql = "select M_販売形態.販売区分,WM_売上時.売上時区分,"
+        '販売区分：5 NET持帰りは、2 テイクアウトとして計上
+        xSql = "select (case when M_販売形態.販売区分 = 5 then 2 else M_販売形態.販売区分 end) as 販売区分,WM_売上時.売上時区分,"
         xSql = xSql & "isnull(count(A_宅配売上伝票HF.企業CD),0),isnull(sum(合計金額),0) "
         xSql = xSql & "FROM "
         xSql = xSql & "(SELECT 0 as 売上時区分 union SELECT 1 as 売上時区分) WM_売上時 "
@@ -1265,7 +1268,7 @@ On Error GoTo Err_Proc:
         xSql = xSql & "  and A_宅配売上伝票HF.販売区分 = M_販売形態.販売区分"
         xSql = xSql & "  and case when A_宅配売上伝票HF.売上時<17 then 0 else 1 end= WM_売上時.売上時区分 "
         xSql = xSql & "Group By "
-        xSql = xSql & "  M_販売形態.販売区分,WM_売上時.売上時区分"
+        xSql = xSql & "  (case when M_販売形態.販売区分 = 5 then 2 else M_販売形態.販売区分 end),WM_売上時.売上時区分"
         '*********************************** mod-end Rev10.3.10 By大庭
                 
         Select Case cDaoSel2Mem(xSql, xDataTbl)
