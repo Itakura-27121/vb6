@@ -20,6 +20,7 @@ Option Explicit
 '*                : Rev 19.3.26  No.18_054  宅配システム楽天連携(s-896) by 末永
 '*                : Rev 19.6.11  No.18_055  宅配システム軽減税率対応(s-888) by 力久
 '*                : Rev 19.10.15 仕入数量×単価≠金額の場合、出金入力画面での入力金額を優先するよう修正 by 末永
+'*                : Rev 21.5.16 No.226 宅配システム 新サイトデータ連携対応 by tamura
 '************************************************************************
 
 '「待ち」を入れるためのAPI
@@ -938,11 +939,16 @@ Private Function afImportNetOrder() As Boolean
 '*  戻り値　　: true 成功  false 失敗
 '*  備考　　　:
 '*  更新履歴　: Rev 19.3.26  No.18_054  宅配システム楽天連携(s-896) by 末永
+'*            : Rev 21.5.16 No.226 宅配システム 新サイトデータ連携対応 by tamura
 '************************************************************************
     Dim xSql As String
     Dim xTblNm(1) As String
     Dim xIdx As Long
     Dim xRowIdx As Long
+    Dim xNetKihonOldFlg As Boolean
+    Dim hFso As FileSystemObject
+    Dim xArrData() As String     '項目数確認用一時配列
+    Dim hFsoTS As TextStream
 
 afImportNetOrder = False
     
@@ -955,39 +961,74 @@ On Error GoTo ErrProc
     For xIdx = 0 To UBound(xTblNm)
        
         Call csPutLog("afImportNetOrder", "  取込処理開始：" & xTblNm(xIdx), "gap690", CInt(agLogFlg))
+        'NET_基本情報部旧使用フラグ クリア
+        xNetKihonOldFlg = False
         
         'csvファイルが存在する場合のみ登録処理を実施
         If Dir(apTenpoTbl(COL_PATH, apintIdx) & xTblNm(xIdx) & ".csv") <> "" Then
-        
+            'NET_基本情報部旧使用 判断
+            If xTblNm(xIdx) = "NET_基本情報部" Then
+                Set hFso = New FileSystemObject
+                Set hFsoTS = hFso.OpenTextFile(apTenpoTbl(COL_PATH, apintIdx) & xTblNm(xIdx) & ".csv", ForReading)
+                '一行データを読み込み、カンマ区切りで配列に変換
+                xArrData = Split(hFsoTS.ReadLine, ",")
+                If UBound(xArrData) + 1 = 23 Then
+                    xNetKihonOldFlg = True
+                End If
+                hFsoTS.Close
+                Set hFsoTS = Nothing
+            End If
+            
             'トランザクション開始
             adoConn.BeginTrans
             
             'ﾜｰｸﾃｰﾌﾞﾙを一旦DELETE
-            xSql = "Delete from W" & xTblNm(xIdx)
+            If xNetKihonOldFlg Then
+                xSql = "Delete from W" & xTblNm(xIdx) & "_旧"
+            Else
+                xSql = "Delete from W" & xTblNm(xIdx)
+            End If
             xSql = xSql & " where 企業CD=" & apTenpoTbl(COL_KIGYOCD, apintIdx)
             xSql = xSql & "   and 店舗CD=" & apTenpoTbl(COL_TENPOCD, apintIdx)
             
             'SQL実行
             adoConn.Execute xSql
-            
-            If afBulkInsert(xTblNm(xIdx), True) = False Then
-                Exit Function
+                        
+            If xNetKihonOldFlg Then
+                If afBulkInsertNetKihonOld() = False Then
+                    Exit Function
+                End If
+            Else
+                If afBulkInsert(xTblNm(xIdx), True) = False Then
+                    Exit Function
+                End If
             End If
             
             'Sql文作成
-            xSql = afSetDelSql(xTblNm(xIdx), xRowIdx)
+            xSql = afSetDelSql(xTblNm(xIdx), xRowIdx, xNetKihonOldFlg)
             'SQL実行
             adoConn.Execute xSql
-    
+                
             'ﾜｰｸからﾃｰﾌﾞﾙにINSERT
             xSql = "insert into " & xTblNm(xIdx)
-            xSql = xSql & " select * from W" & xTblNm(xIdx)
+            If xNetKihonOldFlg Then
+                xSql = xSql & " select "
+                xSql = xSql & " [企業CD],[店舗CD],[連携元区分],[注文ID],[お客様名称]"
+                xSql = xSql & ",[連絡先情報],[住所],[ﾋﾞﾙ名],[注文区分],[配達時刻]"
+                xSql = xSql & ",[支払方法種別],[請求金額],[値引き金額],[端数金額],[送料金額]"
+                xSql = xSql & ",[ﾎﾟｲﾝﾄ利用数],[領収書宛名],[顧客入力備考],[注文時刻],[お客様名称よみ]"
+                xSql = xSql & ",[ﾙｰﾄ番号],[送信元端末]"
+                xSql = xSql & ",'' as 取引情報,[更新日付]"
+                xSql = xSql & " from W" & xTblNm(xIdx) & "_旧"
+            Else
+                xSql = xSql & " select * from W" & xTblNm(xIdx)
+            End If
             xSql = xSql & " where 企業CD=" & apTenpoTbl(COL_KIGYOCD, apintIdx)
             xSql = xSql & "   and 店舗CD=" & apTenpoTbl(COL_TENPOCD, apintIdx)
                                    
             'SQL実行
             adoConn.Execute xSql
-            
+                        
             'ｺﾐｯﾄ
             adoConn.CommitTrans
     
@@ -1008,21 +1049,23 @@ ErrProc:
     Call csPutLog("afImportNetOrder", dbErrDescription, "Err_gap690")
 End Function
 
-Private Function afSetDelSql(ByVal vTblNm As String, ByVal vRowIdx As Long) As String
+Private Function afSetDelSql(ByVal vTblNm As String, ByVal vRowIdx As Long, Optional ByVal vNetKihonOldFlg As Boolean = False) As String
 '************************************************************************
 '*  関数名　　: afSetDelSql()
 '*  機能概要　: key項目にてdeleteするSql文を作成
-'*  引数　　　: vTblNm（in）テーブル名   vRowIdx（in）行ｲﾝﾃﾞｯｸｽ
+'*  引数　　　: vTblNm（in）テーブル名   vRowIdx（in）行ｲﾝﾃﾞｯｸｽ  vNetKihonOldFlg NET_基本情報部旧使用フラグ
 '*  戻り値　　: Sql文
 '*  備考　　　:
 '*  更新履歴　: 2007/11/26 新規作成  by 大庭
 '*            : Rev 18.3.19 No.18_005 宅配システム売上取込タイムアウトエラー改善(s-828)対応 by tamura
 '*            : Rev 19.3.26  No.18_054  宅配システム楽天連携(s-896) by 末永
+'*            : Rev 21.5.16 No.226 宅配システム 新サイトデータ連携対応 by tamura
 '************************************************************************
 Dim xSql As String
 
     On Error GoTo ErrProc
 
+        
     xSql = "delete from " & vTblNm
     xSql = xSql & " where 企業CD=" & apstrCsvData(0, vRowIdx)
     xSql = xSql & "   and 店舗CD=" & apstrCsvData(1, vRowIdx)
@@ -1078,12 +1121,21 @@ Dim xSql As String
             
             
         Case "NET_基本情報部"
-            xSql = xSql & " and exists (select * from WNET_基本情報部  "
-            xSql = xSql & "     where WNET_基本情報部.企業CD=NET_基本情報部.企業CD "
-            xSql = xSql & "     and WNET_基本情報部.店舗CD=NET_基本情報部.店舗CD "
-            xSql = xSql & "     and WNET_基本情報部.連携元区分=NET_基本情報部.連携元区分 "
-            xSql = xSql & "     and WNET_基本情報部.注文ID=NET_基本情報部.注文ID "
-            xSql = xSql & " ) "
+            If vNetKihonOldFlg Then
+                xSql = xSql & " and exists (select * from WNET_基本情報部_旧  "
+                xSql = xSql & "     where WNET_基本情報部_旧.企業CD=NET_基本情報部.企業CD "
+                xSql = xSql & "     and WNET_基本情報部_旧.店舗CD=NET_基本情報部.店舗CD "
+                xSql = xSql & "     and WNET_基本情報部_旧.連携元区分=NET_基本情報部.連携元区分 "
+                xSql = xSql & "     and WNET_基本情報部_旧.注文ID=NET_基本情報部.注文ID "
+                xSql = xSql & " ) "
+            Else
+                xSql = xSql & " and exists (select * from WNET_基本情報部  "
+                xSql = xSql & "     where WNET_基本情報部.企業CD=NET_基本情報部.企業CD "
+                xSql = xSql & "     and WNET_基本情報部.店舗CD=NET_基本情報部.店舗CD "
+                xSql = xSql & "     and WNET_基本情報部.連携元区分=NET_基本情報部.連携元区分 "
+                xSql = xSql & "     and WNET_基本情報部.注文ID=NET_基本情報部.注文ID "
+                xSql = xSql & " ) "
+            End If
         
         Case "NET_注文ﾃﾞｰﾀ"
             xSql = xSql & " and exists (select * from WNET_注文ﾃﾞｰﾀ  "
@@ -4814,4 +4866,66 @@ ErrProc:
     
 End Function
 
+Private Function afBulkInsertNetKihonOld()
+'************************************************************************
+'*  関数名　　: afBulkInsertNetKihonOld()
+'*  機能概要　: BULK INSERT によるデータ登録 (WNET_基本情報部_旧)
+'*  引数　　　:
+'*  戻り値　　: true 成功  false 失敗
+'*  備考　　　:
+'*  更新履歴　: Rev 21.5.16 No.226 宅配システム 新サイトデータ連携 by tamura
+'************************************************************************
+Dim hFso As FileSystemObject
+Set hFso = New FileSystemObject
+
+Dim xServerNM    As String  'ｻｰﾊﾞｰ名
+Dim xDataBase    As String  'DB名
+Dim xSql As String
+                     
+
+    afBulkInsertNetKihonOld = False
+    
+    On Error GoTo ErrProc
+      
+        Call csPutLog("afBulkInsertNetKihonOld", "   BULK INSERT：NET_基本情報部(旧)", "gap690", CInt(agLogFlg))
+        
+        'ｻｰﾊﾞｰ名
+        xServerNM = Trim(INIGetSettingString("SQLSERVER", "SERVER", CurDir & "\CONST.INI"))
+        'DB名
+        xDataBase = Trim(INIGetSettingString("SQLSERVER", "DATABASE", CurDir & "\CONST.INI"))
+        
+        'csvﾌｧｲﾙをｻｰﾊﾞｰに移動
+        If Dir("\\" & xServerNM & "\d$\NET_基本情報部.csv") <> "" Then
+            Kill ("\\" & xServerNM & "\d$\NET_基本情報部.csv")
+        End If
+        Call hFso.MoveFile(apTenpoTbl(COL_PATH, apintIdx) & "NET_基本情報部.csv", "\\" & xServerNM & "\d$\NET_基本情報部.csv")
+        Set hFso = Nothing
+        xSql = "BULK INSERT " & xDataBase & ".dbo.[WNET_基本情報部_旧] "
+        xSql = xSql & "FROM '\\" & xServerNM & "\d$\NET_基本情報部.csv' "
+        xSql = xSql & " WITH  ( "
+        xSql = xSql & " FIELDTERMINATOR = ',',"
+        xSql = xSql & " ROWTERMINATOR = '\n' )"
+        
+        'SQL実行
+        adoConn.Execute xSql
+        
+        If Dir("\\" & xServerNM & "\d$\NET_基本情報部.csv") <> "" Then
+            Kill ("\\" & xServerNM & "\d$\NET_基本情報部.csv")
+        End If
+        
+    afBulkInsertNetKihonOld = True
+
+Exit Function
+
+'===== 異常処理 =====
+ErrProc:
+
+    'ﾛｰﾙﾊﾞｯｸ
+    adoConn.RollbackTrans
+    If dbErrDescription = "" Then
+        dbErrDescription = Err.Description
+    End If
+    Call csPutLog("afBulkInsertNetKihonOld", "NET_基本情報部;" & dbErrDescription, "Err_gap690")
+    
+End Function
 
