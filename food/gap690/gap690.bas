@@ -4869,7 +4869,7 @@ End Function
 Private Function afBulkInsertNetKihonOld()
 '************************************************************************
 '*  関数名　　: afBulkInsertNetKihonOld()
-'*  機能概要　: BULK INSERT によるデータ登録 (NET_基本情報部)
+'*  機能概要　: BULK INSERT によるデータ登録 (WNET_基本情報部_旧)
 '*  引数　　　:
 '*  戻り値　　: true 成功  false 失敗
 '*  備考　　　:
@@ -4881,7 +4881,6 @@ Set hFso = New FileSystemObject
 Dim xServerNM    As String  'ｻｰﾊﾞｰ名
 Dim xDataBase    As String  'DB名
 Dim xSql As String
-Dim xTblNm       As String  'テーブル名 NET_基本情報部
                      
 
     afBulkInsertNetKihonOld = False
