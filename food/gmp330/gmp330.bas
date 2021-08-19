@@ -52,6 +52,7 @@ Attribute VB_Name = "gmp330"
 '*           ：Rev 19.1.7　No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) by 川村
 '*           ：Rev 19.4.23 マスタ値の新消費税区分開始日がNULL or 空文字だった場合'9999/99/99'と扱うように修正 by 川村
 '*           ：Rev 20.4.27  No.126 FTP連携時の仕入先食材コード上書き対応（s-1046） by 川村
+'*           ：Rev 21.8.19  No.273 【保守対応】 ,が入っている食材がエラーにならない（help-6575） by 松尾
 '************************************************************************
 
 '************************************************************************
@@ -2118,7 +2119,7 @@ Private Function FtpChk02()
         End If
     End If
 
-    If Len(Replace(Replace(FtpData02.GSyokuNm, "'", ""), """", "")) <> Len(FtpData02.GSyokuNm) Then
+    If Len(Replace(Replace(Replace(FtpData02.GSyokuNm, ",", ""), "'", ""), """", "")) <> Len(FtpData02.GSyokuNm) Then
         Call afSetFTPErrForArray(1, 29, "仕入先食材名称")
         If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
             Exit Function
@@ -2141,7 +2142,7 @@ Private Function FtpChk02()
                 Exit For
             End If
         Next xIdx
-        If Len(Replace(Replace(FtpData02.GSyokuNmk, "'", ""), """", "")) <> Len(FtpData02.GSyokuNmk) Then
+        If Len(Replace(Replace(Replace(FtpData02.GSyokuNmk, ",", ""), "'", ""), """", "")) <> Len(FtpData02.GSyokuNmk) Then
             Call afSetFTPErrForArray(1, 29, "仕入先食材カナ名称")
             If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
                 Exit Function
@@ -2158,7 +2159,7 @@ Private Function FtpChk02()
         End If
     Else
 ' add-end 2014/06/10
-        If Len(Replace(Replace(FtpData02.Kikaku, "'", ""), """", "")) <> Len(FtpData02.Kikaku) Then
+        If Len(Replace(Replace(Replace(FtpData02.Kikaku, ",", ""), "'", ""), """", "")) <> Len(FtpData02.Kikaku) Then
             Call afSetFTPErrForArray(1, 29, "規格名称")
             If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
                 Exit Function
@@ -2179,7 +2180,7 @@ Private Function FtpChk02()
             End If
         Next xIdx
 
-        If Len(Replace(Replace(FtpData02.KikakuNmk, "'", ""), """", "")) <> Len(FtpData02.KikakuNmk) Then
+        If Len(Replace(Replace(Replace(FtpData02.KikakuNmk, ",", ""), "'", ""), """", "")) <> Len(FtpData02.KikakuNmk) Then
             Call afSetFTPErrForArray(1, 29, "規格カナ名称")
             If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
                 Exit Function
@@ -2346,7 +2347,7 @@ Private Function FtpChk03()
                 Exit Function
             End If
         End If
-        If Len(Replace(Replace(FtpData03.KSyokuNm, "'", ""), """", "")) <> Len(FtpData03.KSyokuNm) Then
+        If Len(Replace(Replace(Replace(FtpData03.KSyokuNm, ",", ""), "'", ""), """", "")) <> Len(FtpData03.KSyokuNm) Then
             Call afSetFTPErrForArray(1, 29, "企業食材名称")
             If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
                 Exit Function
@@ -2383,7 +2384,7 @@ Private Function FtpChk03()
                 End If
             Next xIdx
     
-            If Len(Replace(Replace(FtpData03.KSyokuNmk, "'", ""), """", "")) <> Len(FtpData03.KSyokuNmk) Then
+            If Len(Replace(Replace(Replace(FtpData03.KSyokuNmk, ",", ""), "'", ""), """", "")) <> Len(FtpData03.KSyokuNmk) Then
                 Call afSetFTPErrForArray(1, 29, "企業食材カナ名称")
                 If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
                     Exit Function
@@ -3307,7 +3308,7 @@ Private Function FtpChk07()
     End If
     
 '   業者備考
-    If Len(Replace(Replace(FtpData07.GyoshaBiko, "'", ""), """", "")) <> Len(FtpData07.GyoshaBiko) Then
+    If Len(Replace(Replace(Replace(FtpData07.GyoshaBiko, ",", ""), "'", ""), """", "")) <> Len(FtpData07.GyoshaBiko) Then
         Call afSetFTPErrForArray(1, 29, "仕入先備考")
         If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
             Exit Function
@@ -4033,7 +4034,7 @@ Private Function FtpChk09()
     End If
     
 '   業者備考
-    If Len(Replace(Replace(FtpData09.GyoshaBiko, "'", ""), """", "")) <> Len(FtpData09.GyoshaBiko) Then
+    If Len(Replace(Replace(Replace(FtpData09.GyoshaBiko, ",", ""), "'", ""), """", "")) <> Len(FtpData09.GyoshaBiko) Then
         Call afSetFTPErrForArray(1, 29, "仕入先備考2")
         If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
             Exit Function
@@ -4076,7 +4077,7 @@ Private Function FtpChk10()
     End If
     
 '   業者備考
-    If Len(Replace(Replace(FtpData10.GyoshaBiko, "'", ""), """", "")) <> Len(FtpData10.GyoshaBiko) Then
+    If Len(Replace(Replace(Replace(FtpData10.GyoshaBiko, ",", ""), "'", ""), """", "")) <> Len(FtpData10.GyoshaBiko) Then
         Call afSetFTPErrForArray(1, 29, "仕入先備考3")
         If Not afApendErrTable("仕入先食材コード(" & FtpData01.GyousyaSCd & ") 企業コード(" & FtpData01.KigyouCd & ") " & ERR_MSG) Then
             Exit Function
@@ -7582,7 +7583,7 @@ Public Sub csErrMsgSet(pErr As Integer, pStr As String)
     Case 28
         ERR_MSG = "該当コードが中分類マスタに存在しません"
     Case 29
-        ERR_MSG = pStr & "にシングルクォート、ダブルクォートは使用できません"
+        ERR_MSG = pStr & "に半角カンマ、半角シングルクォート、半角ダブルクォートは使用できません"
     Case 30
         ERR_MSG = "該当コードが配送パターンマスタに存在しません"    '追加
     Case 31
