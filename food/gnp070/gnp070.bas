@@ -4,6 +4,7 @@ Attribute VB_Name = "gnp070"
 '*  更新履歴　: 2003/06/26 Ver 3.6.27 複数企業対応  by 藤田
 '*  更新履歴　: 2005/10/01 Ver 5.10.1 対象企業を引数として受取るよう修正,ログ吐き出し機能追加  by 山村
 '*  更新履歴　: 2009/10/02 Ver 9.10.2 抽出日時が更新されないバグ修正  by 山村
+'*  更新履歴　:2021/12/09【保守対応】発注単位が取得出来ない場合の出力内容修正(help-7164) by 西野
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -760,7 +761,8 @@ On Error GoTo ErrorHandler
     Case SQL_DATA_NONE
         'Call cEMsg("実行データ無し")
         TxtMeisai.Tanisu = "0000000000"
-        TxtMeisai.Tani = "        "
+        TxtMeisai.Tani = "　　　　"
+        Call csPutLog("afMakeTxt_Meisai：発注単位データ無し SQL=", dbSQL, "Err_gnp070")
     Case SQL_NG
         'Call cEMsg("入数・単位でエラー")
 '        dbErrDescription = "入数・単位でエラー"
