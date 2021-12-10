@@ -741,7 +741,7 @@ On Error GoTo ErrorHandler
 '    dbSQL = dbSQL & "WHERE VM_企業店舗食材.企業CD = " & agSyoriData(1, agIdx) & " AND VM_企業店舗食材.店舗CD =  " & agSyoriData(2, agIdx) & " AND VM_企業店舗食材.企業食材CD = '" & agSyoriData(13, agIdx) & "';"
     
     dbSQL = "SELECT WK_食材.発注入数"
-    dbSQL = dbSQL & ",M_単位.単位名称"
+    dbSQL = dbSQL & ",ISNULL(M_単位.単位名称,'')"
     dbSQL = dbSQL & " FROM (SELECT * FROM M_業者企業食材"
     dbSQL = dbSQL & "       WHERE 企業CD=" & agSyoriData(1, agIdx)
     dbSQL = dbSQL & "         AND 業者CD=" & agSyoriData(9, agIdx)
@@ -757,12 +757,17 @@ On Error GoTo ErrorHandler
             xStr = Format(xCur, "0000000.000")
             TxtMeisai.Tanisu = Mid(xStr, Len(xStr) - 10, 7) & Right(xStr, 3)
         End If
-        TxtMeisai.Tani = xTempTbl(1, 0)
+        If xTempTbl(1, 0) = "" Then
+            TxtMeisai.Tani = "　　　　"
+            Call csPutLog("afMakeTxt_Meisai：単位データ無し SQL=", dbSQL, "Err_gnp070")
+        Else
+            TxtMeisai.Tani = xTempTbl(1, 0)
+        End If
     Case SQL_DATA_NONE
         'Call cEMsg("実行データ無し")
         TxtMeisai.Tanisu = "0000000000"
         TxtMeisai.Tani = "　　　　"
-        Call csPutLog("afMakeTxt_Meisai：発注単位データ無し SQL=", dbSQL, "Err_gnp070")
+        Call csPutLog("afMakeTxt_Meisai：食材データ無し SQL=", dbSQL, "Err_gnp070")
     Case SQL_NG
         'Call cEMsg("入数・単位でエラー")
 '        dbErrDescription = "入数・単位でエラー"
