@@ -35,6 +35,7 @@ Attribute VB_Exposed = False
 '*               : Rev 12.6.27 ﾒﾆｭｰCD型・桁数変更対応(固定長時のﾒﾆｭｰCD 14⇒8桁 に戻す) by tamura
 '*               : Rev 19.9.27 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
 '*               : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
+'*               : Rev 22.1.5   No.265 ASPIT売上・在庫棚卸・損益機能のマルチブラウザ対応（優先度：中）（s-1126） by 吉村
 '*********************************************************
 Option Explicit
 Option Base 0
@@ -284,6 +285,7 @@ Private Function afSetCsv()
 '*            : Rev 12.6.27 ﾒﾆｭｰCD型・桁数変更対応(固定長時のﾒﾆｭｰCD 14⇒8桁 に戻す) by tamura
 '*            : Rev 19.9.27 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
 '*            : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
+'*            : Rev 22.1.5   No.265 ASPIT売上・在庫棚卸・損益機能のマルチブラウザ対応（優先度：中）（s-1126） by 吉村
 '************************************************************************
 Dim xFreefile As Integer
 Dim xCol As Long
@@ -317,6 +319,7 @@ Dim xBikou As String     '備考
     
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("afSetCsv", "CSV出力開始", "gmf510", CInt(agLogFlg))
+    'Call csPutLog("afSetCsv", "agstrSQL:" & agstrSQL, "gmf510", CInt(agLogFlg))
     
     'パス存在確認AND作成
     If Dir(xWorkPath, vbDirectory) = "" Then
@@ -397,9 +400,9 @@ Dim xBikou As String     '備考
             '書き込み開始
             xIdx = 1
             '企業CD,店舗CD,備考は固定
-            xKigyoCd = afSetKoteicho(aglngKigyoCD, 8, 0, 0) '企業CD
-            xTenpoCd = afSetKoteicho(CStr(xRs(9)), 4, 0, 0) '店舗CD
-            xBikou = afSetKoteicho(" ", 23, 1, 1)           '備考
+            xKigyoCd = afSetKoteicho(aglngKigyoCD, 8, 0, 0)  '企業CD
+            xTenpoCd = afSetKoteicho(CStr(xRs(10)), 4, 0, 0) '店舗CD
+            xBikou = afSetKoteicho(" ", 23, 1, 1)            '備考
             Do Until xRs.EOF
                 xLine = ""
                 '項目数が11であることのﾁｪｯｸ
@@ -425,9 +428,17 @@ Dim xBikou As String     '備考
                             xIntRitsu = afSetKoteicho(CStr(xRitsu(0)), 3, 0, 0)
                             xDecRitsu = afSetKoteicho(CStr(xRitsu(1)), 2, 0, 1)
                         End If
-                        xLeadTime = afSetKoteicho(CStr(xRs(7)), 1, 0, 0)
+                        If IsNull(xRs(7)) Then
+                            xLeadTime = afSetKoteicho("0", 1, 0, 0)
+                        Else
+                            xLeadTime = afSetKoteicho(CStr(xRs(7)), 1, 0, 0)
+                        End If
                         xZeiKbn = afSetKoteicho(CStr(xRs(8)), 1, 0, 0)
-                        xZeiritsuKbn = afSetKoteicho(CStr(xRs(9)), 1, 0, 0)
+                        If IsNull(xRs(9)) Then
+                            xZeiritsuKbn = afSetKoteicho("1", 1, 0, 0)
+                        Else
+                            xZeiritsuKbn = afSetKoteicho(CStr(xRs(9)), 1, 0, 0)
+                        End If
                         
                         xRs.MoveNext
                     Else
