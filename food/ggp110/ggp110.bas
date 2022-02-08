@@ -73,6 +73,7 @@ Private Sub Main()
 '*         　: Rev 15.4.24 新在庫棚卸管理対応(旧モジュール使用企業 かつ 在庫締め処理中以外の企業が対象)  by 土井
 '*         　: Rev 15.10.8 ポケットフーズ(80098520)のみデータ移行済=1でも処理対象とする(新在庫旧レシピ対応) by tamura
 '*         　: Rev 18.4.24  サーバー移行によるタイムアウト対応 by tamura
+'*         　: Rev 22.2.8   No.213 ポケットフーズ様専用画面ブラウザ対応（s-1090）ポケットフーズ暫定対応解除 by tamura
 '************************************************************************
 Dim xWKigyoCd As String  '企業ブレーク判定用
 Dim xSql As String
@@ -114,7 +115,7 @@ Dim xTempRecipeTbl() As String
     xSql = xSql & "  on M_在庫ｺﾝﾄﾛｰﾙ.企業CD=M_店舗.企業CD "
     xSql = xSql & " where M_在庫ｺﾝﾄﾛｰﾙ.企業CD in (select 企業CD from M_ﾚｼﾋﾟ Union select 企業CD from M_店舗ﾚｼﾋﾟ)"
     xSql = xSql & "  and M_在庫ｺﾝﾄﾛｰﾙ.売上出庫ﾌﾗｸﾞ=0"
-    xSql = xSql & "  and (M_在庫ｺﾝﾄﾛｰﾙ.ﾃﾞｰﾀ移行済ﾌﾗｸﾞ=0 or M_在庫ｺﾝﾄﾛｰﾙ.企業CD=80098520)"
+    xSql = xSql & "  and M_在庫ｺﾝﾄﾛｰﾙ.ﾃﾞｰﾀ移行済ﾌﾗｸﾞ=0"
     xSql = xSql & "  and not exists (select * from G_在庫締管理F where 企業CD=M_在庫ｺﾝﾄﾛｰﾙ.企業CD and 処理ｽﾃｰﾀｽ=1)"
     
     If Command() <> "" Then
