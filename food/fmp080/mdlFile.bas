@@ -9,6 +9,7 @@ Option Base 0
 '*  更新履歴　　　: 2009/11/17 新規作成 By 鈴木
 '*          　　　: 2010/07/12 ﾊﾟﾀｰﾝ設定の項目名出力ﾌﾗｸﾞに対応 By 鈴木
 '*          　　　: 2010/07/23 Rev 10.7.23 Finet連携用ﾃﾞｰﾀ抽出に対応 By 土井
+'*          　　　: Rev 22.2.9   No.337 商品情報システムでのエラー（文字化け）について by 松尾
 '************************************************************************
 
 
@@ -209,6 +210,24 @@ Err_Proc:
     Call asPutErrLog("afCreatePictureFile")
 End Function
 
+Private Function afHtmlDecode(vInputString As String) As String
+'************************************************************************
+'*  関数名    : afHtmlDecode
+'*  機能概要  : 入力文字列に含まれる特殊文字リファレンスをデコードする
+'*  引数　　　: vInputString : 入力文字列
+'*  戻り値　　: HTMLデコード済み文字列
+'*  備考      : 数値文字参照に使われる数値はUnix環境ベースの値なので、Windows環境においてはデコード不可。
+'*              対応が必要な文字について、都度変換文字列を追加していくこととする。
+'*  更新履歴  : Rev 22.2.9   No.337 商品情報システムでのエラー（文字化け）について by 松尾
+'************************************************************************
+    Dim xOutputString As String
+    xOutputString = vInputString
+    
+    '全角マイナス「&#8722;」⇒「－」に置き換え
+    xOutputString = Replace(xOutputString, "&#8722;", "－")
+    
+    afHtmlDecode = xOutputString
+End Function
 
 Public Function afCreateOutputFile( _
         vtypePatternData As TYPE_PATTERN_DATA, _
@@ -281,6 +300,8 @@ On Error GoTo Err_Proc
                         xstrTemp = .arrInfoData(xKdx, xJdx)
                         '改行コードを除去
                         xstrTemp = Replace(xstrTemp, vbCrLf, "")
+                        'HTMLデコード
+                        xstrTemp = afHtmlDecode(xstrTemp)
                         
                         Select Case .intFileType
                             Case G_CON_FILE_FORMAT_CSV  'CSVﾌｧｲﾙ出力の場合
