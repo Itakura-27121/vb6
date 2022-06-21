@@ -12,6 +12,7 @@ Option Base 0
 '*                : Rev 15.4.21  レスポンス対応  by tamura
 '*                : Rev 15.5.19  商品関連有無が画面で選択した企業/仕入先以外で関連付けされたものも対象となるバグ修正 by tamura
 '*                : Rev 20.11.27 No.165 食の安心情報サービスへのアレルゲン一覧表の機能追加（s-1037） by 鈴木
+'*                : Rev 22.6.21  V2A9-278 食の安心情報サービス　アレルゲン項目追加対応（s-1128）by 横尾
 '************************************************************************
 
 
@@ -577,7 +578,7 @@ Public Function afGetSqlJoinTableFdbToFood( _
 End Function
 
 
-Public Function afGetSqlJoinSearchFdbInfo(vintKigyoFlg) As String
+Public Function afGetSqlJoinSearchFdbInfo(vintKigyoFlg, vtypeTargetPattern As TYPE_PATTERN_DATA) As String
 '************************************************************************
 '*  関数名　　  : Private Function afGetSqlJoinSearchFdbInfo() AS String
 '*  機能概要　  : SQLの検索用FDB情報テーブルJOIN部を取得する
@@ -620,6 +621,31 @@ Public Function afGetSqlJoinSearchFdbInfo(vintKigyoFlg) As String
         xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカーコード             = " & xarrFdbTable(xIdx) & ".メーカーコード "
         xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカープライベートコード = " & xarrFdbTable(xIdx) & ".メーカープライベートコード "
         xSql = xSql & "   AND M_FDB商品情報_商品基本他.共通商品コード             = " & xarrFdbTable(xIdx) & ".共通商品コード "
+        
+        If xIdx = 0 Then
+        xSql = xSql & "  LEFT JOIN"
+            If vintKigyoFlg <> 1 Then
+                '卸/ﾒｰｶｰ登録
+                xSql = xSql & " M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用 WITH(NOLOCK) "
+                xSql = xSql & " ON M_FDB商品情報_商品基本他.業者CD = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.業者CD "
+            
+            Else
+               '企業登録
+               xSql = xSql & " M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用_企業 M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用 WITH(NOLOCK) "
+               xSql = xSql & " ON M_FDB商品情報_商品基本他.企業CD = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.企業CD "
+            End If
+        End If
+        xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカーコード             = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.メーカーコード "
+        xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.メーカープライベートコード "
+        xSql = xSql & "   AND M_FDB商品情報_商品基本他.共通商品コード             = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.共通商品コード "
+        xSql = xSql & "   AND EXISTS"
+        xSql = xSql & "     (SELECT *"
+        xSql = xSql & "      FROM MNT_FDB特定ﾕｰｻﾞ WITH(NOLOCK)"
+        xSql = xSql & "      WHERE 利用者区分 = " & vtypeTargetPattern.intDLUserKigyoKbn
+        xSql = xSql & "      AND 企業CD = " & vtypeTargetPattern.lngDLUserKigyoCd
+        xSql = xSql & "      )"
+        
+        
     Next
     
     afGetSqlJoinSearchFdbInfo = xSql
@@ -1027,7 +1053,7 @@ Public Function afGetSearchSql_Allergen(vstrSelAllergen As String, vstrChkAllerg
     
 End Function
 
-Public Function afGetSearchSql_GensanCu(vstrSelGensanCu As String, vstrTxtGensanCu As String, vstrChkGensanCu As String)
+Public Function afGetSearchSql_GensanCu(vstrSelGensanCu As String, vstrTxtGensanCu As String, vstrChkGensanCu As String, vtypeTargetPattern As TYPE_PATTERN_DATA)
 '************************************************************************
 '*  関数名      : afGetSearchSql_GensanCu()
 '*  機能概要    : 原産国の検索条件SQLを取得する
@@ -1094,7 +1120,18 @@ Public Function afGetSearchSql_GensanCu(vstrSelGensanCu As String, vstrTxtGensan
             xSqlTemp = xSqlTemp & "SELECT M_FDBマスタコードリスト.コード値"
             xSqlTemp = xSqlTemp & "  FROM M_FDBマスタコードリスト"
             xSqlTemp = xSqlTemp & " INNER JOIN"
-            xSqlTemp = xSqlTemp & "       M_FDBマスタ項目名管理 "
+            xSqlTemp = xSql & "         (SELECT *"
+            xSqlTemp = xSql & "              FROM M_FDBマスタ項目名管理 WITH(NOLOCK) "
+            xSqlTemp = xSql & "              UNION ALL "
+            xSqlTemp = xSql & "              SELECT *"
+            xSqlTemp = xSql & "              FROM M_FDBマスタ項目名管理_特定ﾕｰｻﾞ専用 WITH(NOLOCK) "
+            xSqlTemp = xSql & "              WHERE EXISTS"
+            xSqlTemp = xSql & "               (SELECT *"
+            xSqlTemp = xSql & "                  FROM MNT_FDB特定ﾕｰｻﾞ WITH(NOLOCK)"
+            xSqlTemp = xSql & "                 WHERE 利用者区分 = " & vtypeTargetPattern.intDLUserKigyoKbn
+            xSqlTemp = xSql & "                   AND 企業CD = " & vtypeTargetPattern.lngDLUserKigyoCd
+            xSqlTemp = xSql & "               )"
+            xSqlTemp = xSql & "        ) AS M_FDBマスタ項目名管理"
             xSqlTemp = xSqlTemp & "    ON M_FDBマスタコードリスト.ﾏｽﾀ識別CD = M_FDBマスタ項目名管理.ﾏｽﾀ識別CD"
             xSqlTemp = xSqlTemp & "   AND M_FDBマスタコードリスト.項目連番  = M_FDBマスタ項目名管理.項目連番"
             xSqlTemp = xSqlTemp & " WHERE M_FDBマスタ項目名管理.項目名 = '原産国コード' "
