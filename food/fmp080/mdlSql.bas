@@ -624,7 +624,7 @@ Public Function afGetSqlJoinSearchFdbInfo(vintKigyoFlg, vtypeTargetPattern As TY
         xSql = xSql & "   AND M_FDB商品情報_商品基本他.共通商品コード             = " & xarrFdbTable(xIdx) & ".共通商品コード "
         
         If xIdx = 0 Then
-        xSql = xSql & "  LEFT JOIN"
+            xSql = xSql & "  LEFT JOIN"
             If vintKigyoFlg <> 1 Then
                 '卸/ﾒｰｶｰ登録
                 xSql = xSql & " M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用 WITH(NOLOCK) "
