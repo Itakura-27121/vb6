@@ -583,6 +583,7 @@ Public Function afGetSqlJoinSearchFdbInfo(vintKigyoFlg, vtypeTargetPattern As TY
 '*  関数名　　  : Private Function afGetSqlJoinSearchFdbInfo() AS String
 '*  機能概要　  : SQLの検索用FDB情報テーブルJOIN部を取得する
 '*  引数　　　  : vintKigyoFlg : 企業登録情報ﾌﾗｸﾞ(0:卸/ﾒｰｶｰ登録情報 1:企業登録情報)
+'*              : vtypeTargetPattern   : DLﾊﾟﾀｰﾝ情報
 '*  戻り値　　  : SQL文字列
 '*  備考　　　  :
 '*  更新履歴　  : 2009/11/17 Ver 001 版数を001とする By 鈴木
@@ -634,18 +635,18 @@ Public Function afGetSqlJoinSearchFdbInfo(vintKigyoFlg, vtypeTargetPattern As TY
                xSql = xSql & " M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用_企業 M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用 WITH(NOLOCK) "
                xSql = xSql & " ON M_FDB商品情報_商品基本他.企業CD = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.企業CD "
             End If
+        
+            xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカーコード             = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.メーカーコード "
+            xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.メーカープライベートコード "
+            xSql = xSql & "   AND M_FDB商品情報_商品基本他.共通商品コード             = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.共通商品コード "
+            xSql = xSql & "   AND EXISTS"
+            xSql = xSql & "     (SELECT *"
+            xSql = xSql & "      FROM MNT_FDB特定ﾕｰｻﾞ WITH(NOLOCK)"
+            xSql = xSql & "      WHERE 利用者区分 = " & vtypeTargetPattern.intDLUserKigyoKbn
+            xSql = xSql & "      AND 企業CD = " & vtypeTargetPattern.lngDLUserKigyoCd
+            xSql = xSql & "      )"
+        
         End If
-        xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカーコード             = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.メーカーコード "
-        xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.メーカープライベートコード "
-        xSql = xSql & "   AND M_FDB商品情報_商品基本他.共通商品コード             = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.共通商品コード "
-        xSql = xSql & "   AND EXISTS"
-        xSql = xSql & "     (SELECT *"
-        xSql = xSql & "      FROM MNT_FDB特定ﾕｰｻﾞ WITH(NOLOCK)"
-        xSql = xSql & "      WHERE 利用者区分 = " & vtypeTargetPattern.intDLUserKigyoKbn
-        xSql = xSql & "      AND 企業CD = " & vtypeTargetPattern.lngDLUserKigyoCd
-        xSql = xSql & "      )"
-        
-        
     Next
     
     afGetSqlJoinSearchFdbInfo = xSql
@@ -1060,6 +1061,7 @@ Public Function afGetSearchSql_GensanCu(vstrSelGensanCu As String, vstrTxtGensan
 '*  引数        : vstrSelGensanCu : 原産国選択
 '*              : vstrTxtGensanCu : 原産国入力
 '*              : vstrChkGensanCu : 検索区分
+'*              : vtypeTargetPattern   : DLﾊﾟﾀｰﾝ情報
 '*  戻り値      : " AND (条件) "という型式のSQL文
 '*  備考        :
 '*  更新履歴    : 2010/10/18 Ver 001 新規作成  by 鈴木
