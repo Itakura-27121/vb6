@@ -17,6 +17,7 @@ Option Base 0
 '*                : Rev 12.11.12 未使用関数を削除 By 田坂
 '*                : Rev 14.7.29  食の安心２次対応 by 土井
 '*                : Rev 20.11.27 No.165 食の安心情報サービスへのアレルゲン一覧表の機能追加（s-1037） by 鈴木
+'*                : Rev 22.6.21  V2A9-278 食の安心情報サービス　アレルゲン項目追加対応（s-1128）by 横尾
 '************************************************************************
 
 
@@ -840,7 +841,18 @@ On Error GoTo Err_Proc
     xSql = xSql & "     , IsNull(M_FDBﾏｽﾀ項目名管理.未入力値, ' ')"
     xSql = xSql & "  FROM WM_FDB商品情報条件設定_項目設定_DL用"
     xSql = xSql & "  LEFT JOIN"
-    xSql = xSql & "       M_FDBﾏｽﾀ項目名管理"
+    xSql = xSql & "        (SELECT *"
+    xSql = xSql & "              FROM M_FDBﾏｽﾀ項目名管理 WITH(NOLOCK) "
+    xSql = xSql & "              UNION ALL "
+    xSql = xSql & "              SELECT *"
+    xSql = xSql & "              FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 WITH(NOLOCK) "
+    xSql = xSql & "              WHERE EXISTS"
+    xSql = xSql & "               (SELECT *"
+    xSql = xSql & "                  FROM MNT_FDB特定ﾕｰｻﾞ WITH(NOLOCK)"
+    xSql = xSql & "                 WHERE 利用者区分 = " & vtypeTargetPattern.intDLUserKigyoKbn
+    xSql = xSql & "                   AND 企業CD = " & vtypeTargetPattern.lngDLUserKigyoCd
+    xSql = xSql & "               )"
+    xSql = xSql & "        ) AS M_FDBﾏｽﾀ項目名管理"
     xSql = xSql & "    ON WM_FDB商品情報条件設定_項目設定_DL用.ﾏｽﾀ識別CD  = M_FDBﾏｽﾀ項目名管理.ﾏｽﾀ識別CD"
     xSql = xSql & "   AND WM_FDB商品情報条件設定_項目設定_DL用.項目連番   = M_FDBﾏｽﾀ項目名管理.項目連番"
     xSql = xSql & " WHERE WM_FDB商品情報条件設定_項目設定_DL用.SESSIONID = '" & vtypeTargetPattern.strSessionID & "'"
@@ -990,7 +1002,7 @@ On Error GoTo Err_Proc
         'WM_FDB商品情報とM_FDB商品情報_商品基本他の関連付けSQLを取得
         xSql = xSql & afGetSqlJoinWkToFoodInfo(vintMode, vtypeTargetPattern.lngDLUserKigyoCd)
         '【共通】M_FDB商品情報_商品基本他とその他の商品情報保持テーブルとの関連付けSQLを取得
-        xSql = xSql & afGetSqlJoinSearchFdbInfo(IIf(vintMode <> 4, 0, 1))
+        xSql = xSql & afGetSqlJoinSearchFdbInfo(IIf(vintMode <> 4, 0, 1), vtypeTargetPattern)
         '◆◇◆◇◆◇◆↓Where句↓◆◇◆◇◆◇◆
         xSql = xSql & " WHERE WM_FDB商品情報.SESSIONID = '" & vtypeTargetPattern.strWkSessionId & "'"
         xSql = xSql & "   AND WM_FDB商品情報.作成日時  = '" & vtypeTargetPattern.strWkCreateDate & "'"
@@ -1067,7 +1079,7 @@ On Error GoTo Err_Proc
         xstrSelGensanCu = Trim(varrWhereConditionTbl(G_CON_WHERE_GEN_KUNI_CD, 0))
         xstrTxtGensanCu = Trim(varrWhereConditionTbl(G_CON_WHERE_GEN_KUNI_TXT, 0))
         xstrRdoGensanCu = Trim(varrWhereConditionTbl(G_CON_WHERE_GEN_KUNI_KBN, 0))
-        xSql = xSql & afGetSearchSql_GensanCu(xstrSelGensanCu, xstrTxtGensanCu, xstrRdoGensanCu)
+        xSql = xSql & afGetSearchSql_GensanCu(xstrSelGensanCu, xstrTxtGensanCu, xstrRdoGensanCu, vtypeTargetPattern)
         '▽ 原材料
         Dim xstrTxtGenzairyo As String
         Dim xstrRdoGenzairyo As String
@@ -1481,7 +1493,18 @@ On Error GoTo Err_Proc
     xSql = xSql & "             , ﾁｪｯｸ用桁数"
     xSql = xSql & "             , 品質公開項目"
     xSql = xSql & "             , 価格公開項目"
-    xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理"
+    xSql = xSql & "        FROM (SELECT *"
+    xSql = xSql & "              FROM M_FDBﾏｽﾀ項目名管理 WITH(NOLOCK) "
+    xSql = xSql & "              UNION ALL "
+    xSql = xSql & "              SELECT *"
+    xSql = xSql & "              FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 WITH(NOLOCK) "
+    xSql = xSql & "              WHERE EXISTS"
+    xSql = xSql & "               (SELECT *"
+    xSql = xSql & "                  FROM MNT_FDB特定ﾕｰｻﾞ WITH(NOLOCK)"
+    xSql = xSql & "                 WHERE 利用者区分 = " & vtypeTargetPattern.intDLUserKigyoKbn
+    xSql = xSql & "                   AND 企業CD = " & vtypeTargetPattern.lngDLUserKigyoCd
+    xSql = xSql & "               )"
+    xSql = xSql & "        ) AS M_FDBﾏｽﾀ項目名管理"
     xSql = xSql & "         UNION ALL"
     xSql = xSql & "        SELECT ﾏｽﾀ識別CD"
     xSql = xSql & "             , 項目連番"
@@ -1670,7 +1693,7 @@ On Error GoTo Err_Proc
             End If
             '↓↓↓↓↓↓↓WHERE句↓↓↓↓↓↓↓
             'M_FDB商品情報_商品基本他とその他の商品情報保持テーブルとの関連付けSQLを取得
-            xSql = xSql & afGetSqlJoinSearchFdbInfo(0)
+            xSql = xSql & afGetSqlJoinSearchFdbInfo(0, vtypePatternData)
             xSql = xSql & " WHERE WM_FDB商品情報.SESSIONID    = '" & vtypePatternData.strWkSessionId & "'"
             xSql = xSql & "   AND WM_FDB商品情報.作成日時     = '" & vtypePatternData.strSearchedWkCreateDate & "'"
             xSql = xSql & "   AND WM_FDB商品情報.企業登録ﾌﾗｸﾞ = 0"
@@ -1859,7 +1882,7 @@ On Error GoTo Err_Proc
                 'WM_FDB商品情報とM_FDB商品情報_商品基本他_企業の関連付けSQLを取得
                 xSql = xSql & afGetSqlJoinWkToFoodInfo(4, vtypePatternData.lngDLUserKigyoCd)
                 'M_FDB商品情報_商品基本他_企業とその他の商品情報保持テーブルとの関連付けSQLを取得
-                xSql = xSql & afGetSqlJoinSearchFdbInfo(1)
+                xSql = xSql & afGetSqlJoinSearchFdbInfo(1, vtypePatternData)
                 xSql = xSql & " WHERE WM_FDB商品情報.SESSIONID    = '" & vtypePatternData.strWkSessionId & "'"
                 xSql = xSql & "   AND WM_FDB商品情報.作成日時     = '" & vtypePatternData.strSearchedWkCreateDate & "'"
                 xSql = xSql & "   AND WM_FDB商品情報.企業登録ﾌﾗｸﾞ = 1"
