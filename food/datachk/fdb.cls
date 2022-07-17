@@ -23,6 +23,7 @@ Option Explicit
 '*                : 2014/05/08 Rev 14.4.24 食の安心１次対応 (DB項目追加他) by 鶴田
 '*                : 2014/06/26 Rev 14.6.19 食の安心２次対応 (ITF・内訳のレコードが複数存在した場合、一件目のレコードしかチェックしない不具合の対応)by 鶴田
 '*                : 2019/11/26 Rev 19.11.20 No.19_036  食の安心改修(s-971)by 川浪
+'*                : 2022/07/15 Rev 22.7.15  No.278 食の安心情報サービス　アレルゲン項目追加対応（s-1128）by 鈴木
 '************************************************************************
 
 '■ 定数定義
@@ -156,7 +157,19 @@ On Error GoTo ErrorHandler
     '-------------------------------------------
     xSql = ""
     xSql = xSql & "SELECT ﾁｪｯｸ_全角, ﾁｪｯｸ_数値, ﾁｪｯｸ_数値_負数, ﾁｪｯｸ用桁数_指定, ﾁｪｯｸ_必須条件, 項目名, 項目連番, ﾏｽﾀ識別CD, 登録ﾃｰﾌﾞﾙ名"
-    xSql = xSql & "  FROM M_FDBﾏｽﾀ項目名管理"
+    xSql = xSql & "  FROM (SELECT *"
+    xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理 "
+    xSql = xSql & "         UNION ALL "
+    xSql = xSql & "        SELECT *"
+    xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
+    xSql = xSql & "         WHERE EXISTS"
+    xSql = xSql & "               (SELECT *"
+    xSql = xSql & "                  FROM MNT_FDB特定ﾕｰｻﾞ"
+    xSql = xSql & "                 WHERE 利用者区分 = " & agstrWkComType
+    xSql = xSql & "                   AND 企業CD = " & agstrWkComCd
+    xSql = xSql & "               )"
+    xSql = xSql & "       ) AS M_FDBﾏｽﾀ項目名管理"
+
     'SQL実行
     Select Case cDaoSel2Mem(xSql, xChkKoumoku())
         Case SQL_NG
@@ -415,31 +428,56 @@ Public Function afChkHissu(ByVal HsCtgry As Integer) As Boolean
 On Error GoTo ErrorHandler
     
     afChkHissu = False
-
+    
+    xSql = ""
     If HsCtgry = 1 Then
         '必須項目ﾁｪｯｸ1(ﾏｽﾀ項目名管理必須ﾁｪｯｸ)
-        xSql = "SELECT M_FDBﾏｽﾀ項目名管理.項目名"
-        xSql = xSql & ",M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名"
-        xSql = xSql & ", M_FDBﾏｽﾀ項目名管理.ﾏｽﾀ識別CD"
-        xSql = xSql & ",M_FDBﾏｽﾀ項目名管理.未入力値"
-        xSql = xSql & " FROM M_FDBﾏｽﾀ項目名管理"
+        xSql = xSql & "SELECT M_FDBﾏｽﾀ項目名管理.項目名"
+        xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名"
+        xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.ﾏｽﾀ識別CD"
+        xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.未入力値"
+        xSql = xSql & "  FROM (SELECT *"
+        xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理 "
+        xSql = xSql & "         UNION ALL "
+        xSql = xSql & "        SELECT *"
+        xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
+        xSql = xSql & "         WHERE EXISTS"
+        xSql = xSql & "               (SELECT *"
+        xSql = xSql & "                  FROM MNT_FDB特定ﾕｰｻﾞ"
+        xSql = xSql & "                 WHERE 利用者区分 = " & agstrWkComType
+        xSql = xSql & "                   AND 企業CD = " & agstrWkComCd
+        xSql = xSql & "               )"
+        xSql = xSql & "       ) AS M_FDBﾏｽﾀ項目名管理"
         xSql = xSql & " WHERE ﾁｪｯｸ_必須 = 1"
         xSql = xSql & " ORDER BY ﾏｽﾀ識別CD"
     Else
         '必須項目ﾁｪｯｸ2(条件設定必須ﾁｪｯｸ)
-        xSql = "SELECT M_FDBﾏｽﾀ項目名管理.項目名"
-        xSql = xSql & ",M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名"
-        xSql = xSql & ",M_FDBﾏｽﾀ項目名管理.マスタ識別CD"
-        xSql = xSql & ",M_FDBﾏｽﾀ項目名管理.未入力値"
-        xSql = xSql & " FROM M_FDB商品情報条件設定_必須項目"
+        xSql = xSql & "SELECT M_FDBﾏｽﾀ項目名管理.項目名"
+        xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名"
+        xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.マスタ識別CD"
+        xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.未入力値"
+        xSql = xSql & "  FROM M_FDB商品情報条件設定_必須項目"
         xSql = xSql & " INNER JOIN"
-        xSql = xSql & " (SELECT 項目連番,マスタ識別CD, 項目名,登録テーブル名,未入力値 FROM M_FDBﾏｽﾀ項目名管理 WHERE ﾁｪｯｸ_必須 = 0)"
-        xSql = xSql & " as M_FDBﾏｽﾀ項目名管理"
-        xSql = xSql & " ON M_FDB商品情報条件設定_必須項目.項目連番 = M_FDBﾏｽﾀ項目名管理.項目連番"
-        xSql = xSql & " AND M_FDB商品情報条件設定_必須項目.ﾏｽﾀ識別CD = M_FDBﾏｽﾀ項目名管理.ﾏｽﾀ識別CD"
+        xSql = xSql & "       (SELECT 項目連番,マスタ識別CD, 項目名,登録テーブル名,未入力値"
+        xSql = xSql & "          FROM (SELECT *"
+        xSql = xSql & "                  FROM M_FDBﾏｽﾀ項目名管理 "
+        xSql = xSql & "                 UNION ALL "
+        xSql = xSql & "                SELECT *"
+        xSql = xSql & "                  FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
+        xSql = xSql & "                 WHERE EXISTS"
+        xSql = xSql & "                       (SELECT *"
+        xSql = xSql & "                          FROM MNT_FDB特定ﾕｰｻﾞ"
+        xSql = xSql & "                         WHERE 利用者区分 = " & agstrWkComType
+        xSql = xSql & "                           AND 企業CD = " & agstrWkComCd
+        xSql = xSql & "                       )"
+        xSql = xSql & "               ) AS M_FDBﾏｽﾀ項目名管理"
+        xSql = xSql & "         WHERE ﾁｪｯｸ_必須 = 0"
+        xSql = xSql & "       ) AS M_FDBﾏｽﾀ項目名管理"
+        xSql = xSql & "    ON M_FDB商品情報条件設定_必須項目.項目連番 = M_FDBﾏｽﾀ項目名管理.項目連番"
+        xSql = xSql & "   AND M_FDB商品情報条件設定_必須項目.ﾏｽﾀ識別CD = M_FDBﾏｽﾀ項目名管理.ﾏｽﾀ識別CD"
         If agKanrenUserID <> "" Then
             xSql = xSql & " WHERE 企業区分 =" & P_CON_KUBUN_MAKER
-            xSql = xSql & " AND 企業CD = "
+            xSql = xSql & "   AND 企業CD = "
             xSql = xSql & " ( SELECT M_ﾒｰｶｰ.ASPITﾒｰｶｰCD FROM M_ﾕｰｻﾞ関連付け"
             xSql = xSql & " INNER JOIN M_ﾒｰｶｰ ON M_ﾕｰｻﾞ関連付け.関連企業CD = M_ﾒｰｶｰ.ASPITﾒｰｶｰCD"
             xSql = xSql & " WHERE M_ﾕｰｻﾞ関連付け.ﾕｰｻﾞID = '" & agstrLogonID & "'"
@@ -940,10 +978,22 @@ On Error GoTo ErrorHandler
     Case SQL_SUCCESS
         strSplit = Split(vChkTaisyo, ":")
         '必須条件項目名称取得(DB登録はｺｰﾄﾞ値なので)
-        xSql = "SELECT 項目名,登録ﾃｰﾌﾞﾙ名 FROM M_FDBﾏｽﾀ項目名管理 "
-        xSql = xSql & "WHERE "
-        xSql = xSql & "ﾏｽﾀ識別CD = 0 AND "
-        xSql = xSql & "項目連番 = " & strSplit(0)
+        xSql = ""
+        xSql = xSql & "SELECT 項目名,登録ﾃｰﾌﾞﾙ名"
+        xSql = xSql & "  FROM (SELECT *"
+        xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理 "
+        xSql = xSql & "         UNION ALL "
+        xSql = xSql & "        SELECT *"
+        xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
+        xSql = xSql & "         WHERE EXISTS"
+        xSql = xSql & "               (SELECT *"
+        xSql = xSql & "                  FROM MNT_FDB特定ﾕｰｻﾞ"
+        xSql = xSql & "                 WHERE 利用者区分 = " & agstrWkComType
+        xSql = xSql & "                   AND 企業CD = " & agstrWkComCd
+        xSql = xSql & "               )"
+        xSql = xSql & "       ) AS M_FDBﾏｽﾀ項目名管理"
+        xSql = xSql & " WHERE ﾏｽﾀ識別CD = 0 "
+        xSql = xSql & "   AND 項目連番 = " & strSplit(0)
         'sql実行
         Select Case cDaoSel2Mem(xSql, xKoumokuNm)
         Case SQL_NG
@@ -3361,7 +3411,20 @@ On Error GoTo ErrorHandler
     xErrFlg = False
 
     'ﾁｪｯｸ対象項目取得
-    xSql = "SELECT 項目名,登録ﾃｰﾌﾞﾙ名, ﾏｽﾀ識別CD, 項目連番 FROM M_FDBﾏｽﾀ項目名管理"
+    xSql = ""
+    xSql = xSql & "SELECT 項目名,登録ﾃｰﾌﾞﾙ名, ﾏｽﾀ識別CD, 項目連番 "
+    xSql = xSql & "  FROM (SELECT *"
+    xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理 "
+    xSql = xSql & "         UNION ALL "
+    xSql = xSql & "        SELECT *"
+    xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
+    xSql = xSql & "         WHERE EXISTS"
+    xSql = xSql & "               (SELECT *"
+    xSql = xSql & "                  FROM MNT_FDB特定ﾕｰｻﾞ"
+    xSql = xSql & "                 WHERE 利用者区分 = " & agstrWkComType
+    xSql = xSql & "                   AND 企業CD = " & agstrWkComCd
+    xSql = xSql & "               )"
+    xSql = xSql & "       ) AS M_FDBﾏｽﾀ項目名管理"
     xSql = xSql & " WHERE 要素 = 1"
     xSql = xSql & " ORDER BY ﾏｽﾀ識別CD"
     'SQL実行
