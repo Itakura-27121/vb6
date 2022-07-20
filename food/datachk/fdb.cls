@@ -75,9 +75,6 @@ Dim agGazouSQL As String                '‰æ‘œƒe[ƒuƒ‹SQL•¶
 Dim agTokuteiUserFlag As Boolean
 
 
-'Call afDBInputChk(440024170, "2022/07/17 13:51:02", 52526, 1234567, "00006", "0000000000000", "fdbdoi", 52526, 2, 0, 1, 1)
-
-
 Public Function afDBInputChk( _
         ByVal vSessionID As String, _
         ByVal vWkTime As String, _
