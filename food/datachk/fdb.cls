@@ -71,7 +71,8 @@ Dim agKihonSQL As String                '商品情報基本関連テーブルSQL文
 Dim agITFSQL As String                  'ITFテーブルSQL文
 Dim agUchiSQL As String                 '内訳テーブルSQL文
 Dim agGazouSQL As String                '画像テーブルSQL文
-
+'特定ﾕｰｻﾞﾌﾗｸﾞ
+Dim agTokuteiUserFlag As Boolean
 
 
 Public Function afDBInputChk( _
@@ -82,8 +83,8 @@ Public Function afDBInputChk( _
         ByVal vMakerPrvCd As String, _
         ByVal vComItemCd As String, _
         ByVal vLogonID As String, _
-        ByVal vWk_ComCd As String, _
-        ByVal vWk_ComType As String, _
+        ByVal vWK_ComCD As String, _
+        ByVal vWK_ComType As String, _
         ByVal vTblFlg As Integer, _
         ByVal vFlg As Integer, _
         ByVal vDBFlg As Integer) As Boolean
@@ -106,6 +107,7 @@ Public Function afDBInputChk( _
 '*  更新履歴　: 2010/01/04 新規作成  by 池松
 '************************************************************************
     Dim xSql As String
+    Dim xTemp() As String
     Dim xChkKoumoku() As String
     Dim xIdx As Long
 
@@ -131,8 +133,8 @@ On Error GoTo ErrorHandler
     agMakerPrvCd = vMakerPrvCd
     agComItemCd = vComItemCd
     agstrLogonID = vLogonID
-    agstrWkComCd = vWk_ComCd
-    agstrWkComType = vWk_ComType
+    agstrWkComCd = vWK_ComCD
+    agstrWkComType = vWK_ComType
     agTblFlg = vTblFlg
     
     '-------------------------------------------
@@ -153,21 +155,32 @@ On Error GoTo ErrorHandler
     End If
     
     '-------------------------------------------
+    ' 特定ユーザ判定
+    '-------------------------------------------
+    agTokuteiUserFlag = False
+    xSql = ""
+    xSql = xSql & "SELECT *"
+    xSql = xSql & "  FROM MNT_FDB特定ﾕｰｻﾞ"
+    xSql = xSql & " WHERE 利用者区分 = " & agstrWkComType
+    xSql = xSql & "   AND 企業CD = " & agstrWkComCd
+    'SQL実行
+    Select Case cDaoSel2Mem(xSql, xTemp())
+        Case SQL_NG
+            GoTo ErrorHandler
+        Case SQL_SUCCESS
+            agTokuteiUserFlag = True
+    End Select
+    
+    '-------------------------------------------
     ' チェック対象項目取得 + 共通チェック
     '-------------------------------------------
     xSql = ""
-    xSql = xSql & "SELECT ﾁｪｯｸ_全角, ﾁｪｯｸ_数値, ﾁｪｯｸ_数値_負数, ﾁｪｯｸ用桁数_指定, ﾁｪｯｸ_必須条件, 項目名, 項目連番, ﾏｽﾀ識別CD, 登録ﾃｰﾌﾞﾙ名"
-    xSql = xSql & "  FROM (SELECT *"
-    xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理 "
-    xSql = xSql & "         UNION ALL "
-    xSql = xSql & "        SELECT *"
-    xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
-    xSql = xSql & "         WHERE EXISTS"
-    xSql = xSql & "               (SELECT *"
-    xSql = xSql & "                  FROM MNT_FDB特定ﾕｰｻﾞ"
-    xSql = xSql & "                 WHERE 利用者区分 = " & agstrWkComType
-    xSql = xSql & "                   AND 企業CD = " & agstrWkComCd
-    xSql = xSql & "               )"
+    xSql = xSql & "SELECT ﾁｪｯｸ_全角, ﾁｪｯｸ_数値, ﾁｪｯｸ_数値_負数, ﾁｪｯｸ用桁数_指定, ﾁｪｯｸ_必須条件, 項目名, 項目連番, ﾏｽﾀ識別CD, Replace(登録ﾃｰﾌﾞﾙ名, '_特定ﾕｰｻﾞ専用', '') AS 登録ﾃｰﾌﾞﾙ名"
+    xSql = xSql & "  FROM (SELECT * FROM M_FDBﾏｽﾀ項目名管理 "
+    If agTokuteiUserFlag Then
+        xSql = xSql & "         UNION ALL "
+        xSql = xSql & "        SELECT * FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
+    End If
     xSql = xSql & "       ) AS M_FDBﾏｽﾀ項目名管理"
 
     'SQL実行
@@ -433,43 +446,31 @@ On Error GoTo ErrorHandler
     If HsCtgry = 1 Then
         '必須項目ﾁｪｯｸ1(ﾏｽﾀ項目名管理必須ﾁｪｯｸ)
         xSql = xSql & "SELECT M_FDBﾏｽﾀ項目名管理.項目名"
-        xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名"
+        xSql = xSql & "     , Replace(M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名, '_特定ﾕｰｻﾞ専用', '') AS 登録ﾃｰﾌﾞﾙ名"
         xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.ﾏｽﾀ識別CD"
         xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.未入力値"
-        xSql = xSql & "  FROM (SELECT *"
-        xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理 "
-        xSql = xSql & "         UNION ALL "
-        xSql = xSql & "        SELECT *"
-        xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
-        xSql = xSql & "         WHERE EXISTS"
-        xSql = xSql & "               (SELECT *"
-        xSql = xSql & "                  FROM MNT_FDB特定ﾕｰｻﾞ"
-        xSql = xSql & "                 WHERE 利用者区分 = " & agstrWkComType
-        xSql = xSql & "                   AND 企業CD = " & agstrWkComCd
-        xSql = xSql & "               )"
+        xSql = xSql & "  FROM (SELECT * FROM M_FDBﾏｽﾀ項目名管理 "
+        If agTokuteiUserFlag Then
+            xSql = xSql & "         UNION ALL "
+            xSql = xSql & "        SELECT * FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
+        End If
         xSql = xSql & "       ) AS M_FDBﾏｽﾀ項目名管理"
         xSql = xSql & " WHERE ﾁｪｯｸ_必須 = 1"
         xSql = xSql & " ORDER BY ﾏｽﾀ識別CD"
     Else
         '必須項目ﾁｪｯｸ2(条件設定必須ﾁｪｯｸ)
         xSql = xSql & "SELECT M_FDBﾏｽﾀ項目名管理.項目名"
-        xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名"
+        xSql = xSql & "     , Replace(M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名, '_特定ﾕｰｻﾞ専用', '') AS 登録ﾃｰﾌﾞﾙ名"
         xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.マスタ識別CD"
         xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.未入力値"
         xSql = xSql & "  FROM M_FDB商品情報条件設定_必須項目"
         xSql = xSql & " INNER JOIN"
         xSql = xSql & "       (SELECT 項目連番,マスタ識別CD, 項目名,登録テーブル名,未入力値"
-        xSql = xSql & "          FROM (SELECT *"
-        xSql = xSql & "                  FROM M_FDBﾏｽﾀ項目名管理 "
-        xSql = xSql & "                 UNION ALL "
-        xSql = xSql & "                SELECT *"
-        xSql = xSql & "                  FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
-        xSql = xSql & "                 WHERE EXISTS"
-        xSql = xSql & "                       (SELECT *"
-        xSql = xSql & "                          FROM MNT_FDB特定ﾕｰｻﾞ"
-        xSql = xSql & "                         WHERE 利用者区分 = " & agstrWkComType
-        xSql = xSql & "                           AND 企業CD = " & agstrWkComCd
-        xSql = xSql & "                       )"
+        xSql = xSql & "          FROM (SELECT * FROM M_FDBﾏｽﾀ項目名管理 "
+        If agTokuteiUserFlag Then
+            xSql = xSql & "                 UNION ALL "
+            xSql = xSql & "                SELECT * FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
+        End If
         xSql = xSql & "               ) AS M_FDBﾏｽﾀ項目名管理"
         xSql = xSql & "         WHERE ﾁｪｯｸ_必須 = 0"
         xSql = xSql & "       ) AS M_FDBﾏｽﾀ項目名管理"
@@ -979,18 +980,12 @@ On Error GoTo ErrorHandler
         strSplit = Split(vChkTaisyo, ":")
         '必須条件項目名称取得(DB登録はｺｰﾄﾞ値なので)
         xSql = ""
-        xSql = xSql & "SELECT 項目名,登録ﾃｰﾌﾞﾙ名"
-        xSql = xSql & "  FROM (SELECT *"
-        xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理 "
-        xSql = xSql & "         UNION ALL "
-        xSql = xSql & "        SELECT *"
-        xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
-        xSql = xSql & "         WHERE EXISTS"
-        xSql = xSql & "               (SELECT *"
-        xSql = xSql & "                  FROM MNT_FDB特定ﾕｰｻﾞ"
-        xSql = xSql & "                 WHERE 利用者区分 = " & agstrWkComType
-        xSql = xSql & "                   AND 企業CD = " & agstrWkComCd
-        xSql = xSql & "               )"
+        xSql = xSql & "SELECT 項目名,Replace(登録ﾃｰﾌﾞﾙ名, '_特定ﾕｰｻﾞ専用', '') AS 登録ﾃｰﾌﾞﾙ名"
+        xSql = xSql & "  FROM (SELECT * FROM M_FDBﾏｽﾀ項目名管理 "
+        If agTokuteiUserFlag Then
+            xSql = xSql & "         UNION ALL "
+            xSql = xSql & "        SELECT * FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
+        End If
         xSql = xSql & "       ) AS M_FDBﾏｽﾀ項目名管理"
         xSql = xSql & " WHERE ﾏｽﾀ識別CD = 0 "
         xSql = xSql & "   AND 項目連番 = " & strSplit(0)
@@ -1188,7 +1183,7 @@ On Error GoTo ErrorHandler
     xSql = xSql & "販売者PL保険加入の有無, 製造者PL保険加入の有無, 工場名, 工場住所, 金属探知器の有無, [金属探知器（ＦＥ）], "  '362
     xSql = xSql & "[金属探知器（ＳＵＳ）], その他異物除去方法, ウエイトチェッカーの有無, アレルギー物質コンタミ可能性の有無,"   '366
     xSql = xSql & "[品質規格（検査項目）], [品質規格（管理基準）], [品質規格（検査頻度）], [製造工程図（文字）], "              '370
-    xSql = xSql & "[米トレーサビリティ対象区分], [アレルギー物質：カシューナッツ], [アレルギー物質：ごま] "                     '373
+    xSql = xSql & "[米トレーサビリティ対象区分], [アレルギー物質：カシューナッツ], [アレルギー物質：ごま],[アレルギー物質：アーモンド] "  '374
     
     'FROM句
     xSql = xSql & "FROM WM_FDB商品情報_商品基本他 "
@@ -2848,6 +2843,20 @@ On Error GoTo ErrorHandler
                     agErrCnt = agErrCnt + 1
                 End If
             End If
+            
+            'アレルギー物質：アーモンド ※特定ユーザー時のみ
+            If agTokuteiUserFlag Then
+                If agstrSyohinData(112, xIdx) = "0" And (agstrSyohinData(21, xIdx) = "1" Or agstrSyohinData(21, xIdx) = "4") And _
+                  ((agstrSyohinData(12, xIdx) >= "100000" And agstrSyohinData(12, xIdx) <= "199700") Or (agstrSyohinData(12, xIdx) >= "199702" And agstrSyohinData(12, xIdx) <= "199999")) Then
+                    If agstrSyohinData(374, xIdx) = "0" Then
+                        agstrErrMstKbn(agErrCnt) = 0
+                        agstrErrKomoku(agErrCnt) = "アレルギー物質：アーモンド"
+                        agstrErrNaiyo(agErrCnt) = "「酒類識別区分」が「0：当該ケースに酒類を含まない」、かつ、「商品種別識別区分」が「1：通常商品（市販用）」または、「4：業務用商品」、かつ"
+                        agstrErrNaiyo(agErrCnt) = agstrErrNaiyo(agErrCnt) & " 「ＪＩＣＦＳコード（標準分類）」が「100000～199999（199701は除く）」の場合、未入力はエラーとなります。  "
+                        agErrCnt = agErrCnt + 1
+                    End If
+                End If
+            End If
 '2019/11/20 Add End
 
         Next
@@ -3412,18 +3421,12 @@ On Error GoTo ErrorHandler
 
     'ﾁｪｯｸ対象項目取得
     xSql = ""
-    xSql = xSql & "SELECT 項目名,登録ﾃｰﾌﾞﾙ名, ﾏｽﾀ識別CD, 項目連番 "
-    xSql = xSql & "  FROM (SELECT *"
-    xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理 "
-    xSql = xSql & "         UNION ALL "
-    xSql = xSql & "        SELECT *"
-    xSql = xSql & "          FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
-    xSql = xSql & "         WHERE EXISTS"
-    xSql = xSql & "               (SELECT *"
-    xSql = xSql & "                  FROM MNT_FDB特定ﾕｰｻﾞ"
-    xSql = xSql & "                 WHERE 利用者区分 = " & agstrWkComType
-    xSql = xSql & "                   AND 企業CD = " & agstrWkComCd
-    xSql = xSql & "               )"
+    xSql = xSql & "SELECT 項目名, Replace(登録ﾃｰﾌﾞﾙ名, '_特定ﾕｰｻﾞ専用', '') AS 登録ﾃｰﾌﾞﾙ名, ﾏｽﾀ識別CD, 項目連番 "
+    xSql = xSql & "  FROM (SELECT * FROM M_FDBﾏｽﾀ項目名管理 "
+    If agTokuteiUserFlag Then
+        xSql = xSql & "         UNION ALL "
+        xSql = xSql & "        SELECT * FROM M_FDBﾏｽﾀ項目名管理_特定ﾕｰｻﾞ専用 "
+    End If
     xSql = xSql & "       ) AS M_FDBﾏｽﾀ項目名管理"
     xSql = xSql & " WHERE 要素 = 1"
     xSql = xSql & " ORDER BY ﾏｽﾀ識別CD"
