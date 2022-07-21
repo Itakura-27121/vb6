@@ -836,7 +836,10 @@ On Error GoTo Err_Proc
     xintMustItemCnt = 0
     xSql = ""
     xSql = xSql & "SELECT DISTINCT"
-    xSql = xSql & "       M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名 + '.[' + M_FDBﾏｽﾀ項目名管理.項目名 + ']'"
+    xSql = xSql & "       CASE WHEN M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名='M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用'"
+    xSql = xSql & "            THEN 'M_FDB商品情報_ｱﾚﾙｹﾞﾝ他'"
+    xSql = xSql & "            ELSE M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名 END "
+    xSql = xSql & "    + '.[' + M_FDBﾏｽﾀ項目名管理.項目名 + ']'"
     xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.型区分"
     xSql = xSql & "     , IsNull(M_FDBﾏｽﾀ項目名管理.未入力値, ' ')"
     xSql = xSql & "  FROM WM_FDB商品情報条件設定_項目設定_DL用"
@@ -1455,7 +1458,9 @@ On Error GoTo Err_Proc
     afSelectPatternItemList = False
     
     xSql = ""
-    xSql = xSql & "SELECT M_FDBﾏｽﾀ項目名管理.登録テーブル名"
+    xSql = xSql & " SELECT CASE WHEN M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名='M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用'"
+    xSql = xSql & "        THEN 'M_FDB商品情報_ｱﾚﾙｹﾞﾝ他'"
+    xSql = xSql & "        ELSE M_FDBﾏｽﾀ項目名管理.登録ﾃｰﾌﾞﾙ名 END AS 登録ﾃｰﾌﾞﾙ名"
     xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.項目名"
     xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.型区分"
     xSql = xSql & "     , M_FDBﾏｽﾀ項目名管理.CSV_ﾀﾞﾌﾞﾙｸｫｰﾄ"
