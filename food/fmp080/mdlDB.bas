@@ -1651,7 +1651,9 @@ On Error GoTo Err_Proc
                         xstrItemName = xstrItemName & " ELSE '" & vtypePatternData.strAllerWord_NotEntered & "' END "
                     Else
                         'DB内のコード値のまま出力
-                        xstrItemName = .strTableName & ".[" & .strItemName & "]"
+                            xstrItemName = "CASE WHEN " & .strTableName & ".[" & .strItemName & "]"
+                            xstrItemName = xstrItemName & " IS NULL THEN '未入力'"
+                            xstrItemName = xstrItemName & " ELSE " & .strTableName & ".[" & .strItemName & "] END "
                     End If
                     '非公開ﾌﾗｸﾞを加味
                     Select Case True
@@ -1859,7 +1861,9 @@ On Error GoTo Err_Proc
                             xstrItemName = xstrItemName & " ELSE '" & vtypePatternData.strAllerWord_NotEntered & "' END "
                         Else
                             'DB内のコード値のまま出力
-                            xstrItemName = .strTableName & ".[" & .strItemName & "]"
+                            xstrItemName = "CASE WHEN " & .strTableName & ".[" & .strItemName & "]"
+                            xstrItemName = xstrItemName & " IS NULL THEN '未入力'"
+                            xstrItemName = xstrItemName & " ELSE " & .strTableName & ".[" & .strItemName & "] END "
                         End If
                         '非公開ﾌﾗｸﾞを加味
                         Select Case True
