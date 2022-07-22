@@ -1649,12 +1649,16 @@ On Error GoTo Err_Proc
                         xstrItemName = xstrItemName & " WHEN '0' THEN '" & vtypePatternData.strAllerWord_NotEntered & "'"
                         xstrItemName = xstrItemName & " WHEN '*' THEN '" & vtypePatternData.strAllerWord_RegistLater & "'"
                         xstrItemName = xstrItemName & " ELSE '" & vtypePatternData.strAllerWord_NotEntered & "' END "
-                    Else
+                   
+                   ElseIf (InStr(.strItemName, "アレルギー物質：") = 1) Then
+                        'DB内のコード値のまま出力（アレルゲン項目の場合、NULLであれば未入力を出力）
+                        xstrItemName = "CASE WHEN " & .strTableName & ".[" & .strItemName & "]"
+                        xstrItemName = xstrItemName & " IS NULL THEN '未入力'"
+                        xstrItemName = xstrItemName & " ELSE " & .strTableName & ".[" & .strItemName & "] END "
+                   Else
                         'DB内のコード値のまま出力
-                            xstrItemName = "CASE WHEN " & .strTableName & ".[" & .strItemName & "]"
-                            xstrItemName = xstrItemName & " IS NULL THEN '未入力'"
-                            xstrItemName = xstrItemName & " ELSE " & .strTableName & ".[" & .strItemName & "] END "
-                    End If
+                        xstrItemName = .strTableName & ".[" & .strItemName & "]"
+                   End If
                     '非公開ﾌﾗｸﾞを加味
                     Select Case True
                         Case .blnSecret
@@ -1859,11 +1863,15 @@ On Error GoTo Err_Proc
                             xstrItemName = xstrItemName & " WHEN '0' THEN '" & vtypePatternData.strAllerWord_NotEntered & "'"
                             xstrItemName = xstrItemName & " WHEN '*' THEN '" & vtypePatternData.strAllerWord_RegistLater & "'"
                             xstrItemName = xstrItemName & " ELSE '" & vtypePatternData.strAllerWord_NotEntered & "' END "
-                        Else
-                            'DB内のコード値のまま出力
+                            
+                        ElseIf (InStr(.strItemName, "アレルギー物質：") = 1) Then
+                            'DB内のコード値のまま出力（アレルゲン項目の場合、NULLであれば未入力を出力）
                             xstrItemName = "CASE WHEN " & .strTableName & ".[" & .strItemName & "]"
                             xstrItemName = xstrItemName & " IS NULL THEN '未入力'"
                             xstrItemName = xstrItemName & " ELSE " & .strTableName & ".[" & .strItemName & "] END "
+                        Else
+                            'DB内のコード値のまま出力
+                            xstrItemName = .strTableName & ".[" & .strItemName & "]"
                         End If
                         '非公開ﾌﾗｸﾞを加味
                         Select Case True
