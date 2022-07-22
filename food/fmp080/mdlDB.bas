@@ -1856,7 +1856,7 @@ On Error GoTo Err_Proc
                             xstrItemName = xstrItemName & " WHEN '2' THEN '" & vtypePatternData.strAllerWord_NotInclude & "'"
                             xstrItemName = xstrItemName & " WHEN '0' THEN '" & vtypePatternData.strAllerWord_NotEntered & "'"
                             xstrItemName = xstrItemName & " WHEN '*' THEN '" & vtypePatternData.strAllerWord_RegistLater & "'"
-                            xstrItemName = xstrItemName & " ELSE '' END "
+                            xstrItemName = xstrItemName & " ELSE '" & vtypePatternData.strAllerWord_NotEntered & "' END "
                         Else
                             'DB内のコード値のまま出力
                             xstrItemName = .strTableName & ".[" & .strItemName & "]"
