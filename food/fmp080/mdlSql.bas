@@ -607,46 +607,109 @@ Public Function afGetSqlJoinSearchFdbInfo(vintKigyoFlg, vtypeTargetPattern As TY
     xarrFdbTable(12) = "M_FDB画像情報"
     xSql = ""
     For xIdx = 0 To UBound(xarrFdbTable)
+   
         xSql = xSql & "  LEFT JOIN"
-        If vintKigyoFlg <> 1 Then
-            '卸/ﾒｰｶｰ登録
-            xSql = xSql & "       " & xarrFdbTable(xIdx) & "  WITH(NOLOCK)  "
-            xSql = xSql & "    ON M_FDB商品情報_商品基本他.業者CD                     = " & xarrFdbTable(xIdx) & ".業者CD "
-            
-        Else
-            '企業登録
-            xSql = xSql & "       " & xarrFdbTable(xIdx) & "_企業"
-            xSql = xSql & "       " & xarrFdbTable(xIdx) & "  WITH(NOLOCK)  "
-            xSql = xSql & "    ON M_FDB商品情報_商品基本他.企業CD                     = " & xarrFdbTable(xIdx) & ".企業CD "
-        End If
-        xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカーコード             = " & xarrFdbTable(xIdx) & ".メーカーコード "
-        xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカープライベートコード = " & xarrFdbTable(xIdx) & ".メーカープライベートコード "
-        xSql = xSql & "   AND M_FDB商品情報_商品基本他.共通商品コード             = " & xarrFdbTable(xIdx) & ".共通商品コード "
-        
         If xIdx = 0 Then
-            xSql = xSql & "  LEFT JOIN"
+            xSql = xSql & " ( SELECT "
+            xSql = xSql & "      M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[メーカーコード] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[メーカープライベートコード] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[共通商品コード] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：小麦] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：そば] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：卵] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：乳] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：落花生] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[推奨以下のアレルギー物質確認実施] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：あわび] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：いか] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：いくら] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：えび] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：オレンジ] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：かに] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：キウイフルーツ] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：牛肉] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：くるみ] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：さけ] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：さば] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：大豆] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：鶏肉] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：豚肉] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：まつたけ] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：もも] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：やまいも] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：りんご] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：ゼラチン] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：バナナ] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：魚介類] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[主原料の遺伝子組み換え区分] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[主原料の遺伝子組み換え表示の有無] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[主原料の遺伝子組み換え義務表示] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：カシューナッツ] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[アレルギー物質：ごま] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.[アレルギー物質：アーモンド] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[ﾕｰｻﾞID] "
+            xSql = xSql & "     ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[更新日付] "
+            
+            If vintKigyoFlg <> 1 Then
+                '卸/ﾒｰｶｰ登録
+                xSql = xSql & " ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[業者CD] "
+                xSql = xSql & " FROM M_FDB商品情報_ｱﾚﾙｹﾞﾝ他 WITH(NOLOCK) "
+            Else
+                '企業登録
+                xSql = xSql & " ,M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[企業CD] "
+                xSql = xSql & " FROM M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_企業 M_FDB商品情報_ｱﾚﾙｹﾞﾝ他 WITH(NOLOCK) "
+            End If
+            
+            xSql = xSql & " LEFT JOIN "
+
             If vintKigyoFlg <> 1 Then
                 '卸/ﾒｰｶｰ登録
                 xSql = xSql & " M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用 WITH(NOLOCK) "
-                xSql = xSql & " ON M_FDB商品情報_商品基本他.業者CD = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.業者CD "
-            
+                xSql = xSql & " ON M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.業者CD= M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.業者CD "
             Else
-               '企業登録
-               xSql = xSql & " M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用_企業 M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用 WITH(NOLOCK) "
-               xSql = xSql & " ON M_FDB商品情報_商品基本他.企業CD = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.企業CD "
+                '企業登録
+                xSql = xSql & " M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用_企業 M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用 WITH(NOLOCK) "
+                xSql = xSql & " ON M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.企業CD= M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.企業CD "
+
             End If
         
-            xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカーコード             = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.メーカーコード "
-            xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカープライベートコード = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.メーカープライベートコード "
-            xSql = xSql & "   AND M_FDB商品情報_商品基本他.共通商品コード             = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.共通商品コード "
+            xSql = xSql & "   AND M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.メーカーコード             = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.メーカーコード "
+            xSql = xSql & "   AND M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.メーカープライベートコード = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.メーカープライベートコード "
+            xSql = xSql & "   AND M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.共通商品コード             = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他_特定ﾕｰｻﾞ専用.共通商品コード "
             xSql = xSql & "   AND EXISTS"
             xSql = xSql & "     (SELECT *"
             xSql = xSql & "      FROM MNT_FDB特定ﾕｰｻﾞ WITH(NOLOCK)"
             xSql = xSql & "      WHERE 利用者区分 = " & vtypeTargetPattern.intDLUserKigyoKbn
             xSql = xSql & "      AND 企業CD = " & vtypeTargetPattern.lngDLUserKigyoCd
             xSql = xSql & "      )"
+            
+            xSql = xSql & " ) AS M_FDB商品情報_ｱﾚﾙｹﾞﾝ他 "
+            
+            If vintKigyoFlg <> 1 Then
+                '卸/ﾒｰｶｰ登録
+                xSql = xSql & "    ON M_FDB商品情報_商品基本他.業者CD                     = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.業者CD "
+            Else
+                '企業登録
+                xSql = xSql & "    ON M_FDB商品情報_商品基本他.企業CD                     = M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.企業CD "
+            End If
+        
+        Else
+        
+            If vintKigyoFlg <> 1 Then
+                '卸/ﾒｰｶｰ登録
+                xSql = xSql & "       " & xarrFdbTable(xIdx) & " WITH(NOLOCK)"
+                xSql = xSql & "    ON M_FDB商品情報_商品基本他.業者CD                     = " & xarrFdbTable(xIdx) & ".業者CD "
+            Else
+                '企業登録
+                xSql = xSql & "       " & xarrFdbTable(xIdx) & "_企業 " & xarrFdbTable(xIdx) & " WITH(NOLOCK)"
+                xSql = xSql & "    ON M_FDB商品情報_商品基本他.企業CD                     = " & xarrFdbTable(xIdx) & ".企業CD "
+            End If
         
         End If
+        xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカーコード             = " & xarrFdbTable(xIdx) & ".メーカーコード "
+        xSql = xSql & "   AND M_FDB商品情報_商品基本他.メーカープライベートコード = " & xarrFdbTable(xIdx) & ".メーカープライベートコード "
+        xSql = xSql & "   AND M_FDB商品情報_商品基本他.共通商品コード             = " & xarrFdbTable(xIdx) & ".共通商品コード "
+
     Next
     
     afGetSqlJoinSearchFdbInfo = xSql
