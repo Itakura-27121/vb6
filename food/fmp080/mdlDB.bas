@@ -1653,7 +1653,7 @@ On Error GoTo Err_Proc
                     ElseIf (InStr(.strItemName, "アレルギー物質：") = 1) Then
                         'DB内のコード値のまま出力（アレルゲン項目の場合、NULLであれば未入力を出力）
                         xstrItemName = "CASE WHEN " & .strTableName & ".[" & .strItemName & "]"
-                        xstrItemName = xstrItemName & " IS NULL THEN '未入力'"
+                        xstrItemName = xstrItemName & " IS NULL THEN '0'"
                         xstrItemName = xstrItemName & " ELSE " & .strTableName & ".[" & .strItemName & "] END "
                     Else
                         'DB内のコード値のまま出力
@@ -1867,7 +1867,7 @@ On Error GoTo Err_Proc
                         ElseIf (InStr(.strItemName, "アレルギー物質：") = 1) Then
                             'DB内のコード値のまま出力（アレルゲン項目の場合、NULLであれば未入力を出力）
                             xstrItemName = "CASE WHEN " & .strTableName & ".[" & .strItemName & "]"
-                            xstrItemName = xstrItemName & " IS NULL THEN '未入力'"
+                            xstrItemName = xstrItemName & " IS NULL THEN '0'"
                             xstrItemName = xstrItemName & " ELSE " & .strTableName & ".[" & .strItemName & "] END "
                         Else
                             'DB内のコード値のまま出力
