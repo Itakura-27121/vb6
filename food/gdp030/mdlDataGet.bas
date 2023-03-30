@@ -11,6 +11,7 @@ Option Base 0
 '*                : Rev 16.11.11 エラー時動作改善 By 鈴木
 '*                : Rev 17.5.30  No.17_024  請求業務改善（WEB割の自動処理）(s-664) By 西野
 '*                : Rev 19.9.24  No.18_015 軽減税率対応(s-57) by 吉村
+'*                : Rev 23.3.30  V2A9-573【保守対応】請求締め処理でエラーがでる(help-9123) by 松尾
 '************************************************************************
 
 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
@@ -1969,50 +1970,61 @@ On Error GoTo Err_Proc
     '　取得SQL作成
     '----------------------------------------------
     dbSQL = ""
-    dbSQL = dbSQL & "SELECT WD_請求処理.請求先企業CD"
-    dbSQL = dbSQL & "     , WD_請求処理.企業区分"
-    dbSQL = dbSQL & "     , WD_請求処理.請求年月"
-    dbSQL = dbSQL & "     , WK_請求書発行単位.店舗CD"
-    dbSQL = dbSQL & "     , WD_請求処理.締区分"
-    dbSQL = dbSQL & "     , WD_請求処理.商品数"
-    dbSQL = dbSQL & "     , WD_請求処理.前月商品数"
-    dbSQL = dbSQL & "  FROM WD_請求処理 "
-    dbSQL = dbSQL & "  LEFT JOIN"
-    dbSQL = dbSQL & "       (SELECT 企業CD"
-    dbSQL = dbSQL & "             , 企業区分"
-    dbSQL = dbSQL & "             , 0 店舗CD"
-    dbSQL = dbSQL & "          FROM D_請求"
+    dbSQL = dbSQL & "SELECT WORK.請求先企業CD "
+    dbSQL = dbSQL & "     , WORK.企業区分 "
+    dbSQL = dbSQL & "     , WORK.請求年月 "
+    dbSQL = dbSQL & "     , WORK.店舗CD "
+    dbSQL = dbSQL & "     , WORK.締区分 "
+    dbSQL = dbSQL & "     , WORK.商品数 "
+    dbSQL = dbSQL & "     , WORK.前月商品数 "
+    dbSQL = dbSQL & "  FROM (SELECT WD_請求処理.請求先企業CD "
+    dbSQL = dbSQL & "             , WD_請求処理.企業区分 "
+    dbSQL = dbSQL & "             , WD_請求処理.請求年月 "
+    dbSQL = dbSQL & "             , WK_請求書発行単位.店舗CD "
+    dbSQL = dbSQL & "             , WD_請求処理.締区分 "
+    dbSQL = dbSQL & "             , WD_請求処理.商品数 "
+    dbSQL = dbSQL & "             , WD_請求処理.前月商品数 "
+    dbSQL = dbSQL & "          FROM WD_請求処理 "
+    dbSQL = dbSQL & "          LEFT JOIN "
+    dbSQL = dbSQL & "               (SELECT 企業CD "
+    dbSQL = dbSQL & "                     , 企業区分 "
+    dbSQL = dbSQL & "                     , 0 店舗CD "
+    dbSQL = dbSQL & "                  FROM D_請求 "
+    dbSQL = dbSQL & "                 UNION "
+    dbSQL = dbSQL & "                SELECT 企業CD "
+    dbSQL = dbSQL & "                     , 企業区分 "
+    dbSQL = dbSQL & "                     , 店舗CD "
+    dbSQL = dbSQL & "                  FROM D_請求個別 "
+    dbSQL = dbSQL & "                 WHERE 請求書発行区分 = 1 "
+    dbSQL = dbSQL & "               ) WK_請求書発行単位 "
+    dbSQL = dbSQL & "            ON WD_請求処理.企業区分     = WK_請求書発行単位.企業区分 "
+    dbSQL = dbSQL & "           AND WD_請求処理.請求先企業CD = WK_請求書発行単位.企業CD "
+    dbSQL = dbSQL & "         WHERE SESSIONID    = '" & vtypeArgment.strSessionId & "' "
+    dbSQL = dbSQL & "           AND 作成日時     = '" & vtypeArgment.strSakuseiDate & "' "
+    dbSQL = dbSQL & "           AND 処理対象ﾌﾗｸﾞ = 1 "
+    dbSQL = dbSQL & "           AND 処理ｽﾃｰﾀｽ    = 0 "
+    dbSQL = dbSQL & "           AND WD_請求処理.請求書番号 = '' "
     dbSQL = dbSQL & "         UNION "
-    dbSQL = dbSQL & "        SELECT 企業CD"
-    dbSQL = dbSQL & "             , 企業区分"
-    dbSQL = dbSQL & "             , 店舗CD"
-    dbSQL = dbSQL & "          FROM D_請求個別"
-    dbSQL = dbSQL & "         WHERE 請求書発行区分 = 1"
-    dbSQL = dbSQL & "       ) WK_請求書発行単位"
-    dbSQL = dbSQL & "    ON WD_請求処理.企業区分     = WK_請求書発行単位.企業区分"
-    dbSQL = dbSQL & "   AND WD_請求処理.請求先企業CD = WK_請求書発行単位.企業CD"
-    dbSQL = dbSQL & " WHERE SESSIONID    = '" & vtypeArgment.strSessionId & "'"
-    dbSQL = dbSQL & "   AND 作成日時     = '" & vtypeArgment.strSakuseiDate & "'"
-    dbSQL = dbSQL & "   AND 処理対象ﾌﾗｸﾞ = 1"
-    dbSQL = dbSQL & "   AND 処理ｽﾃｰﾀｽ    = 0"
-    dbSQL = dbSQL & "   AND WD_請求処理.請求書番号 = ''"
-    dbSQL = dbSQL & " UNION "
-    dbSQL = dbSQL & "SELECT WD_請求処理.請求先企業CD"
-    dbSQL = dbSQL & "     , WD_請求処理.企業区分"
-    dbSQL = dbSQL & "     , WD_請求処理.請求年月"
-    dbSQL = dbSQL & "     , D_請求書履歴.店舗CD"
-    dbSQL = dbSQL & "     , WD_請求処理.締区分"
-    dbSQL = dbSQL & "     , WD_請求処理.商品数"
-    dbSQL = dbSQL & "     , WD_請求処理.前月商品数"
-    dbSQL = dbSQL & "  FROM WD_請求処理 "
-    dbSQL = dbSQL & " INNER JOIN"
-    dbSQL = dbSQL & "       D_請求書履歴"
-    dbSQL = dbSQL & "    ON WD_請求処理.請求書番号 = D_請求書履歴.請求書番号"
-    dbSQL = dbSQL & " WHERE SESSIONID    = '" & vtypeArgment.strSessionId & "'"
-    dbSQL = dbSQL & "   AND 作成日時     = '" & vtypeArgment.strSakuseiDate & "'"
-    dbSQL = dbSQL & "   AND 処理対象ﾌﾗｸﾞ = 1"
-    dbSQL = dbSQL & "   AND 処理ｽﾃｰﾀｽ    = 0"
-    dbSQL = dbSQL & "   AND WD_請求処理.請求書番号 <> ''"
+    dbSQL = dbSQL & "        SELECT WD_請求処理.請求先企業CD "
+    dbSQL = dbSQL & "             , WD_請求処理.企業区分 "
+    dbSQL = dbSQL & "             , WD_請求処理.請求年月 "
+    dbSQL = dbSQL & "             , D_請求書履歴.店舗CD "
+    dbSQL = dbSQL & "             , WD_請求処理.締区分 "
+    dbSQL = dbSQL & "             , WD_請求処理.商品数 "
+    dbSQL = dbSQL & "             , WD_請求処理.前月商品数 "
+    dbSQL = dbSQL & "          FROM WD_請求処理 "
+    dbSQL = dbSQL & "         INNER JOIN "
+    dbSQL = dbSQL & "               D_請求書履歴 "
+    dbSQL = dbSQL & "            ON WD_請求処理.請求書番号 = D_請求書履歴.請求書番号 "
+    dbSQL = dbSQL & "         WHERE SESSIONID    = '" & vtypeArgment.strSessionId & "' "
+    dbSQL = dbSQL & "           AND 作成日時     = '" & vtypeArgment.strSakuseiDate & "' "
+    dbSQL = dbSQL & "           AND 処理対象ﾌﾗｸﾞ = 1 "
+    dbSQL = dbSQL & "           AND 処理ｽﾃｰﾀｽ    = 0 "
+    dbSQL = dbSQL & "           AND WD_請求処理.請求書番号 <> '' "
+    dbSQL = dbSQL & "       ) AS WORK "
+    dbSQL = dbSQL & "ORDER BY WORK.請求先企業CD "
+    
+    
 
     'SQL実行
     Select Case cDaoSel2Mem(dbSQL, rarrWkDataTbl())
@@ -2150,7 +2162,7 @@ End Function
 
 
 
-Public Function afAdoExecSql(vFunctionName As String, vSQL As String) As Boolean
+Public Function afAdoExecSql(vFunctionName As String, vSql As String) As Boolean
 '************************************************************************
 '*  関数名　　: afAdoExecSql() As Boolean
 '*  機能概要　: SQL実行処理（リトライ機能付き）
@@ -2169,7 +2181,7 @@ Public Function afAdoExecSql(vFunctionName As String, vSQL As String) As Boolean
             Call asPutLog(vFunctionName, "SQLエラー発生：リトライ実行")
         End If
         'SQL実行
-        If cAdoExecSql(vSQL, False) = True Then
+        If cAdoExecSql(vSql, False) = True Then
             '成功
             afAdoExecSql = True
             Exit Function
