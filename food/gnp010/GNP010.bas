@@ -87,6 +87,16 @@ Private M03HaisoPtnCd  As String            '配送パターンCD → 追加
 Private M04Shiirebi    As String            '新仕入先開始日
 Private M04TenpoCd()   As String            '店舗コード
 
+'ＦＴＰファイル（明細５）レイアウト
+Private M05TenpoCd     As String            '店舗コード
+Private M05TekiyoFrom  As String            '適用開始日
+Private M05TekiyoTo    As String            '適用終了日
+Private M05TankaFrom   As String            '新単価開始日
+Private M05HOBaika     As String            '本部旧売価
+Private M05HNBaika     As String            '本部新売価
+Private M05TOBaika     As String            '店舗旧売価
+Private M05TNBaika     As String            '店舗新売価
+
 'メッセージ定数
 Private Const OpenErr = "でOPENエラーが発生しました"
 Private Const CloseErr = "でCLOSEエラーが発生しました"
