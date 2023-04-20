@@ -1848,7 +1848,7 @@ On Error GoTo Error_Handler
         End Select
     Next xIdx
     
-    '店舗コード配列(M05)分繰り返し
+    'データ配列(M05)分繰り返し
     For M05Idx = 0 To agM05Cnt -1
     
         M05TenpoCd = Mid(agstrM05DataStrAry(M05Idx), 4, 4)            '店舗CD
