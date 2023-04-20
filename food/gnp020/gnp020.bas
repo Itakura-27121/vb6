@@ -5,6 +5,7 @@ Attribute VB_Name = "gnp020"
 '*  更新履歴　  : 2005/02/14 Ver 5.2.14 ﾛｸﾞ出力およびﾌﾟﾛｸﾞﾗﾑ見直し  by 山村
 '*  更新履歴    : 2005/08/24 Rev5.8.24 出力項目に単価適用区分、配送パターンCDを追加 by 安倍
 '*              : Rev 19.6.3 No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
+'*              : Rev 23.04.20 V2A9-488 トーホー様買掛システム（1次フェーズ）V2A9-633 by 田中
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -109,6 +110,21 @@ Private Type TXT_Meisai3
 '' upd-end 2005/08/24 by H.Abe Rev5.8.24
 End Type
 
+'ＦＴＰデータ明細５構造体
+Private Type TXT_Meisai5
+    Kubun As String * 1             'レコード区分
+    Syubetu As String * 2           'データ種別
+    TenpoCd As String * 4           '店舗CD
+    TekiSDay As String * 8          '適用開始日
+    TekiEDay As String * 8          '適用終了日
+    TankSDay As String * 8          '新単価開始日
+    HonbQBay As String * 9          '本部旧売価
+    HonbNBay As String * 9          '本部新売価
+    TenpNBay As String * 9          '店舗旧売価
+    TenpNBay As String * 9          '店舗新売価
+    Bikou As String * 61            '備考
+End Type
+
 Private agLogFlg As String          'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
 
 Private Sub Main()
@@ -120,6 +136,7 @@ Private Sub Main()
 '* 戻り値　　:
 '* 備考　　　:
 '* 更新履歴　: 2002/11/15 Ver 001 版数を001とする  by 不老
+'* 　　　　　: 2023/04/20 Rev 23.04.20 V2A9-488 トーホー様買掛システム（1次フェーズ）V2A9-633 by 田中
 '************************************************************************
 Dim xSql As String          'SQL文
 Dim xRow As Integer         'ﾚｺｰﾄﾞ件数
@@ -162,7 +179,9 @@ On Error GoTo ErrorHandler
     
     xSql = "SELECT 企業CD,未承認FTPﾊﾟｽ,ｱﾝﾏｯﾁFTPﾊﾟｽ,出荷FTPﾊﾟｽ " & _
            "FROM M_FTP抽出企業管理 "
-    If agComCd <> "" Then
+    If agComCd = "-1" Then
+        xSql = Xsql & " WHERE EXISTS ( SELECT 企業CD FROM M_FTP企業管理_新 WHERE M_FTP企業管理_新.企業CD = M_FTP抽出企業管理.企業CD )"
+    Else If agComCd <> "" Then
         xSql = xSql & " WHERE 企業CD=" & agComCd
     End If
     xResult = cDaoSel2Mem(xSql, xKigyoInfo())      'ﾃﾞｰﾀ取得（戻り値ｾｯﾄ）
@@ -398,6 +417,7 @@ Private Function afMakeDat() As Boolean
 '*  戻り値　　: True : 成功 ,False : 異常終了
 '*  備考　　　:
 '*  更新履歴　: 2002/11/15 Ver 001 版数を001とする  by 不老
+'*  　　　　　: Rev 23.04.20 V2A9-488 トーホー様買掛システム（1次フェーズ）V2A9-633 by 田中
 '************************************************************************
 Dim xDenpyoNo As Long
 
@@ -721,6 +741,61 @@ ErrorHandler:
     Call asErrorSet(Err.Description)
     
 '    agFileError = "食材未承認データ明細３出力でエラーが起こりました"
+    On Error GoTo 0
+
+End Function
+
+Private Function afMakeTxt_Meisai5() As Boolean
+'************************************************************************
+'*  関数名　　: Private Function afMakeTxt_Meisai5() As Boolean
+'*  版数　　　: 001
+'*  機能概要　: 食材未承認データ明細５出力
+'*  引数　　　:
+'*  戻り値　　: True : 成功 ,False : 異常終了
+'*  備考　　　:
+'*  更新履歴　: 2023/04/20 Ver 001 版数を001とする by 田中
+'************************************************************************
+Dim TxtMeisai5 As TXT_Meisai5
+Dim xFilelength As Long
+Dim xCur As Currency
+Dim xStr As String
+
+On Error GoTo ErrorHandler
+
+    afMakeTxt_Meisai5 = False
+    
+    '食材未承認データ明細５出力
+    TxtMeisai5.Kubun = "M"
+    TxtMeisai5.Syubetu = "05"
+    TxtMeisai5.TenpoCd = Format(agTBADataTenpo(0, agIdx2), "0000")
+    TxtMeisai5.TekiSDay = Format(Replace(agTBADataTenpo(1, agIdx2), "/", ""), "00000000")
+    TxtMeisai5.TekiEDay = Format(Replace(agTBADataTenpo(2, agIdx2), "/", ""), "00000000")
+    TxtMeisai5.TankSDay = Format(Replace(agTBADataTenpo(3, agIdx2), "/", ""), "00000000")
+    xCur = agTBADataTenpo(4, agIdx)
+    TxtMeisai5.HonbQBaika = Format(xCur * 100, "000000000")
+    xCur = agTBADataTenpo(5, agIdx)
+    TxtMeisai5.HonbNBaika = Format(xCur * 100, "000000000")
+    xCur = agTBADataTenpo(6, agIdx)
+    TxtMeisai5.TenpOBaika = Format(xCur * 100, "000000000")
+    xCur = agTBADataTenpo(7, agIdx)
+    TxtMeisai5.TenpNBaika = Format(xCur * 100, "000000000")
+    TxtMeisai5.Bikou = Space(61) & Chr(13) & Chr(10)
+    xFilelength = LOF(agFreefile)
+    Put agFreefile, xFilelength + 1, TxtMeisai5
+    agRecCnt2 = agRecCnt2 + 1
+
+    
+    afMakeTxt_Meisai5 = True
+    
+    Exit Function
+
+ErrorHandler:
+    
+    'ﾛｸﾞ出力
+    Call csPutLog("afMakeTxt_Meisai5", Err.Description, "Err_gnp020")
+    Call asErrorSet(Err.Description)
+    
+'    agFileError = "食材未承認データ明細５出力でエラーが起こりました"
     On Error GoTo 0
 
 End Function
