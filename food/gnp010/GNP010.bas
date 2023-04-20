@@ -43,8 +43,6 @@ Private agKigyoSID As Long                  '企業食材ID(旧)
 Private agNSFrom As String                  '新仕入先開始日
 Private agOSID As Long                      '旧食材ID
 Private agNSID As Long                      '新食材ID
-Private agstrM05DataStrAry() As String      'M05のデータ格納配列
-Private agM05Cnt As Long                    'M05の配列件数
 
 'ＦＴＰファイル（明細１）レイアウト
 Private M01GyosyaCd    As String            '業者CD
@@ -99,6 +97,8 @@ Private M05HOBaika     As String            '本部旧売価
 Private M05HNBaika     As String            '本部新売価
 Private M05TOBaika     As String            '店舗旧売価
 Private M05TNBaika     As String            '店舗新売価
+Private agstrM05DataStrAry() As String      'M05のデータ格納配列
+Private agM05Cnt As Long                    'M05の配列件数
 
 'メッセージ定数
 Private Const OpenErr = "でOPENエラーが発生しました"
@@ -1854,7 +1854,7 @@ On Error GoTo Error_Handler
         M05TenpoCd = Mid(agstrM05DataStrAry(M05Idx), 4, 4)            '店舗CD
         M05TekiyoFrom = Mid(agstrM05DataStrAry(M05Idx), 8, 8)         '適用開始日
         M05TekiyoFrom = Left(M05TekiyoFrom, 4) & "/" & Mid(M05TekiyoFrom, 5, 2) & "/" & Right(M05TekiyoFrom, 2)
-        M05TekiyoTo = Mid(agstrM05DataStrAry(M05Idx), 16, 8)           '適用終了日
+        M05TekiyoTo = Mid(agstrM05DataStrAry(M05Idx), 16, 8)          '適用終了日
         If M05TekiyoTo = "00000000" Then
             M05TekiyoTo = "99999999"
         End If
@@ -2358,16 +2358,127 @@ Private Function afGyosyaSyokuzaiTenpo() As Boolean
 '********************************************************************************
 Dim xTbl() As String
 Dim xRet As Boolean
+Dim xHenko As Boolean
 
     '初期化
     afGyosyaSyokuzaiTenpo = False
-
+    
         '業者企業食材_店舗毎マスタ存在チェック
         '　有：業者企業食材_店舗毎マスタ更新
         '　無：業者企業食材_店舗毎マスタ登録
-
+        dbSQL = "SELECT 業者適用開始日, 業者適用終了日, "
+        dbSQL = dbSQL & "業者新単価開始日, 業者本部旧売価, 業者本部新売価, 業者店舗旧売価, 業者店舗新売価. "
+        dbSQL = dbSQL & "業者店舗旧単価適用区分, 業者店舗新単価適用区分, "
+        dbSQL = dbSQL & "FROM M_業者企業食材 " & _
+        dbSQL = dbSQL & "WHERE 食材ID = " & agGyosyaSID & " AND 店舗CD = " & M05TenpoCd
+        xRet = cDaoSel2Mem(dbSQL, xTbl())
+        Select Case xRet
+            Case SQL_SUCCESS
+                
+                '業者＊＊の変更有無チェック
+                xHenko = True
+                If M01TankaFrom = xTbl(3, 0) And M01HOBaika = xTbl(4, 0) And M01HNBaika = xTbl(5, 0) And M01TOBaika = xTbl(6, 0) And M01TNBaika = xTbl(7, 0) Then
+                    If M03TenkTankbn = xTbl(8, 0) And M03TenSTankbn = xTbl(9, 0) Then
+                        xHenko = False
+                    End If
+                End If
+                
+                dbSQL = "UPDATE M_業者企業食材_店舗毎 "
+                dbSQL = dbSQL & " SET "
+                dbSQL = dbSQL & " 適用開始日 = '" & M05TekiyoFrom & "',"
+                dbSQL = dbSQL & " 適用終了日 = '" & M05TekiyoTo & "',"
+                dbSQL = dbSQL & " 業者適用開始日 = '" & M05TekiyoFrom & "',"
+                dbSQL = dbSQL & " 業者適用終了日 = '" & M05TekiyoTo & "',"
+                If xHenko = True
+                    dbSQL = dbSQL & " 業者新単価開始日 = '" & M01TankaFrom & "',"
+                    dbSQL = dbSQL & " 業者本部旧売価 = " & M01HOBaika & ","
+                    dbSQL = dbSQL & " 業者本部新売価 = " & M01HNBaika & ","
+                    dbSQL = dbSQL & " 業者店舗旧売価 = " & M01TOBaika & ","
+                    dbSQL = dbSQL & " 業者店舗新売価 = " & M01TNBaika & ","
+                    dbSQL = dbSQL & " 業者店舗旧単価適用区分 = " & M03TenKTanKbn & "," 
+                    dbSQL = dbSQL & " 業者店舗新単価適用区分 = " & M03TenSTanKbn & "," 
+                End If 
+                dbSQL = dbSQL & " 新単価開始日 = '" & M01TankaFrom & "',"
+                dbSQL = dbSQL & " 本部旧売価 = " & M01HOBaika & ","
+                dbSQL = dbSQL & " 本部新売価 = " & M01HNBaika & ","
+                dbSQL = dbSQL & " 店舗旧売価 = " & M01TOBaika & ","
+                dbSQL = dbSQL & " 店舗新売価 = " & M01TNBaika & ","
+                dbSQL = dbSQL & " 店舗旧単価適用区分 = " & M03TenKTanKbn & ","
+                dbSQL = dbSQL & " 店舗新単価適用区分 = " & M03TenSTanKbn & ","
+                dbSQL = dbSQL & " 企業反映ﾕｰｻﾞID = 'GNP010',"
+                dbSQL = dbSQL & " 企業反映日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "',"
+                adoConn.Execute dbSQL
+                If xHenko = True
+                    xRet = afUpdGyosyaSyokuzai
+                End If
+                
+            Case SQL_DATA_NONE
+                dbSQL = "Insert Into M_業者企業食材_店舗毎 "
+                dbSQL = dbSQL & "(食材ID, 店舗CD, "
+                dbSQL = dbSQL & "適用開始日, 適用終了日, 業者適用開始日, 業者適用終了日, "
+                dbSQL = dbSQL & "業者新単価開始日, 業者本部旧売価, 業者本部新売価, 業者店舗旧売価, 業者店舗新売価, "
+                dbSQL = dbSQL & "業者前回新単価開始日, 業者前回本部旧売価, 業者前回本部新売価, 業者前回店舗旧売価, 業者前回店舗新売価, "
+                dbSQL = dbSQL & "業者店舗旧単価適用区分, 業者店舗新単価適用区分, "
+                dbSQL = dbSQL & "新単価開始日, 本部旧売価, 本部新売価, 店舗旧売価, 店舗新売価, " "
+                dbSQL = dbSQL & "前回新単価開始日, 前回本部旧売価, 前回本部新売価, 前回店舗旧売価, 前回店舗新売価, "
+                dbSQL = dbSQL & "店舗旧単価適用区分, 店舗新単価適用区分, "
+                dbSQL = dbSQL & "登録ﾕｰｻﾞID, 登録日付, 修正ﾕｰｻﾞID, 修正日付, "
+                dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付, "
+                dbSQL = dbSQL & "Values("
+                dbSQL = dbSQL & agGyosyaSID & ",'" & M05TenpoCd & "',"
+                dbSQL = dbSQL & "'" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" 
+                dbSQL = dbSQL & "'" & M01TankaFrom & "'," & M01HOBaika & "," & M01HNBaika & "," & M01TOBaika & "," & M01TNBaika & ","
+                dbSQL = dbSQL & "'',0,0,0,0,"
+                dbSQL = dbSQL & "'" & M03TenKTanKbn & "," & M03TenSTanKbn & ","
+                dbSQL = dbSQL & "'" & M01TankaFrom & "'," & M01HOBaika & "," & M01HNBaika & "," & M01TOBaika & "," & M01TNBaika & ","
+                dbSQL = dbSQL & "'',0,0,0,0,"
+                dbSQL = dbSQL & "'" & M03TenKTanKbn & "," & M03TenSTanKbn & ","
+                dbSQL = dbSQL & ",null,null,null,null,"
+                dbSQL = dbSQL & "'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & ")"
+                adoConn.Execute dbSQL
+                xRet = afUpdGyosyaSyokuzai
+                
+            Case SQL_NG
+                adoConn.RollbackTrans
+                Call asErrorSet(dbErrDescription & "(" & agstrFileNm & ")")
+                Exit Function
+        End Select
+        
     '戻り値(正常)設定
     afGyosyaSyokuzaiTenpo = True
+    
+Exit Function
+
+End Function
+
+Private Function afUpdGyosyaSyokuzai() As Boolean
+'********************************************************************************
+'*  関数名　　: Private Function afUpdGyosyaSyokuzai() As Boolean
+'*  版数　　　: 001
+'*  機能概要　: 業者企業食材マスタ更新
+'*  引数　　　:
+'*  戻り値　　:
+'*  備考　　　:
+'*  更新履歴　: 2023/04/20 Ver 001 版数を001とする  by 山下
+'********************************************************************************
+
+    '初期化
+    afUpdGyosyaSyokuzai = False
+
+    'M_FTP企業管理_新の場合、更新する業者企業食材マスタ
+    dbSQL = "UPDATE M_業者企業食材 "
+    dbSQL = dbSQL & " SET "
+    dbSQL = dbSQL & " 業者新単価開始日 = '" & M01TankaFrom & "',"
+    dbSQL = dbSQL & " 業者本部旧売価 = " & M01HOBaika & ","
+    dbSQL = dbSQL & " 業者本部新売価 = " & M01HNBaika & ","
+    dbSQL = dbSQL & " 業者店舗旧売価 = " & M01TOBaika & ","
+    dbSQL = dbSQL & " 業者店舗新売価 = " & M01TNBaika & ","
+    dbSQL = dbSQL & " 業者店舗旧単価適用区分 = " & M03TenKTanKbn & "," 
+    dbSQL = dbSQL & " 業者店舗新単価適用区分 = " & M03TenSTanKbn & "," 
+    adoConn.Execute dbSQL
+    
+    '戻り値(正常)設定
+    afUpdGyosyaSyokuzai = True
     
 Exit Function
 
