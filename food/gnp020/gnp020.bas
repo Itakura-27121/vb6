@@ -14,9 +14,11 @@ Option Base 0
 Private Declare Sub Sleep Lib "Kernel32" _
      (ByVal DWMILLISECONDS As Long)
 
-Private agSyoriData() As String     '処理データ
+Private agSyoriData() As String        '処理データ（M_業者企業食材）
+Private afGetDataTenpogoto() As String '処理データ（M_業者企業食材_店舗毎）
 Private agCtrlData() As String      'M_ｺﾝﾄﾛｰﾙデータ
-Private agIdx As Long               'カウンタ
+Private agIdx As Long               'カウンタ（M_業者企業食材）
+Private agIdx2 As Long              'カウンタ（M_業者企業食材_店舗毎）
 Private agComCd As String           'APRICE:CD(INI)
 Private agPath As String            'APRICE:PATH(INI)
 Private agFreefile As Integer       'ファイル番号
@@ -175,15 +177,20 @@ On Error GoTo ErrorHandler
     dbErrDescription = "正常終了"   '初期化
 '    Call asErrorLog_text(0, "企業CD:" & agComCd, "Err_Gnp020")
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-    Call csPutLog("Main", "企業CD：" & agComCd, "gnp020", CInt(agLogFlg))
+    Call csPutLog("Main", "企業CD(引数)：" & agComCd, "gnp020", CInt(agLogFlg))
     
     xSql = "SELECT 企業CD,未承認FTPﾊﾟｽ,ｱﾝﾏｯﾁFTPﾊﾟｽ,出荷FTPﾊﾟｽ " & _
            "FROM M_FTP抽出企業管理 "
+    
     If agComCd = "-1" Then
         xSql = Xsql & " WHERE EXISTS ( SELECT 企業CD FROM M_FTP企業管理_新 WHERE M_FTP企業管理_新.企業CD = M_FTP抽出企業管理.企業CD )"
-    Else If agComCd <> "" Then
-        xSql = xSql & " WHERE 企業CD=" & agComCd
+    Else
+        xSql = xSql & " WHERE NOT EXISTS ( SELECT 企業CD FROM M_FTP企業管理_新 WHERE M_FTP企業管理_新.企業CD = M_FTP抽出企業管理.企業CD )"
+        If agComCd <> "" Then
+            xSql = xSql & " AND 企業CD=" & agComCd
+        End If
     End If
+    
     xResult = cDaoSel2Mem(xSql, xKigyoInfo())      'ﾃﾞｰﾀ取得（戻り値ｾｯﾄ）
     Select Case xResult
     Case SQL_DATA_NONE
@@ -337,6 +344,7 @@ Private Function afGetData() As Boolean
 '*  更新履歴　: 2002/11/15 Ver 001 版数を001とする  by 不老
 '*  　　　　　: 2005/08/24 Rev5.8.24 出力項目に単価適用区分、配送パターンCDを追加 by 安倍
 '*            : Rev 19.6.3 No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
+'*  　　　　　: Rev 23.04.20 V2A9-488トーホー様買掛システム（1次フェーズ）V2A9-633 by 田中
 '************************************************************************
 Dim xTempTbl() As String
 Dim xRetry As Integer
@@ -350,7 +358,7 @@ Dim xRetry As Integer
     xRetry = 0  'リトライ回数初期化
     
 SQLRetry:
-    dbRecCnt = 0
+    dbRecCntBase = 0
 
     '食材未承認データの取得
     dbSQL = "SELECT  ISNULL(M_業者企業食材.業者CD,0), M_業者企業食材.業者食材CD, ISNULL(M_業者企業食材.企業CD,0),"
@@ -381,6 +389,7 @@ SQLRetry:
     dbSQL = dbSQL & " ORDER BY M_業者企業食材.業者CD, M_業者企業食材.業者食材CD"
     Select Case cDaoSel2Mem(dbSQL, agSyoriData())
     Case SQL_SUCCESS
+        dbRecCntBase = dbRecCnt
     Case SQL_DATA_NONE
     Case SQL_NG
         If xRetry < 5 Then
@@ -408,6 +417,75 @@ ErrorHandler:
 
 End Function
 
+Private Function afGetDataTenpogoto() As Boolean
+'************************************************************************
+'*  関数名　　: Private Function afGetDataTenpogoto() As Boolean
+'*  版数　　　: 001
+'*  機能概要　: 食材未承認データ_店舗毎取得
+'*  引数　　　:
+'*  戻り値　　: True : 成功 ,False : 異常終了
+'*  備考　　　:
+'*  更新履歴　: 2023/04/20 Ver 001 版数を001とする  by 田中
+'************************************************************************
+Dim xTempTbl() As String
+Dim xRetry As Integer
+    
+    afGetDataTenpogoto = False
+    
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("afGetDataTenpogoto", "食材未承認ﾃﾞｰﾀ_店舗毎取得", "gnp020", CInt(agLogFlg))
+        
+    adoConn.CommandTimeout = 300
+    xRetry = 0  'リトライ回数初期化
+    
+SQLRetry:
+    dbRecCntTenpogoto = 0
+
+    dbSQL = "SELECT"
+    dbSQL = dbSQL & "  M_業者企業食材_店舗毎.店舗CD "
+    dbSQL = dbSQL & "  ,ISNULL(M_業者企業食材_店舗毎.業者適用開始日,0) "
+    dbSQL = dbSQL & "  ,ISNULL(M_業者企業食材_店舗毎.業者適用終了日,0) "
+    dbSQL = dbSQL & "  ,ISNULL(M_業者企業食材_店舗毎.業者新単価開始日,0) "
+    dbSQL = dbSQL & "  ,ISNULL(M_業者企業食材_店舗毎.業者本部旧売価,0) "
+    dbSQL = dbSQL & "  ,ISNULL(M_業者企業食材_店舗毎.業者本部新売価,0) "
+    dbSQL = dbSQL & "  ,ISNULL(M_業者企業食材_店舗毎.業者店舗旧売価,0) "
+    dbSQL = dbSQL & "  ,ISNULL(M_業者企業食材_店舗毎.業者店舗新売価,0) "
+    dbSQL = dbSQL & "FROM"
+    dbSQL = dbSQL & "  M_業者企業食材_店舗毎 "
+    dbSQL = dbSQL & "WHERE"
+    dbSQL = dbSQL & "  ISNULL(M_業者企業食材_店舗毎.企業反映日付,'0000/00/00') < ISNULL(M_業者企業食材_店舗毎.修正日付,M_業者企業食材_店舗毎.登録日付)) "
+    dbSQL = dbSQL & "  AND M_業者企業食材_店舗毎.食材ID = " & agSyoriData(31, agIdx)
+
+    Select Case cDaoSel2Mem(dbSQL, agTBADataTenpo())
+    Case SQL_SUCCESS
+      dbRecCntTenpogoto = dbRecCnt
+    Case SQL_DATA_NONE
+    Case SQL_NG
+        If xRetry < 5 Then
+            xRetry = xRetry + 1
+            DoEvents
+            Sleep 20000
+            'ﾛｸﾞ出力
+            Call csPutLog("afGetData", "食材未承認ﾃﾞｰﾀ_店舗毎取得　ﾘﾄﾗｲ【" & xRetry & "】 ｴﾗｰ【" & dbErrDescription & "】", "Err_gnp020")
+            GoTo SQLRetry
+        End If
+        Call asErrorSet(dbErrDescription)
+        Exit Function
+    End Select
+    
+    afGetDataTenpogoto = True
+    Exit Function
+
+ErrorHandler:
+    dbErrNumber = Err.Number
+    dbErrDescription = Replace(Err.Description, "'", "")
+    'ﾛｸﾞ出力
+    Call csPutLog("afGetDataTenpogoto", dbErrDescription, "Err_gnp020")
+    Call asErrorSet(Err.Description)
+    On Error GoTo 0
+
+End Function
+
 Private Function afMakeDat() As Boolean
 '************************************************************************
 '*  関数名　　: Private Function afMakeDat() As Boolean
@@ -417,12 +495,16 @@ Private Function afMakeDat() As Boolean
 '*  戻り値　　: True : 成功 ,False : 異常終了
 '*  備考　　　:
 '*  更新履歴　: 2002/11/15 Ver 001 版数を001とする  by 不老
+<<<<<<< HEAD
+'*  　　　　　: Rev 23.04.20 V2A9-488トーホー様買掛システム（1次フェーズ）V2A9-633 by 田中
+=======
 '*  　　　　　: Rev 23.04.20 V2A9-488 トーホー様買掛システム（1次フェーズ）V2A9-633 by 田中
+>>>>>>> 36647051190fd191b4047e03667609aefe21f393
 '************************************************************************
 Dim xDenpyoNo As Long
 
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-    Call csPutLog("afMakeDat", "食材未承認ﾃﾞｰﾀ出力　ｱﾝﾏｯﾁ件数【" & dbRecCnt & "件】", "gnp020", CInt(agLogFlg))
+    Call csPutLog("afMakeDat", "食材未承認ﾃﾞｰﾀ出力　ｱﾝﾏｯﾁ件数【" & dbRecCntBase & "件】", "gnp020", CInt(agLogFlg))
 
     '初期化
     afMakeDat = False
@@ -443,7 +525,7 @@ Dim xDenpyoNo As Long
     If afMakeFile_Head = False Then GoTo afMakeDat_Err
     
     '食材未承認データ件数分ループ
-    If dbRecCnt > 0 Then        '対象0件の場合は、ヘッダフッタのみ出力
+    If dbRecCntBase > 0 Then        '対象0件の場合は、ヘッダフッタのみ出力
         For agIdx = 0 To UBound(agSyoriData, 2)
             
             '食材未承認データ明細１出力
@@ -454,7 +536,22 @@ Dim xDenpyoNo As Long
             
             '食材未承認データ明細３出力
             If afMakeTxt_Meisai3 = False Then GoTo afMakeDat_Err
-        
+            
+            '食材未承認データ明細５抽出
+            If afGetDataTenpogoto Then 
+            
+                'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+                Call csPutLog("afMakeDat", "食材未承認ﾃﾞｰﾀ_店舗毎出力　ｱﾝﾏｯﾁ件数【" & dbRecCntTenpogoto & "件】", "gnp020", CInt(agLogFlg))
+                
+                If dbRecCntTenpogoto > 0 Then        '対象0件の場合は、出力しない。
+                    For agIdx2 = 0 To UBound(agTBADataTenpo, 2)
+                    
+                        '食材未承認データ明細５出力
+                        If afMakeTxt_Meisai5 = False Then GoTo afMakeDat_Err
+                        
+                    Next agIdx2  '食材未承認データ明細５件数分ループ
+                End If
+            Emd If
         Next agIdx  '食材未承認データ件数分ループ
     End If
         
