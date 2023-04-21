@@ -1976,7 +1976,7 @@ Dim xHenko As Boolean
         dbSQL = dbSQL & " 取扱開始日 = '" & xToriSYMD & "',"
         dbSQL = dbSQL & " 取扱終了日 = '" & M01ToriTo & "',"
         'M_FTP企業管理_新.企業CDの場合更新処理
-        If agSinKigyoCd <> "" Or xInsYMD = "" And xUpdYMD = "" Then
+        If agSinKigyoCd <> "" Or (xInsYMD = "" And xUpdYMD = "") Then
             dbSQL = dbSQL & " 業者新単価開始日 = '" & M01TankaFrom & "',"
             dbSQL = dbSQL & " 業者本部旧売価 = " & M01HOBaika & ","
             dbSQL = dbSQL & " 業者本部新売価 = " & M01HNBaika & ","
@@ -2394,7 +2394,7 @@ Dim xHenko As Boolean
                 dbSQL = dbSQL & " 適用終了日 = '" & M05TekiyoTo & "',"
                 dbSQL = dbSQL & " 業者適用開始日 = '" & M05TekiyoFrom & "',"
                 dbSQL = dbSQL & " 業者適用終了日 = '" & M05TekiyoTo & "',"
-                If agSinKigyoCd <> "" Or xInsYMD = "" And xUpdYMD = "" Then
+                If agSinKigyoCd <> "" Or (xInsYMD = "" And xUpdYMD = "") Then
                     dbSQL = dbSQL & " 業者新単価開始日 = '" & M01TankaFrom & "',"
                     dbSQL = dbSQL & " 業者本部旧売価 = " & M01HOBaika & ","
                     dbSQL = dbSQL & " 業者本部新売価 = " & M01HNBaika & ","
