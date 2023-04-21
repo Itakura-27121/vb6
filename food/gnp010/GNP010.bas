@@ -404,7 +404,7 @@ Private Function afChkAndKoushin() As Boolean
 '*  戻り値　　: True:成功        false:失敗
 '*  備考　　　:
 '*  更新履歴　: 2002/11/26 Ver 001 版数を001とする  by 不老
-'*  　　　　　: 2023/4/18  Ver 002 case05を追加する by 山下
+'*  　　　　　: 2023/04/18  Ver 002 case05を追加する by 山下
 '************************************************************************
 Dim xIdx As Integer             'ｶｳﾝﾀ
 Dim xDataSyubetu As String      'ﾃﾞｰﾀ種別
@@ -1638,7 +1638,7 @@ Private Function afChkM05(Idx As Integer) As Boolean
 '*  引数　　　: Idx:配列添え字
 '*  戻り値　　: True:成功        false:失敗
 '*  備考　　　:
-'*  更新履歴　: 2023/4/18 Ver 001 版数を001とする  by 山下
+'*  更新履歴　: 2023/04/18 Ver 001 版数を001とする  by 山下
 '********************************************************************************
 Dim xErr As Boolean
 Dim xStr As String
@@ -2365,7 +2365,7 @@ Private Function afGyosyaSyokuzaiTenpo() As Boolean
 '*  引数　　　:
 '*  戻り値　　:
 '*  備考　　　:
-'*  更新履歴　: 2023/4/19 Ver 001 版数を001とする by 山下
+'*  更新履歴　: 2023/04/19 Ver 001 版数を001とする by 山下
 '********************************************************************************
 Dim xTbl() As String
 Dim xRet As Boolean
