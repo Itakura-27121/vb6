@@ -163,16 +163,24 @@ On Error GoTo Main_End
     'M_FTP企業管理情報取得
     dbSQL = "SELECT FTPパス, メールアドレス " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & agIniApriceComcd
-    If cDaoSel2Mem(dbSQL, xTemp()) <> SQL_SUCCESS Then
+    If cDaoSel2Mem(dbSQL, xTemp()) = SQL_NG Then
+        dbErrDescription = "コントロールマスタの取得に失敗しました。" & dbErrDescription
+        Call asErrorSet(dbErrDescription)
+        GoTo Main_End
+    Else If cDaoSel2Mem(dbSQL, xTemp()) = SQL_DATA_NONE Then
         'M_FTP企業管理_新情報取得
         dbSQL = "SELECT FTPパス, メールアドレス " & _
                 "FROM M_FTP企業管理_新 WHERE 企業CD = " & agIniApriceComcd
-        If cDaoSel2Mem(dbSQL, xTemp()) <> SQL_SUCCESS Then
+        If cDaoSel2Mem(dbSQL, xTemp()) = SQL_NG Then
             dbErrDescription = "コントロールマスタの取得に失敗しました。" & dbErrDescription
             Call asErrorSet(dbErrDescription)
             GoTo Main_End
+        Else If cDaoSel2Mem(dbSQL, xTemp()) = SQL_DATA_NONE Then
+            dbErrDescription = "M_FTP企業管理、M_FTP企業管理_新のデータがありません" & dbErrDescription
+            Call asErrorSet(dbErrDescription)
+            GoTo Main_End
         Else
-            agSinKigyoCd = agagIniApriceComcd
+            agSinKigyoCd = agIniApriceComcd
         End If
     End If
 
