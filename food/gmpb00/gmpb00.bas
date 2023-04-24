@@ -626,11 +626,13 @@ Private Function afMakeDat(ByVal pIdx As Integer) As Boolean
             '明細５出力
             If afMakeTXT_MEISAI5 = False Then GoTo Error_Proc
             '明細６データ抽出
-            If afGetDataMesai6(apSyoriData(57, apIdx)) = False Then Exit Function
-            'ToDo:明細６データのループ処理作成
-            'ToDo:afGetDataMesai6のエラー処理
-            'ToDo:明細６データの出力処理
+            If afGetDataMesai6(apSyoriData(57, apIdx)) = False Then GoTo Error_Proc
             
+            '明細６データ（店舗毎食材）件数分ループ
+            For apMesai6DataCnt = 0 To UBound(apMesai6Data, 2)
+                    '明細６出力
+                If afMakeTXT_MEISAI6 = False Then GoTo Error_Proc
+            Next
         Next
     End If
         
@@ -1018,6 +1020,53 @@ ErrorHandler:
     Call csPutLog("afMakeTXT_MEISAI5", dbErrDescription, "Err_gmpb00")
     On Error GoTo 0
 End Function
+
+Private Function afMakeTXT_MEISAI6() As Boolean
+'************************************************************************
+'*  関数名　　: Private Function afMakeTXT_MEISAI6() As Boolean
+'*  版数　　　: 001
+'*  機能概要　: 食材ﾃﾞｰﾀ明細６出力
+'*  引数　　　:
+'*  戻り値　　: True : 成功 ,False : 異常終了
+'*  備考　　　:
+'*  更新履歴　: Rev 23.4.24 Ver 001 版数を001とする by 田中
+'************************************************************************
+    Dim TxtMeisai6 As TXT_MEISAI6
+    Dim xFilelength As Long
+    Dim xStr As String
+
+    On Error GoTo ErrorHandler
+
+    afMakeTXT_MEISAI6 = False
+    
+    ' 出力データを構造体に設定
+    With TxtMeisai6
+        .Kubun = "M"
+        .Syubetu = "06"
+        .TenpoCd = Format(apMesai6Data(0, apIdx), "0000")
+        .TekiyoSDay = Format(Replace(apMesai6Data(1, apIdx), "/", ""), "00000000")
+        .TekiyoEDay = Format(Replace(apMesai6Data(2, apIdx), "/", ""), "00000000")
+        .NTankaSDay = Format(Replace(apMesai6Data(3, apIdx), "/", ""), "00000000")
+        .HonbuOBaika = Format(CCur(apMesai6Data(4, apIdx)) * 100, "000000000")
+        .HonbuNBaika = Format(CCur(apMesai6Data(5, apIdx)) * 100, "000000000")
+        .TenpoOBaika = Format(CCur(apMesai6Data(6, apIdx)) * 100, "000000000")
+        .TenpoNBaika = Format(CCur(apMesai6Data(7, apIdx)) * 100, "000000000")
+        .Bikou = Space(61) & Chr(13) & Chr(10)
+    End With
+    
+    xFilelength = LOF(apFreeFile)
+    Put apFreeFile, xFilelength + 1, TxtMeisai6
+    
+    afMakeTXT_MEISAI6 = True
+    Exit Function
+
+ErrorHandler:
+    
+    dbErrDescription = Replace(Err.Description, "'", "")
+    Call csPutLog("afMakeTXT_MEISAI6", dbErrDescription, "Err_gmpb00")
+    On Error GoTo 0
+End Function
+
 
 Private Function afRenameFile() As Boolean
 '************************************************************************
