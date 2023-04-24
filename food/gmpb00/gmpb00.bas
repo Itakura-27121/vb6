@@ -8,6 +8,7 @@ Attribute VB_Name = "gmpb00"
 '* 更新履歴    : 2005/08/19 Rev5.8.19 ファイルフォーマット変更(単価適用区分、配送パターンCD)に対応 by 安倍
 '* 更新履歴    : Rev 19.4.5 No.18_015 軽減税率対応(s-57)  by 藤本
 '* 更新履歴    : Rev 20.8.3 【保守対応】No.178 FTP食材アンマッチデータ抽出の条件を変更(s-967) by 吉村み
+'* 更新履歴    : Rev 23.4.24 V2A9-488トーホー様買掛システム（1次フェーズ）by 田中
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -138,6 +139,21 @@ Private Type TXT_MEISAI5
     NewTaxKubunStartDate  As String * 8  '新消費税区分開始日
     NewTaxKubun As String * 1       '新消費税区分
     Bikou       As String * 30          '備考(改行ｺｰﾄﾞ2Byte含む)
+End Type
+
+'FTPﾃﾞｰﾀ明細６構造体
+Private Type TXT_MEISAI6
+    Kubun        As String * 1       'ﾚｺｰﾄﾞ区分
+    Syubetu      As String * 2       'ﾃﾞｰﾀ種別
+    TenpoCd      As String * 4       '店舗CD
+    TekiyoSDay   As String * 8       '適用開始日
+    TekiyoEDay   As String * 8       '適用終了日
+    NTankaSDay   As String * 8       '新単価開始日
+    HonbuOBaika  As String * 9       '本部旧売価
+    HonbuNBaika  As String * 9       '本部新売価
+    TenpoOBaika  As String * 9       '店舗旧売価
+    TenpoNBaika  As String * 9       '店舗新売価
+    Bikou        As String * 61      '備考(改行ｺｰﾄﾞ2Byte含む)
 End Type
 
 Private agLogFlg As String          'ﾛｸﾞ出力判定
@@ -392,6 +408,7 @@ Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, N
     dbSQL = dbSQL & ", M_業者企業食材.業者新消費税区分 "
     dbSQL = dbSQL & ", CASE WHEN ISNULL(M_業者企業食材.新消費税区分開始日, '') = '' THEN '9999/99/99' ELSE M_業者企業食材.新消費税区分開始日 END "
     dbSQL = dbSQL & ", M_業者企業食材.新消費税区分 "
+    dbSQL = dbSQL & ", M_業者企業食材.食材ID "
     dbSQL = dbSQL & " FROM M_業者企業食材"
     dbSQL = dbSQL & " LEFT JOIN M_企業食材"
     dbSQL = dbSQL & "   ON M_業者企業食材.企業CD = M_企業食材.企業CD"
@@ -419,7 +436,8 @@ Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, N
     dbSQL = dbSQL & "   ON M_業者企業食材.企業CD = M_企業仕入先.企業CD"
     dbSQL = dbSQL & "  AND M_業者企業食材.業者CD = M_企業仕入先.仕入先CD"
     dbSQL = dbSQL & " WHERE M_業者企業食材.業者CD = " & apShiireCd
-    dbSQL = dbSQL & "   AND (M_業者企業食材.企業反映日付 < CASE WHEN M_業者企業食材.修正日付 IS NULL THEN M_業者企業食材.登録日付 ELSE M_業者企業食材.修正日付 END"
+    dbSQL = dbSQL & "   AND (( "
+    dbSQL = dbSQL & "  ( M_業者企業食材.企業反映日付 < CASE WHEN M_業者企業食材.修正日付 IS NULL THEN M_業者企業食材.登録日付 ELSE M_業者企業食材.修正日付 END"
     dbSQL = dbSQL & "    OR  M_業者企業食材.企業反映日付 IS NULL"
     dbSQL = dbSQL & "    OR  M_業者企業食材.新単価開始日 <> M_業者企業食材.業者新単価開始日"
     dbSQL = dbSQL & "    OR  M_業者企業食材.本部旧売価 <> M_業者企業食材.業者本部旧売価"
@@ -448,6 +466,33 @@ Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, N
     dbSQL = dbSQL & "      OR ISNULL(M_業者企業食材.修正日付, '')     > '" & xLatestUpdateLimit & "'"
     dbSQL = dbSQL & "      OR ISNULL(M_業者企業食材.登録日付, '')     > '" & xLatestUpdateLimit & "'"
     dbSQL = dbSQL & "    ) "
+    dbSQL = dbSQL & "   ) "
+    dbSQL = dbSQL & "   ) "
+    dbSQL = dbSQL & "   OR EXISTS ( "
+    dbSQL = dbSQL & "     SELECT "
+    dbSQL = dbSQL & "       食材ID "
+    dbSQL = dbSQL & "     FROM "
+    dbSQL = dbSQL & "       M_業者企業食材_店舗毎 "
+    dbSQL = dbSQL & "     WHERE "
+    dbSQL = dbSQL & "       ( "
+    dbSQL = dbSQL & "         業者適用開始日 <> 適用開始日 "
+    dbSQL = dbSQL & "         OR 業者適用終了日 <> 適用終了日 "
+    dbSQL = dbSQL & "         OR 業者新単価開始日 <> 新単価開始日 "
+    dbSQL = dbSQL & "         OR 業者本部旧売価 <> 本部旧売価 "
+    dbSQL = dbSQL & "         OR 業者本部新売価 <> 本部新売価 "
+    dbSQL = dbSQL & "         OR 業者店舗旧売価 <> 店舗旧売価 "
+    dbSQL = dbSQL & "         OR 業者店舗新売価 <> 店舗新売価 "
+    dbSQL = dbSQL & "         OR 業者店舗旧単価適用区分 <> 店舗旧単価適用区分 "
+    dbSQL = dbSQL & "         OR 業者店舗新単価適用区分 <> 店舗新単価適用区分 "
+    dbSQL = dbSQL & "       ) "
+    dbSQL = dbSQL & "       AND ( "
+    dbSQL = dbSQL & "            ISNULL(登録日付, '')     > '" & xLatestUpdateLimit & "'"
+    dbSQL = dbSQL & "         OR ISNULL(修正日付, '')     > '" & xLatestUpdateLimit & "'"
+    dbSQL = dbSQL & "         OR ISNULL(企業反映日付, '') > '" & xLatestUpdateLimit & "'"
+    dbSQL = dbSQL & "       ) "
+    dbSQL = dbSQL & "       AND "
+    dbSQL = dbSQL & "         M_業者企業食材.食材ID = M_業者企業食材_店舗毎.食材ID "
+    dbSQL = dbSQL & "   ) ) "
     dbSQL = dbSQL & " ORDER BY M_業者企業食材.企業CD, M_業者企業食材.業者食材CD"
     Select Case cDaoSel2Mem(dbSQL, apSyoriData())
     Case SQL_NG
@@ -462,6 +507,76 @@ Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, N
     End Select
     
     afGetData = True
+
+End Function
+
+Private Function afGetDataMesai6( apSyokuzaiId As Long ) As Boolean
+'************************************************************************
+'*  関数名　　: Private Function afGetDataMeisai6() As Boolean
+'*  版数　　　: 001
+'*  機能概要　: 食材ｱﾝﾏｯﾁﾃﾞｰﾀ取得
+'*  引数　　　:
+'*  戻り値　　: True : 成功 ,False : 異常終了
+'*  備考　　　:
+'*  更新履歴　: 2004/08/19 Ver 001 版数を001とする  by 山村
+'*            : 2005/08/19 Rev5.8.19 ファイルフォーマット変更対応 by 安倍
+'*            : Rev 19.4.5 No.18_015 軽減税率対応(s-57)  by 藤本
+'*            : Rev 20.8.3 【保守対応】No.178 FTP食材アンマッチデータ抽出の条件を変更(s-967) by 吉村み
+'************************************************************************
+Dim xTempTbl() As String
+'システム日付より半年前の日時を取得
+Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, Now), "yyyy/MM/dd hh:mm:ss")
+
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("afGetDataMeisai6", "店舗毎食材（" & apSyokuzaiId & "）ｱﾝﾏｯﾁﾃﾞｰﾀ取得", "gmpb00", CInt(agLogFlg))
+    
+    afGetDataMesai6 = False
+    
+    adoConn.CommandTimeout = 120
+
+    '食材未承認ﾃﾞｰﾀの取得
+    dbSQL = dbSQL & "SELECT "
+    dbSQL = dbSQL & "  M_業者企業食材_店舗毎.店舗CD "
+    dbSQL = dbSQL & "  , M_業者企業食材_店舗毎.適用開始日 "
+    dbSQL = dbSQL & "  , M_業者企業食材_店舗毎.適用終了日 "
+    dbSQL = dbSQL & "  , M_業者企業食材_店舗毎.新単価開始日 "
+    dbSQL = dbSQL & "  , M_業者企業食材_店舗毎.本部旧売価 "
+    dbSQL = dbSQL & "  , M_業者企業食材_店舗毎.本部新売価 "
+    dbSQL = dbSQL & "  , M_業者企業食材_店舗毎.店舗旧売価 "
+    dbSQL = dbSQL & "  , M_業者企業食材_店舗毎.店舗新売価 "
+    dbSQL = dbSQL & "FROM "
+    dbSQL = dbSQL & "  M_業者企業食材_店舗毎 "
+    dbSQL = dbSQL & "WHERE "
+    dbSQL = dbSQL & "  M_業者企業食材_店舗毎.食材ID = " & apSyokuzaiId & " "
+    dbSQL = dbSQL & "  AND ( "
+    dbSQL = dbSQL & "    M_業者企業食材_店舗毎.業者適用開始日 <> M_業者企業食材_店舗毎.適用開始日 "
+    dbSQL = dbSQL & "    OR M_業者企業食材_店舗毎.業者適用終了日 <> M_業者企業食材_店舗毎.適用終了日 "
+    dbSQL = dbSQL & "    OR M_業者企業食材_店舗毎.業者新単価開始日 <> M_業者企業食材_店舗毎.新単価開始日 "
+    dbSQL = dbSQL & "    OR M_業者企業食材_店舗毎.業者本部旧売価 <> M_業者企業食材_店舗毎.本部旧売価 "
+    dbSQL = dbSQL & "    OR M_業者企業食材_店舗毎.業者本部新売価 <> M_業者企業食材_店舗毎.本部新売価 "
+    dbSQL = dbSQL & "    OR M_業者企業食材_店舗毎.業者店舗旧売価 <> M_業者企業食材_店舗毎.店舗旧売価 "
+    dbSQL = dbSQL & "    OR M_業者企業食材_店舗毎.業者店舗新売価 <> M_業者企業食材_店舗毎.店舗新売価 "
+    dbSQL = dbSQL & "    OR M_業者企業食材_店舗毎.業者店舗旧単価適用区分 <> M_業者企業食材_店舗毎.店舗旧単価適用区分 "
+    dbSQL = dbSQL & "    OR M_業者企業食材_店舗毎.業者店舗新単価適用区分 <> M_業者企業食材_店舗毎.店舗新単価適用区分 "
+    dbSQL = dbSQL & "  ) "
+    dbSQL = dbSQL & "  AND ( "
+    dbSQL = dbSQL & "       ISNULL(M_業者企業食材_店舗毎.登録日付, '')     > '" & xLatestUpdateLimit & "' "
+    dbSQL = dbSQL & "    OR ISNULL(M_業者企業食材_店舗毎.修正日付, '')     > '" & xLatestUpdateLimit & "' "
+    dbSQL = dbSQL & "    OR ISNULL(M_業者企業食材_店舗毎.企業反映日付, '') > '" & xLatestUpdateLimit & "' "
+    dbSQL = dbSQL & "  ) "
+    dbSQL = dbSQL & "ORDER BY M_業者企業食材_店舗毎.店舗CD "
+    Select Case cDaoSel2Mem(dbSQL, apMesai6Data())
+    Case SQL_NG
+        Call asErrorSet(Replace(dbErrDescription, "'", ""))
+        Call csPutLog("afGetDataMeisai6", dbErrDescription, "Err_gmpb00")
+        Exit Function
+    Case SQL_SUCCESS
+        apMesai6DataCnt = UBound(apMesai6Data, 2) + 1
+    Case Else
+        apMesai6DataCnt = 0
+    End Select
+    
+    afGetDataMesai6 = True
 
 End Function
 
@@ -510,6 +625,12 @@ Private Function afMakeDat(ByVal pIdx As Integer) As Boolean
             If afMakeTXT_MEISAI4 = False Then GoTo Error_Proc
             '明細５出力
             If afMakeTXT_MEISAI5 = False Then GoTo Error_Proc
+            '明細６データ抽出
+            If afGetDataMesai6(apSyoriData(57, apIdx)) = False Then Exit Function
+            'ToDo:明細６データのループ処理作成
+            'ToDo:afGetDataMesai6のエラー処理
+            'ToDo:明細６データの出力処理
+            
         Next
     End If
         
