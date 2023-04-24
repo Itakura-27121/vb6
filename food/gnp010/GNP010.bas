@@ -97,6 +97,9 @@ Private M05HOBaika     As String            '本部旧売価
 Private M05HNBaika     As String            '本部新売価
 Private M05TOBaika     As String            '店舗旧売価
 Private M05TNBaika     As String            '店舗新売価
+Private agstrM05DataStrAry() As String      'M05のデータ格納配列
+Private agM05Cnt As Long                    'M05の配列件数
+private agSinKigyoCd  As String            'M_FTP企業管理_新の企業CD
 
 'メッセージ定数
 Private Const OpenErr = "でOPENエラーが発生しました"
@@ -161,9 +164,16 @@ On Error GoTo Main_End
     dbSQL = "SELECT FTPパス, メールアドレス " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & agIniApriceComcd
     If cDaoSel2Mem(dbSQL, xTemp()) <> SQL_SUCCESS Then
-        dbErrDescription = "コントロールマスタの取得に失敗しました。" & dbErrDescription
-        Call asErrorSet(dbErrDescription)
-        GoTo Main_End
+        'M_FTP企業管理_新情報取得
+        dbSQL = "SELECT FTPパス, メールアドレス " & _
+                "FROM M_FTP企業管理_新 WHERE 企業CD = " & agIniApriceComcd
+        If cDaoSel2Mem(dbSQL, xTemp()) <> SQL_SUCCESS Then
+            dbErrDescription = "コントロールマスタの取得に失敗しました。" & dbErrDescription
+            Call asErrorSet(dbErrDescription)
+            GoTo Main_End
+        Else
+            agSinKigyoCd = agagIniApriceComcd
+        End If
     End If
 
     agIniApricePath = xTemp(0, 0)       'FTPパス
@@ -394,7 +404,7 @@ Private Function afChkAndKoushin() As Boolean
 '*  戻り値　　: True:成功        false:失敗
 '*  備考　　　:
 '*  更新履歴　: 2002/11/26 Ver 001 版数を001とする  by 不老
-'*  　　　　　: 2023/4/18  Ver 002 case05を追加する by 山下
+'*  　　　　　: 2023/04/18  Ver 002 case05を追加する by 山下
 '************************************************************************
 Dim xIdx As Integer             'ｶｳﾝﾀ
 Dim xDataSyubetu As String      'ﾃﾞｰﾀ種別
@@ -462,6 +472,9 @@ On Error GoTo Err_Handler
                 '店舗コード配列初期化
                 agATenpoCnt = 0
                 Erase M04TenpoCd
+                'M05の配列初期化
+                agM05Cnt = 0
+                Erase agstrM05DataStrAry
             Case "M02"
                 'レコード(M02)チェック
                 If xFlg = True Then
@@ -1625,43 +1638,51 @@ Private Function afChkM05(Idx As Integer) As Boolean
 '*  引数　　　: Idx:配列添え字
 '*  戻り値　　: True:成功        false:失敗
 '*  備考　　　:
-'*  更新履歴　: 2023/4/18 Ver 001 版数を001とする  by 山下
+'*  更新履歴　: 2023/04/18 Ver 001 版数を001とする  by 山下
 '********************************************************************************
 Dim xErr As Boolean
 Dim xStr As String
+Dim xTenpoCd As String      '店舗CD
+Dim xTekiyoFrom As String   '適用開始日
+Dim xTekiyoTo As String     '適用終了日
+Dim xTankaFrom As String    '新単価開始日
+Dim xHOBaika As String      '本部旧売価
+Dim xHNBaika As String      '本部新売価
+Dim xTOBaika As String      '店舗旧売価
+Dim xTNBaika As String      '店舗新売価
 
 On Error GoTo Error_Handler
 
     '初期化
     afChkM05 = False
     xErr = False
-
-    M05TenpoCd = Mid(agstrDataStrAry(Idx), 4, 4)            '店舗CD
-    M05TekiyoFrom = Mid(agstrDataStrAry(Idx), 8, 8)         '適用開始日
-    M05TekiyoFrom = Left(M05TekiyoFrom, 4) & "/" & Mid(M05TekiyoFrom, 5, 2) & "/" & Right(M05TekiyoFrom, 2)
-    M05TekiyoTo = Mid(agstrDataStrAry(Idx), 16, 8)           '適用終了日
-    If M05TekiyoTo = "00000000" Then
-        M05TekiyoTo = "99999999"
+    
+    xTenpoCd = Mid(agstrDataStrAry(Idx), 4, 4)            '店舗CD
+    xTekiyoFrom = Mid(agstrDataStrAry(Idx), 8, 8)         '適用開始日
+    xTekiyoFrom = Left(xTekiyoFrom, 4) & "/" & Mid(xTekiyoFrom, 5, 2) & "/" & Right(xTekiyoFrom, 2)
+    xTekiyoTo = Mid(agstrDataStrAry(Idx), 16, 8)           '適用終了日
+    If xTekiyoTo = "00000000" Then
+        xTekiyoTo = "99999999"
     End If
-    M05TekiyoTo = Left(M05TekiyoTo, 4) & "/" & Mid(M05TekiyoTo, 5, 2) & "/" & Right(M05TekiyoTo, 2)
-    M05TankaFrom = Mid(agstrDataStrAry(Idx), 24, 8)        '新単価開始日
-    M05TankaFrom = Left(M05TankaFrom, 4) & "/" & Mid(M05TankaFrom, 5, 2) & "/" & Right(M05TankaFrom, 2)
-    M05HOBaika = Mid(agstrDataStrAry(Idx), 32, 9)          '本部旧売価
-    M05HNBaika = Mid(agstrDataStrAry(Idx), 41, 9)          '本部新売価
-    M05TOBaika = Mid(agstrDataStrAry(Idx), 50, 9)          '店舗旧売価
-    M05TNBaika = Mid(agstrDataStrAry(Idx), 59, 9)          '店舗新売価
-
+    xTekiyoTo = Left(xTekiyoTo, 4) & "/" & Mid(xTekiyoTo, 5, 2) & "/" & Right(xTekiyoTo, 2)
+    xTankaFrom = Mid(agstrDataStrAry(Idx), 24, 8)        '新単価開始日
+    xTankaFrom = Left(xTankaFrom, 4) & "/" & Mid(xTankaFrom, 5, 2) & "/" & Right(xTankaFrom, 2)
+    xHOBaika = Mid(agstrDataStrAry(Idx), 32, 9)          '本部旧売価
+    xHNBaika = Mid(agstrDataStrAry(Idx), 41, 9)          '本部新売価
+    xTOBaika = Mid(agstrDataStrAry(Idx), 50, 9)          '店舗旧売価
+    xTNBaika = Mid(agstrDataStrAry(Idx), 59, 9)          '店舗新売価
+    
     '店舗CD = NULL, "0000"は処理対象外
-    If M05TenpoCd <> "" And M05TenpoCd <> "0000" Then
-        If IsNumeric(M05TenpoCd) = False Then
-            Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & "),店舗CD(" & M05TenpoCd & ")『店舗CD』" & FieldErr2)
+    If xTenpoCd <> "" And xTenpoCd <> "0000" Then
+        If IsNumeric(xTenpoCd) = False Then
+            Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & "),店舗CD(" & xTenpoCd & ")『店舗CD』" & FieldErr2)
             xErr = True
             If agErrCnt > 99 Then
                 Exit Function
             End If
         Else
-            If Not (cDaoGetData("M_店舗", "店舗CD", "企業CD = " & M01KigyoCd & " AND 店舗CD = " & M05TenpoCd, xStr)) Then
-                Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & "),店舗CD(" & M05TenpoCd & ")『店舗CD』" & FieldErr4)
+            If Not (cDaoGetData("M_店舗", "店舗CD", "企業CD = " & M01KigyoCd & " AND 店舗CD = " & xTenpoCd, xStr)) Then
+                Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & "),店舗CD(" & xTenpoCd & ")『店舗CD』" & FieldErr4)
                 xErr = True
                 If agErrCnt > 99 Then
                     Exit Function
@@ -1669,10 +1690,10 @@ On Error GoTo Error_Handler
             End If
         End If
     End if
-
+    
     '適用開始日チェック
-    If M05TekiyoFrom <> "9999/99/99" Then
-        If IsDate(M05TekiyoFrom) = False Then
+    If xTekiyoFrom <> "9999/99/99" Then
+        If IsDate(xTekiyoFrom) = False Then
             Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & ")『適用開始日』" & FieldErr3)
             xErr = True
             If agErrCnt > 99 Then
@@ -1680,10 +1701,10 @@ On Error GoTo Error_Handler
             End If
         End If
     End If
-
+    
     '適用終了日チェック
-    If M05TekiyoTo <> "9999/99/99" Then
-        If IsDate(M05TekiyoTo) = False Then
+    If xTekiyoTo <> "9999/99/99" Then
+        If IsDate(xTekiyoTo) = False Then
             Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & ")『適用終了日』" & FieldErr3)
             xErr = True
             If agErrCnt > 99 Then
@@ -1691,17 +1712,17 @@ On Error GoTo Error_Handler
             End If
         End If
     End If
-    If M05TekiyoFrom > M05TekiyoTo Then
+    If xTekiyoFrom > xTekiyoTo Then
         Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & ")『適用開始日＞終了日』" & FieldErr3)
         xErr = True
         If agErrCnt > 99 Then
             Exit Function
         End If
     End If
-
+    
     '新単価開始日チェック
-    If M05TankaFrom <> "9999/99/99" And M05TankaFrom <> "0000/00/00" Then
-        If IsDate(M05TankaFrom) = False Then
+    If xTankaFrom <> "9999/99/99" And xTankaFrom <> "0000/00/00" Then
+        If IsDate(xTankaFrom) = False Then
             Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & ")『新単価開始日』" & FieldErr3)
             xErr = True
             If agErrCnt > 99 Then
@@ -1709,58 +1730,63 @@ On Error GoTo Error_Handler
             End If
         End If
     End If
-
+    
     '本部旧売価チェック
-    If IsNumeric(M05HOBaika) = False Then
+    If IsNumeric(xHOBaika) = False Then
         Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & ")『本部旧売価』" & FieldErr2)
         xErr = True
         If agErrCnt > 99 Then
             Exit Function
         End If
     Else
-        M05HOBaika = CCur(M05HOBaika) / 100
+        xHOBaika = CCur(xHOBaika) / 100
     End If
-
+    
     '本部新売価チェック
-    If IsNumeric(M05HNBaika) = False Then
+    If IsNumeric(xHNBaika) = False Then
         Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & ")『本部新売価』" & FieldErr2)
         xErr = True
         If agErrCnt > 99 Then
             Exit Function
         End If
     Else
-        M05HNBaika = CCur(M05HNBaika) / 100
+        xHNBaika = CCur(xHNBaika) / 100
     End If
-
+    
     '店舗旧売価チェック
-    If IsNumeric(M05TOBaika) = False Then
+    If IsNumeric(xTOBaika) = False Then
         Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & ")『店舗旧売価』" & FieldErr2)
         xErr = True
         If agErrCnt > 99 Then
             Exit Function
         End If
     Else
-        M05TOBaika = CCur(M05TOBaika) / 100
+        xTOBaika = CCur(xTOBaika) / 100
     End If
-
+    
     '店舗新売価チェック
-    If IsNumeric(M05TNBaika) = False Then
+    If IsNumeric(xTNBaika) = False Then
         Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & ")『店舗新売価』" & FieldErr2)
         xErr = True
         If agErrCnt > 99 Then
             Exit Function
         End If
     Else
-        M05TNBaika = CCur(M05TNBaika) / 100
+        xTNBaika = CCur(xTNBaika) / 100
     End If
-
+    
+    'M05を配列に格納
+    ReDim Preserve agstrM05DataStrAry(agM05Cnt)
+    agstrM05DataStrAry(agM05Cnt) = agstrDataStrAry(Idx)
+    agM05Cnt = agM05Cnt + 1
+    
     '戻り値(正常)設定
     If xErr = False Then
         afChkM05 = True
     End If
-
+    
     Exit Function
-
+    
 Error_Handler:
     
     Call csPutLog("afChkM05", Err.Description, "Err_gnp010")
@@ -1777,10 +1803,12 @@ Private Function afData() As Boolean
 '*  戻り値　　:
 '*  備考　　　:
 '*  更新履歴　: 2002/11/27 Ver 001 版数を001とする  by 不老
+'*  　　　　　: 2023/04/20 Ver 002 業者企業食材_店舗毎マスタ登録更新処理追加
 '********************************************************************************
 Dim xIdx As Long
 Dim xTbl() As String
 Dim xRet As Boolean
+Dim xM05Idx As Long
 
 On Error GoTo Error_Handler
 
@@ -1829,6 +1857,29 @@ On Error GoTo Error_Handler
         End Select
     Next xIdx
     
+    'データ配列(M05)分繰り返し
+    For M05Idx = 0 To agM05Cnt -1
+    
+        M05TenpoCd = Mid(agstrM05DataStrAry(M05Idx), 4, 4)            '店舗CD
+        M05TekiyoFrom = Mid(agstrM05DataStrAry(M05Idx), 8, 8)         '適用開始日
+        M05TekiyoFrom = Left(M05TekiyoFrom, 4) & "/" & Mid(M05TekiyoFrom, 5, 2) & "/" & Right(M05TekiyoFrom, 2)
+        M05TekiyoTo = Mid(agstrM05DataStrAry(M05Idx), 16, 8)          '適用終了日
+        If M05TekiyoTo = "00000000" Then
+            M05TekiyoTo = "99999999"
+        End If
+        M05TekiyoTo = Left(M05TekiyoTo, 4) & "/" & Mid(M05TekiyoTo, 5, 2) & "/" & Right(M05TekiyoTo, 2)
+        M05TankaFrom = Mid(agstrM05DataStrAry(M05Idx), 24, 8)        '新単価開始日
+        M05TankaFrom = Left(M05TankaFrom, 4) & "/" & Mid(M05TankaFrom, 5, 2) & "/" & Right(M05TankaFrom, 2)
+        M05HOBaika = Mid(agstrM05DataStrAry(M05Idx), 32, 9)          '本部旧売価
+        M05HNBaika = Mid(agstrM05DataStrAry(M05Idx), 41, 9)          '本部新売価
+        M05TOBaika = Mid(agstrM05DataStrAry(M05Idx), 50, 9)          '店舗旧売価
+        M05TNBaika = Mid(agstrM05DataStrAry(M05Idx), 59, 9)          '店舗新売価
+        
+        '業者企業食材_店舗毎マスタ登録更新
+        xRet = afGyosyaSyokuzaiTenpo
+    
+    Next xM05Idx
+    
     'コミット
     adoConn.CommitTrans
     
@@ -1862,6 +1913,7 @@ Private Function afGyosyaSyokuzai() As Boolean
 '*  　　　　　: 2005/08/26 Ver 002 配送パターン・店舗単価区分対応  by toho大森
 '*  　　　　　: 2005/09/22 Ver 003 確認後は配送ﾊﾟﾀｰﾝCDを更新しない  by toho大森
 '*            : Rev 19.5.31 No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
+'*            : 2023/04/21 Ver 004 M_FTP企業管理_新.企業CDの場合更新処理 by 山下
 '********************************************************************************
 Dim xTbl() As String
 Dim xRet As Boolean
@@ -1923,7 +1975,8 @@ Dim xHenko As Boolean
         dbSQL = dbSQL & " 規格ｶﾅ名称 = '" & M02KikakuNmk & "',"
         dbSQL = dbSQL & " 取扱開始日 = '" & xToriSYMD & "',"
         dbSQL = dbSQL & " 取扱終了日 = '" & M01ToriTo & "',"
-        If xInsYMD = "" And xUpdYMD = "" Then
+        'M_FTP企業管理_新.企業CDの場合更新処理
+        If agSinKigyoCd <> "" Or (xInsYMD = "" And xUpdYMD = "") Then
             dbSQL = dbSQL & " 業者新単価開始日 = '" & M01TankaFrom & "',"
             dbSQL = dbSQL & " 業者本部旧売価 = " & M01HOBaika & ","
             dbSQL = dbSQL & " 業者本部新売価 = " & M01HNBaika & ","
@@ -2302,6 +2355,101 @@ Dim xYMD As String
     '戻り値(正常)設定
     afUpdSyokuzaiTenpoTanka = True
     
+End Function
+
+Private Function afGyosyaSyokuzaiTenpo() As Boolean
+'********************************************************************************
+'*  関数名　　: Private Function afGyosyaSyokuzaiTenpo() As Boolean
+'*  版数　　　: 001
+'*  機能概要　: 業者企業食材_店舗毎マスタ登録更新
+'*  引数　　　:
+'*  戻り値　　:
+'*  備考　　　:
+'*  更新履歴　: 2023/04/19 Ver 001 版数を001とする by 山下
+'********************************************************************************
+Dim xTbl() As String
+Dim xRet As Boolean
+Dim xHenko As Boolean
+
+    '初期化
+    afGyosyaSyokuzaiTenpo = False
+    
+        '業者企業食材_店舗毎マスタ存在チェック
+        '　有：業者企業食材_店舗毎マスタ更新
+        '　無：業者企業食材_店舗毎マスタ登録
+        dbSQL = "SELECT 登録日付, 修正日付, "
+        dbSQL = dbSQL & "FROM M_業者企業食材 " & _
+        dbSQL = dbSQL & "WHERE 食材ID = " & agGyosyaSID & " AND 店舗CD = " & M05TenpoCd
+        xRet = cDaoSel2Mem(dbSQL, xTbl())
+        Select Case xRet
+            Case SQL_SUCCESS
+            
+                'M_業者企業食材.登録日付・更新日付取得
+                xInsYMD = "" & xTbl(1, 0)
+                xUpdYMD = "" & xTbl(2, 0)
+                
+                dbSQL = "UPDATE M_業者企業食材_店舗毎 "
+                dbSQL = dbSQL & " SET "
+                dbSQL = dbSQL & " 適用開始日 = '" & M05TekiyoFrom & "',"
+                dbSQL = dbSQL & " 適用終了日 = '" & M05TekiyoTo & "',"
+                dbSQL = dbSQL & " 業者適用開始日 = '" & M05TekiyoFrom & "',"
+                dbSQL = dbSQL & " 業者適用終了日 = '" & M05TekiyoTo & "',"
+                If agSinKigyoCd <> "" Or (xInsYMD = "" And xUpdYMD = "") Then
+                    dbSQL = dbSQL & " 業者新単価開始日 = '" & M01TankaFrom & "',"
+                    dbSQL = dbSQL & " 業者本部旧売価 = " & M01HOBaika & ","
+                    dbSQL = dbSQL & " 業者本部新売価 = " & M01HNBaika & ","
+                    dbSQL = dbSQL & " 業者店舗旧売価 = " & M01TOBaika & ","
+                    dbSQL = dbSQL & " 業者店舗新売価 = " & M01TNBaika & ","
+                    dbSQL = dbSQL & " 業者店舗旧単価適用区分 = " & M03TenKTanKbn & "," 
+                    dbSQL = dbSQL & " 業者店舗新単価適用区分 = " & M03TenSTanKbn & "," 
+                End If
+                dbSQL = dbSQL & " 新単価開始日 = '" & M01TankaFrom & "',"
+                dbSQL = dbSQL & " 本部旧売価 = " & M01HOBaika & ","
+                dbSQL = dbSQL & " 本部新売価 = " & M01HNBaika & ","
+                dbSQL = dbSQL & " 店舗旧売価 = " & M01TOBaika & ","
+                dbSQL = dbSQL & " 店舗新売価 = " & M01TNBaika & ","
+                dbSQL = dbSQL & " 店舗旧単価適用区分 = " & M03TenKTanKbn & ","
+                dbSQL = dbSQL & " 店舗新単価適用区分 = " & M03TenSTanKbn & ","
+                dbSQL = dbSQL & " 企業反映ﾕｰｻﾞID = 'GNP010',"
+                dbSQL = dbSQL & " 企業反映日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "',"
+                adoConn.Execute dbSQL
+                
+            Case SQL_DATA_NONE
+                dbSQL = "Insert Into M_業者企業食材_店舗毎 "
+                dbSQL = dbSQL & "(食材ID, 店舗CD, "
+                dbSQL = dbSQL & "適用開始日, 適用終了日, 業者適用開始日, 業者適用終了日, "
+                dbSQL = dbSQL & "業者新単価開始日, 業者本部旧売価, 業者本部新売価, 業者店舗旧売価, 業者店舗新売価, "
+                dbSQL = dbSQL & "業者前回新単価開始日, 業者前回本部旧売価, 業者前回本部新売価, 業者前回店舗旧売価, 業者前回店舗新売価, "
+                dbSQL = dbSQL & "業者店舗旧単価適用区分, 業者店舗新単価適用区分, "
+                dbSQL = dbSQL & "新単価開始日, 本部旧売価, 本部新売価, 店舗旧売価, 店舗新売価, " "
+                dbSQL = dbSQL & "前回新単価開始日, 前回本部旧売価, 前回本部新売価, 前回店舗旧売価, 前回店舗新売価, "
+                dbSQL = dbSQL & "店舗旧単価適用区分, 店舗新単価適用区分, "
+                dbSQL = dbSQL & "登録ﾕｰｻﾞID, 登録日付, 修正ﾕｰｻﾞID, 修正日付, "
+                dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付, "
+                dbSQL = dbSQL & "Values("
+                dbSQL = dbSQL & agGyosyaSID & ",'" & M05TenpoCd & "',"
+                dbSQL = dbSQL & "'" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" 
+                dbSQL = dbSQL & "'" & M01TankaFrom & "'," & M01HOBaika & "," & M01HNBaika & "," & M01TOBaika & "," & M01TNBaika & ","
+                dbSQL = dbSQL & "'',0,0,0,0,"
+                dbSQL = dbSQL & "'" & M03TenKTanKbn & "," & M03TenSTanKbn & ","
+                dbSQL = dbSQL & "'" & M01TankaFrom & "'," & M01HOBaika & "," & M01HNBaika & "," & M01TOBaika & "," & M01TNBaika & ","
+                dbSQL = dbSQL & "'',0,0,0,0,"
+                dbSQL = dbSQL & "'" & M03TenKTanKbn & "," & M03TenSTanKbn & ","
+                dbSQL = dbSQL & ",null,null,null,null,"
+                dbSQL = dbSQL & "'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & ")"
+                adoConn.Execute dbSQL
+                
+            Case SQL_NG
+                adoConn.RollbackTrans
+                Call asErrorSet(dbErrDescription & "(" & agstrFileNm & ")")
+                Exit Function
+        End Select
+        
+    '戻り値(正常)設定
+    afGyosyaSyokuzaiTenpo = True
+    
+Exit Function
+
 End Function
 
 Private Sub apEndTreatment()
