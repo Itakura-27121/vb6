@@ -99,7 +99,7 @@ Private M05TOBaika     As String            '店舗旧売価
 Private M05TNBaika     As String            '店舗新売価
 Private agstrM05DataStrAry() As String      'M05のデータ格納配列
 Private agM05Cnt As Long                    'M05の配列件数
-private agSinKigyoCd  As String            'M_FTP企業管理_新の企業CD
+private agNewKigyoCd  As String            'M_FTP企業管理_新の企業CD
 
 'メッセージ定数
 Private Const OpenErr = "でOPENエラーが発生しました"
@@ -163,16 +163,24 @@ On Error GoTo Main_End
     'M_FTP企業管理情報取得
     dbSQL = "SELECT FTPパス, メールアドレス " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & agIniApriceComcd
-    If cDaoSel2Mem(dbSQL, xTemp()) <> SQL_SUCCESS Then
+    If cDaoSel2Mem(dbSQL, xTemp()) = SQL_NG Then
+        dbErrDescription = "コントロールマスタの取得に失敗しました。" & dbErrDescription
+        Call asErrorSet(dbErrDescription)
+        GoTo Main_End
+    Else If cDaoSel2Mem(dbSQL, xTemp()) = SQL_DATA_NONE Then
         'M_FTP企業管理_新情報取得
         dbSQL = "SELECT FTPパス, メールアドレス " & _
                 "FROM M_FTP企業管理_新 WHERE 企業CD = " & agIniApriceComcd
-        If cDaoSel2Mem(dbSQL, xTemp()) <> SQL_SUCCESS Then
+        If cDaoSel2Mem(dbSQL, xTemp()) = SQL_NG Then
             dbErrDescription = "コントロールマスタの取得に失敗しました。" & dbErrDescription
             Call asErrorSet(dbErrDescription)
             GoTo Main_End
+        Else If cDaoSel2Mem(dbSQL, xTemp()) = SQL_DATA_NONE Then
+            dbErrDescription = "M_FTP企業管理、M_FTP企業管理_新のデータがありません" & dbErrDescription
+            Call asErrorSet(dbErrDescription)
+            GoTo Main_End
         Else
-            agSinKigyoCd = agagIniApriceComcd
+            agNewKigyoCd = agIniApriceComcd
         End If
     End If
 
@@ -1976,7 +1984,7 @@ Dim xHenko As Boolean
         dbSQL = dbSQL & " 取扱開始日 = '" & xToriSYMD & "',"
         dbSQL = dbSQL & " 取扱終了日 = '" & M01ToriTo & "',"
         'M_FTP企業管理_新.企業CDの場合更新処理
-        If agSinKigyoCd <> "" Or (xInsYMD = "" And xUpdYMD = "") Then
+        If agNewKigyoCd <> "" Or (xInsYMD = "" And xUpdYMD = "") Then
             dbSQL = dbSQL & " 業者新単価開始日 = '" & M01TankaFrom & "',"
             dbSQL = dbSQL & " 業者本部旧売価 = " & M01HOBaika & ","
             dbSQL = dbSQL & " 業者本部新売価 = " & M01HNBaika & ","
@@ -2394,7 +2402,7 @@ Dim xHenko As Boolean
                 dbSQL = dbSQL & " 適用終了日 = '" & M05TekiyoTo & "',"
                 dbSQL = dbSQL & " 業者適用開始日 = '" & M05TekiyoFrom & "',"
                 dbSQL = dbSQL & " 業者適用終了日 = '" & M05TekiyoTo & "',"
-                If agSinKigyoCd <> "" Or (xInsYMD = "" And xUpdYMD = "") Then
+                If agNewKigyoCd <> "" Or (xInsYMD = "" And xUpdYMD = "") Then
                     dbSQL = dbSQL & " 業者新単価開始日 = '" & M01TankaFrom & "',"
                     dbSQL = dbSQL & " 業者本部旧売価 = " & M01HOBaika & ","
                     dbSQL = dbSQL & " 業者本部新売価 = " & M01HNBaika & ","
