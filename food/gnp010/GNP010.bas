@@ -1866,22 +1866,22 @@ On Error GoTo Error_Handler
     Next xIdx
     
     'データ配列(M05)分繰り返し
-    For M05Idx = 0 To agM05Cnt -1
+    For xM05Idx = 0 To agM05Cnt -1
     
-        M05TenpoCd = Mid(agstrM05DataStrAry(M05Idx), 4, 4)            '店舗CD
-        M05TekiyoFrom = Mid(agstrM05DataStrAry(M05Idx), 8, 8)         '適用開始日
+        M05TenpoCd = Mid(agstrM05DataStrAry(xM05Idx), 4, 4)            '店舗CD
+        M05TekiyoFrom = Mid(agstrM05DataStrAry(xM05Idx), 8, 8)         '適用開始日
         M05TekiyoFrom = Left(M05TekiyoFrom, 4) & "/" & Mid(M05TekiyoFrom, 5, 2) & "/" & Right(M05TekiyoFrom, 2)
-        M05TekiyoTo = Mid(agstrM05DataStrAry(M05Idx), 16, 8)          '適用終了日
+        M05TekiyoTo = Mid(agstrM05DataStrAry(xM05Idx), 16, 8)          '適用終了日
         If M05TekiyoTo = "00000000" Then
             M05TekiyoTo = "99999999"
         End If
         M05TekiyoTo = Left(M05TekiyoTo, 4) & "/" & Mid(M05TekiyoTo, 5, 2) & "/" & Right(M05TekiyoTo, 2)
-        M05TankaFrom = Mid(agstrM05DataStrAry(M05Idx), 24, 8)        '新単価開始日
+        M05TankaFrom = Mid(agstrM05DataStrAry(xM05Idx), 24, 8)        '新単価開始日
         M05TankaFrom = Left(M05TankaFrom, 4) & "/" & Mid(M05TankaFrom, 5, 2) & "/" & Right(M05TankaFrom, 2)
-        M05HOBaika = Mid(agstrM05DataStrAry(M05Idx), 32, 9)          '本部旧売価
-        M05HNBaika = Mid(agstrM05DataStrAry(M05Idx), 41, 9)          '本部新売価
-        M05TOBaika = Mid(agstrM05DataStrAry(M05Idx), 50, 9)          '店舗旧売価
-        M05TNBaika = Mid(agstrM05DataStrAry(M05Idx), 59, 9)          '店舗新売価
+        M05HOBaika = Mid(agstrM05DataStrAry(xM05Idx), 32, 9)          '本部旧売価
+        M05HNBaika = Mid(agstrM05DataStrAry(xM05Idx), 41, 9)          '本部新売価
+        M05TOBaika = Mid(agstrM05DataStrAry(xM05Idx), 50, 9)          '店舗旧売価
+        M05TNBaika = Mid(agstrM05DataStrAry(xM05Idx), 59, 9)          '店舗新売価
         
         '業者企業食材_店舗毎マスタ登録更新
         xRet = afGyosyaSyokuzaiTenpo
@@ -2378,6 +2378,8 @@ Private Function afGyosyaSyokuzaiTenpo() As Boolean
 Dim xTbl() As String
 Dim xRet As Boolean
 Dim xHenko As Boolean
+Dim xInsYMD As String    'M_業者企業食材.登録日付
+Dim xUpdYMD As String    'M_業者企業食材.更新日付
 
     '初期化
     afGyosyaSyokuzaiTenpo = False
@@ -2429,7 +2431,7 @@ Dim xHenko As Boolean
                 dbSQL = dbSQL & "業者新単価開始日, 業者本部旧売価, 業者本部新売価, 業者店舗旧売価, 業者店舗新売価, "
                 dbSQL = dbSQL & "業者前回新単価開始日, 業者前回本部旧売価, 業者前回本部新売価, 業者前回店舗旧売価, 業者前回店舗新売価, "
                 dbSQL = dbSQL & "業者店舗旧単価適用区分, 業者店舗新単価適用区分, "
-                dbSQL = dbSQL & "新単価開始日, 本部旧売価, 本部新売価, 店舗旧売価, 店舗新売価, " "
+                dbSQL = dbSQL & "新単価開始日, 本部旧売価, 本部新売価, 店舗旧売価, 店舗新売価, "
                 dbSQL = dbSQL & "前回新単価開始日, 前回本部旧売価, 前回本部新売価, 前回店舗旧売価, 前回店舗新売価, "
                 dbSQL = dbSQL & "店舗旧単価適用区分, 店舗新単価適用区分, "
                 dbSQL = dbSQL & "登録ﾕｰｻﾞID, 登録日付, 修正ﾕｰｻﾞID, 修正日付, "
