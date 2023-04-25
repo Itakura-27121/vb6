@@ -14,8 +14,8 @@ Option Base 0
 Private Declare Sub Sleep Lib "Kernel32" _
      (ByVal DWMILLISECONDS As Long)
 
-Private agSyoriData() As String        '処理データ（M_業者企業食材）
-Private afGetDataTenpogoto() As String '処理データ（M_業者企業食材_店舗毎）
+Private agSyoriData() As String     '処理データ（M_業者企業食材）
+Private agTBADataTenpo() As String  '処理データ（M_業者企業食材_店舗毎）
 Private agCtrlData() As String      'M_ｺﾝﾄﾛｰﾙデータ
 Private agIdx As Long               'カウンタ（M_業者企業食材）
 Private agIdx2 As Long              'カウンタ（M_業者企業食材_店舗毎）
@@ -32,6 +32,9 @@ Private agRetryProg As Boolean      'プログラム再度実行フラグ
 Private agRecCnt As Long            'レコード件数
 Private agHFSyoriDate As String     'データ処理日付(ヘッダ・フッタ用)
 Private agHFTime As String          'データ処理時間(ヘッダ・フッタ用)
+Private agSyoriDataCnt As Long      '食材未承認データ件数
+Private agTBADataTenpoCnt As Long   '食材未承認データ_店舗毎件数
+
 
 'ＦＴＰヘッダ構造体
 Private Type FTP_Head
@@ -120,10 +123,10 @@ Private Type TXT_Meisai5
     TekiSDay As String * 8          '適用開始日
     TekiEDay As String * 8          '適用終了日
     TankSDay As String * 8          '新単価開始日
-    HonbQBay As String * 9          '本部旧売価
-    HonbNBay As String * 9          '本部新売価
-    TenpNBay As String * 9          '店舗旧売価
-    TenpNBay As String * 9          '店舗新売価
+    HonbOBaika As String * 9        '本部旧売価
+    HonbNBaika As String * 9        '本部新売価
+    TenpOBaika As String * 9        '店舗旧売価
+    TenpNBaika As String * 9        '店舗新売価
     Bikou As String * 61            '備考
 End Type
 
@@ -358,7 +361,7 @@ Dim xRetry As Integer
     xRetry = 0  'リトライ回数初期化
     
 SQLRetry:
-    dbRecCntBase = 0
+    dbRecCnt = 0
 
     '食材未承認データの取得
     dbSQL = "SELECT  ISNULL(M_業者企業食材.業者CD,0), M_業者企業食材.業者食材CD, ISNULL(M_業者企業食材.企業CD,0),"
@@ -389,7 +392,7 @@ SQLRetry:
     dbSQL = dbSQL & " ORDER BY M_業者企業食材.業者CD, M_業者企業食材.業者食材CD"
     Select Case cDaoSel2Mem(dbSQL, agSyoriData())
     Case SQL_SUCCESS
-        dbRecCntBase = dbRecCnt
+        agSyoriDataCnt = dbRecCnt
     Case SQL_DATA_NONE
     Case SQL_NG
         If xRetry < 5 Then
@@ -439,7 +442,7 @@ Dim xRetry As Integer
     xRetry = 0  'リトライ回数初期化
     
 SQLRetry:
-    dbRecCntTenpogoto = 0
+    dbRecCnt = 0
 
     dbSQL = "SELECT"
     dbSQL = dbSQL & "  M_業者企業食材_店舗毎.店舗CD "
@@ -458,7 +461,7 @@ SQLRetry:
 
     Select Case cDaoSel2Mem(dbSQL, agTBADataTenpo())
     Case SQL_SUCCESS
-      dbRecCntTenpogoto = dbRecCnt
+      agTBADataTenpoCnt = dbRecCnt
     Case SQL_DATA_NONE
     Case SQL_NG
         If xRetry < 5 Then
@@ -504,7 +507,7 @@ Private Function afMakeDat() As Boolean
 Dim xDenpyoNo As Long
 
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-    Call csPutLog("afMakeDat", "食材未承認ﾃﾞｰﾀ出力　ｱﾝﾏｯﾁ件数【" & dbRecCntBase & "件】", "gnp020", CInt(agLogFlg))
+    Call csPutLog("afMakeDat", "食材未承認ﾃﾞｰﾀ出力　ｱﾝﾏｯﾁ件数【" & agSyoriDataCnt & "件】", "gnp020", CInt(agLogFlg))
 
     '初期化
     afMakeDat = False
@@ -525,7 +528,7 @@ Dim xDenpyoNo As Long
     If afMakeFile_Head = False Then GoTo afMakeDat_Err
     
     '食材未承認データ件数分ループ
-    If dbRecCntBase > 0 Then        '対象0件の場合は、ヘッダフッタのみ出力
+    If agSyoriDataCnt > 0 Then        '対象0件の場合は、ヘッダフッタのみ出力
         For agIdx = 0 To UBound(agSyoriData, 2)
             
             '食材未承認データ明細１出力
@@ -541,9 +544,9 @@ Dim xDenpyoNo As Long
             If afGetDataTenpogoto Then 
             
                 'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-                Call csPutLog("afMakeDat", "食材未承認ﾃﾞｰﾀ_店舗毎出力　ｱﾝﾏｯﾁ件数【" & dbRecCntTenpogoto & "件】", "gnp020", CInt(agLogFlg))
+                Call csPutLog("afMakeDat", "食材未承認ﾃﾞｰﾀ_店舗毎出力　ｱﾝﾏｯﾁ件数【" & agTBADataTenpoCnt & "件】", "gnp020", CInt(agLogFlg))
                 
-                If dbRecCntTenpogoto > 0 Then        '対象0件の場合は、出力しない。
+                If agTBADataTenpoCnt > 0 Then        '対象0件の場合は、出力しない。
                     For agIdx2 = 0 To UBound(agTBADataTenpo, 2)
                     
                         '食材未承認データ明細５出力
@@ -869,7 +872,7 @@ On Error GoTo ErrorHandler
     TxtMeisai5.TekiEDay = Format(Replace(agTBADataTenpo(2, agIdx2), "/", ""), "00000000")
     TxtMeisai5.TankSDay = Format(Replace(agTBADataTenpo(3, agIdx2), "/", ""), "00000000")
     xCur = agTBADataTenpo(4, agIdx)
-    TxtMeisai5.HonbQBaika = Format(xCur * 100, "000000000")
+    TxtMeisai5.HonbOBaika = Format(xCur * 100, "000000000")
     xCur = agTBADataTenpo(5, agIdx)
     TxtMeisai5.HonbNBaika = Format(xCur * 100, "000000000")
     xCur = agTBADataTenpo(6, agIdx)
@@ -879,7 +882,7 @@ On Error GoTo ErrorHandler
     TxtMeisai5.Bikou = Space(61) & Chr(13) & Chr(10)
     xFilelength = LOF(agFreefile)
     Put agFreefile, xFilelength + 1, TxtMeisai5
-    agRecCnt2 = agRecCnt2 + 1
+    agRecCnt = agRecCnt + 1
 
     
     afMakeTxt_Meisai5 = True
