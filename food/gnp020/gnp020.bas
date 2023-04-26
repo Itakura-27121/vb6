@@ -498,11 +498,7 @@ Private Function afMakeDat() As Boolean
 '*  戻り値　　: True : 成功 ,False : 異常終了
 '*  備考　　　:
 '*  更新履歴　: 2002/11/15 Ver 001 版数を001とする  by 不老
-<<<<<<< HEAD
 '*  　　　　　: Rev 23.04.20 V2A9-488トーホー様買掛システム（1次フェーズ）V2A9-633 by 田中
-=======
-'*  　　　　　: Rev 23.04.20 V2A9-488 トーホー様買掛システム（1次フェーズ）V2A9-633 by 田中
->>>>>>> 36647051190fd191b4047e03667609aefe21f393
 '************************************************************************
 Dim xDenpyoNo As Long
 
@@ -554,7 +550,7 @@ Dim xDenpyoNo As Long
                         
                     Next agIdx2  '食材未承認データ明細５件数分ループ
                 End If
-            Emd If
+            End If
         Next agIdx  '食材未承認データ件数分ループ
     End If
         
