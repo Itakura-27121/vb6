@@ -2388,7 +2388,7 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
         '　有：業者企業食材_店舗毎マスタ更新
         '　無：業者企業食材_店舗毎マスタ登録
         dbSQL = "SELECT 登録日付, 修正日付, "
-        dbSQL = dbSQL & "FROM M_業者企業食材 " & _
+        dbSQL = dbSQL & "FROM M_業者企業食材_店舗毎 " & _
         dbSQL = dbSQL & "WHERE 食材ID = " & agGyosyaSID & " AND 店舗CD = " & M05TenpoCd
         xRet = cDaoSel2Mem(dbSQL, xTbl())
         Select Case xRet
