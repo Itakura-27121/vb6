@@ -99,7 +99,7 @@ Private M05TOBaika     As String            '店舗旧売価
 Private M05TNBaika     As String            '店舗新売価
 Private agstrM05DataStrAry() As String      'M05のデータ格納配列
 Private agM05Cnt As Long                    'M05の配列件数
-private agNewKigyoCd  As String            'M_FTP企業管理_新の企業CD
+Private agNewKigyoCd  As String            'M_FTP企業管理_新の企業CD
 
 'メッセージ定数
 Private Const OpenErr = "でOPENエラーが発生しました"
@@ -1697,7 +1697,7 @@ On Error GoTo Error_Handler
                 End If
             End If
         End If
-    End if
+    End If
     
     '適用開始日チェック
     If xTekiyoFrom <> "9999/99/99" Then
@@ -1866,7 +1866,7 @@ On Error GoTo Error_Handler
     Next xIdx
     
     'データ配列(M05)分繰り返し
-    For xM05Idx = 0 To agM05Cnt -1
+    For xM05Idx = 0 To agM05Cnt - 1
     
         M05TenpoCd = Mid(agstrM05DataStrAry(xM05Idx), 4, 4)            '店舗CD
         M05TekiyoFrom = Mid(agstrM05DataStrAry(xM05Idx), 8, 8)         '適用開始日
@@ -2387,8 +2387,8 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
         '業者企業食材_店舗毎マスタ存在チェック
         '　有：業者企業食材_店舗毎マスタ更新
         '　無：業者企業食材_店舗毎マスタ登録
-        dbSQL = "SELECT 登録日付, 修正日付, "
-        dbSQL = dbSQL & "FROM M_業者企業食材 " & _
+        dbSQL = "SELECT 食材ID, 登録日付, 修正日付"
+        dbSQL = dbSQL & "FROM M_業者企業食材_店舗毎 "
         dbSQL = dbSQL & "WHERE 食材ID = " & agGyosyaSID & " AND 店舗CD = " & M05TenpoCd
         xRet = cDaoSel2Mem(dbSQL, xTbl())
         Select Case xRet
@@ -2410,8 +2410,8 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
                     dbSQL = dbSQL & " 業者本部新売価 = " & M01HNBaika & ","
                     dbSQL = dbSQL & " 業者店舗旧売価 = " & M01TOBaika & ","
                     dbSQL = dbSQL & " 業者店舗新売価 = " & M01TNBaika & ","
-                    dbSQL = dbSQL & " 業者店舗旧単価適用区分 = " & M03TenKTanKbn & "," 
-                    dbSQL = dbSQL & " 業者店舗新単価適用区分 = " & M03TenSTanKbn & "," 
+                    dbSQL = dbSQL & " 業者店舗旧単価適用区分 = " & M03TenKTanKbn & ","
+                    dbSQL = dbSQL & " 業者店舗新単価適用区分 = " & M03TenSTanKbn & ","
                 End If
                 dbSQL = dbSQL & " 新単価開始日 = '" & M01TankaFrom & "',"
                 dbSQL = dbSQL & " 本部旧売価 = " & M01HOBaika & ","
@@ -2421,7 +2421,7 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
                 dbSQL = dbSQL & " 店舗旧単価適用区分 = " & M03TenKTanKbn & ","
                 dbSQL = dbSQL & " 店舗新単価適用区分 = " & M03TenSTanKbn & ","
                 dbSQL = dbSQL & " 企業反映ﾕｰｻﾞID = 'GNP010',"
-                dbSQL = dbSQL & " 企業反映日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "',"
+                dbSQL = dbSQL & " 企業反映日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'"
                 adoConn.Execute dbSQL
                 
             Case SQL_DATA_NONE
@@ -2432,21 +2432,21 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
                 dbSQL = dbSQL & "業者前回新単価開始日, 業者前回本部旧売価, 業者前回本部新売価, 業者前回店舗旧売価, 業者前回店舗新売価, "
                 dbSQL = dbSQL & "業者店舗旧単価適用区分, 業者店舗新単価適用区分, "
                 dbSQL = dbSQL & "新単価開始日, 本部旧売価, 本部新売価, 店舗旧売価, 店舗新売価, "
-                dbSQL = dbSQL & "前回新単価開始日, 前回本部旧売価, 前回本部新売価, 前回店舗旧売価, 前回店舗新売価, "
                 dbSQL = dbSQL & "店舗旧単価適用区分, 店舗新単価適用区分, "
+                dbSQL = dbSQL & "前回新単価開始日, 前回本部旧売価, 前回本部新売価, 前回店舗旧売価, 前回店舗新売価, "
                 dbSQL = dbSQL & "登録ﾕｰｻﾞID, 登録日付, 修正ﾕｰｻﾞID, 修正日付, "
                 dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付, "
                 dbSQL = dbSQL & "Values("
-                dbSQL = dbSQL & agGyosyaSID & ",'" & M05TenpoCd & "',"
-                dbSQL = dbSQL & "'" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" 
+                dbSQL = dbSQL & agGyosyaSID & "," & M05TenpoCd & ","
+                dbSQL = dbSQL & "'" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" & M05TekiyoFrom & "','" & M05TekiyoTo & "'," 
                 dbSQL = dbSQL & "'" & M01TankaFrom & "'," & M01HOBaika & "," & M01HNBaika & "," & M01TOBaika & "," & M01TNBaika & ","
                 dbSQL = dbSQL & "'',0,0,0,0,"
-                dbSQL = dbSQL & "'" & M03TenKTanKbn & "," & M03TenSTanKbn & ","
+                dbSQL = dbSQL & M03TenKTanKbn & "," & M03TenSTanKbn & ","
                 dbSQL = dbSQL & "'" & M01TankaFrom & "'," & M01HOBaika & "," & M01HNBaika & "," & M01TOBaika & "," & M01TNBaika & ","
+                dbSQL = dbSQL & M03TenKTanKbn & "," & M03TenSTanKbn & ","
                 dbSQL = dbSQL & "'',0,0,0,0,"
-                dbSQL = dbSQL & "'" & M03TenKTanKbn & "," & M03TenSTanKbn & ","
-                dbSQL = dbSQL & ",null,null,null,null,"
-                dbSQL = dbSQL & "'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & ")"
+                dbSQL = dbSQL & "null,null,null,null,"
+                dbSQL = dbSQL & "'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'" & ")"
                 adoConn.Execute dbSQL
                 
             Case SQL_NG
