@@ -381,6 +381,7 @@ SQLRetry:
 '' add-sta 2005/08/24 by H.Abe Rev5.8.24
     dbSQL = dbSQL & ", M_業者企業食材.配送パターンCD"
     dbSQL = dbSQL & ", M_業者企業食材.消費税率区分"
+    dbSQL = dbSQL & ", M_業者企業食材.食材ID"
 '    dbSQL = dbSQL & " FROM  M_業者企業食材 LEFT OUTER JOIN M_企業食材 ON"
     dbSQL = dbSQL & " FROM (SELECT * FROM M_業者企業食材 WHERE 企業CD=" & agComCd & ") M_業者企業食材 "
     dbSQL = dbSQL & " LEFT OUTER JOIN (SELECT * FROM M_企業食材 WHERE 企業CD=" & agComCd & ") M_企業食材 ON"
@@ -436,7 +437,7 @@ Dim xRetry As Integer
     afGetDataTenpogoto = False
     
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-    Call csPutLog("afGetDataTenpogoto", "食材未承認ﾃﾞｰﾀ_店舗毎取得", "gnp020", CInt(agLogFlg))
+    Call csPutLog("afGetDataTenpogoto", "食材未承認ﾃﾞｰﾀ_店舗毎取得(食材ID=" & agSyoriData(31, agIdx) & ")", "gnp020", CInt(agLogFlg))
         
     adoConn.CommandTimeout = 300
     xRetry = 0  'リトライ回数初期化
@@ -456,7 +457,7 @@ SQLRetry:
     dbSQL = dbSQL & "FROM"
     dbSQL = dbSQL & "  M_業者企業食材_店舗毎 "
     dbSQL = dbSQL & "WHERE"
-    dbSQL = dbSQL & "  ISNULL(M_業者企業食材_店舗毎.企業反映日付,'0000/00/00') < ISNULL(M_業者企業食材_店舗毎.修正日付,M_業者企業食材_店舗毎.登録日付)) "
+    dbSQL = dbSQL & "  ISNULL(M_業者企業食材_店舗毎.企業反映日付,'0000/00/00') < ISNULL(M_業者企業食材_店舗毎.修正日付,M_業者企業食材_店舗毎.登録日付) "
     dbSQL = dbSQL & "  AND M_業者企業食材_店舗毎.食材ID = " & agSyoriData(31, agIdx)
 
     Select Case cDaoSel2Mem(dbSQL, agTBADataTenpo())
