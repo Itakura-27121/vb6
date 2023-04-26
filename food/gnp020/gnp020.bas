@@ -931,7 +931,7 @@ On Error GoTo ErrorHandler
 ErrorHandler:
     
     '€∏ﬁèoóÕ
-    Call csPutLog("afMakeTxt_Meisai3", Err.Description, "Err_gnp020")
+    Call csPutLog("afRenameFile", Err.Description, "Err_gnp020")
     Call asErrorSet(Err.Description)
     
 '    agFileError = Replace(Err.Description, "'", "")
