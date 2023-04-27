@@ -21,6 +21,8 @@ Private apTempFile As String        'ﾌｧｲﾙ名(作業用)
 Private apDataFlg As Boolean        '処理対象ﾃﾞｰﾀ有無ﾌﾗｸﾞ
 Private apSyoriData() As String     '処理対象ﾃﾞｰﾀ(食材ｱﾝﾏｯﾁﾃﾞｰﾀ)
 Private apSyokuzaiCnt As Long       '処理対象食材件数
+Private apMesai6Data() AS String    '処理対象ﾃﾞｰﾀ(食材_店舗毎_アンマッチデータ）
+Private apMesai6DataCnt As Long     '処理対象件数（食材_店舗毎_アンマッチデータ）
 
 Private apFreeFile As Integer       'ファイル番号
 Private apIdx As Long               'カウンタ
@@ -153,7 +155,7 @@ Private Type TXT_MEISAI6
     HonbuNBaika  As String * 9       '本部新売価
     TenpoOBaika  As String * 9       '店舗旧売価
     TenpoNBaika  As String * 9       '店舗新売価
-    Bikou        As String * 61      '備考(改行ｺｰﾄﾞ2Byte含む)
+    Bikou        As String * 63      '備考(改行ｺｰﾄﾞ2Byte含む)
 End Type
 
 Private agLogFlg As String          'ﾛｸﾞ出力判定
@@ -512,7 +514,7 @@ Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, N
 
 End Function
 
-Private Function afGetDataMesai6( apSyokuzaiId As Long ) As Boolean
+Private Function afGetDataMesai6( apSyokuzaiId As String ) As Boolean
 '************************************************************************
 '*  関数名　　: Private Function afGetDataMeisai6() As Boolean
 '*  版数　　　: 001
@@ -520,10 +522,7 @@ Private Function afGetDataMesai6( apSyokuzaiId As Long ) As Boolean
 '*  引数　　　:
 '*  戻り値　　: True : 成功 ,False : 異常終了
 '*  備考　　　:
-'*  更新履歴　: 2004/08/19 Ver 001 版数を001とする  by 山村
-'*            : 2005/08/19 Rev5.8.19 ファイルフォーマット変更対応 by 安倍
-'*            : Rev 19.4.5 No.18_015 軽減税率対応(s-57)  by 藤本
-'*            : Rev 20.8.3 【保守対応】No.178 FTP食材アンマッチデータ抽出の条件を変更(s-967) by 吉村み
+'*  更新履歴　: 2023/04/27 Ver 001 版数を001とする  by 田中
 '************************************************************************
 Dim xTempTbl() As String
 'システム日付より半年前の日時を取得
@@ -537,7 +536,7 @@ Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, N
     adoConn.CommandTimeout = 120
 
     '食材未承認ﾃﾞｰﾀの取得
-    dbSQL = dbSQL & "SELECT "
+    dbSQL = "SELECT "
     dbSQL = dbSQL & "  M_業者企業食材_店舗毎.店舗CD "
     dbSQL = dbSQL & "  , M_業者企業食材_店舗毎.適用開始日 "
     dbSQL = dbSQL & "  , M_業者企業食材_店舗毎.適用終了日 "
