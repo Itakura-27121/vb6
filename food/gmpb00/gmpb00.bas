@@ -494,7 +494,7 @@ Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, N
     dbSQL = dbSQL & "       ) "
     dbSQL = dbSQL & "       AND "
     dbSQL = dbSQL & "         M_業者企業食材.食材ID = M_業者企業食材_店舗毎.食材ID "
-    dbSQL = dbSQL & "   ) ) "
+    dbSQL = dbSQL & "   ) "
     dbSQL = dbSQL & " ORDER BY M_業者企業食材.企業CD, M_業者企業食材.業者食材CD"
     Select Case cDaoSel2Mem(dbSQL, apSyoriData())
     Case SQL_NG
