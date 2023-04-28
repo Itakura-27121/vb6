@@ -127,7 +127,7 @@ Private Type TXT_Meisai5
     HonbNBaika As String * 9        '本部新売価
     TenpOBaika As String * 9        '店舗旧売価
     TenpNBaika As String * 9        '店舗新売価
-    Bikou As String * 61            '備考
+    Bikou As String * 63            '備考
 End Type
 
 Private agLogFlg As String          'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
@@ -362,6 +362,7 @@ Dim xRetry As Integer
     
 SQLRetry:
     dbRecCnt = 0
+    agSyoriDataCnt = 0
 
     '食材未承認データの取得
     dbSQL = "SELECT  ISNULL(M_業者企業食材.業者CD,0), M_業者企業食材.業者食材CD, ISNULL(M_業者企業食材.企業CD,0),"
@@ -444,6 +445,7 @@ Dim xRetry As Integer
     
 SQLRetry:
     dbRecCnt = 0
+    agTBADataTenpoCnt = 0
 
     dbSQL = "SELECT"
     dbSQL = dbSQL & "  M_業者企業食材_店舗毎.店舗CD "
