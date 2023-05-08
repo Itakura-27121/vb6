@@ -823,6 +823,7 @@ Private Function afChkHeadder(apintIdx As Integer) As Boolean
 '*  備考　　　:
 '*  更新履歴　: 2002/11/11 Ver 001 版数を001とする  by 不老
 '*  更新履歴　: 2011/10/06 Ver 002 更新フラグの初期化処理追加(営業所CDｾｯﾄのバグ対応)  by 土井
+'*  更新履歴　: 2023/05/08 Ver 003 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
 '********************************************************************************
 Dim apintResultFlg  As Integer  '検索結果
 
@@ -844,7 +845,8 @@ Dim apintResultFlg  As Integer  '検索結果
     apSKigyoEigyoCd = Mid(agstrDataStrAry(apintIdx), 62, 3)   '仕入先企業営業所CD
     apShiireKbn = Mid(agstrDataStrAry(apintIdx), 65, 1)       '仕入区分
     apKamoku = Mid(agstrDataStrAry(apintIdx), 66, 4)          '科目CD
-    apBiko = Mid(agstrDataStrAry(apintIdx), 70, 59)           '備考
+    apHattyuNo = Mid(agstrDataStrAry(apintIdx), 70, 6)        '発注NO
+    apBiko = Mid(agstrDataStrAry(apintIdx), 76, 57)           '備考
     
     agcurSubDenpyoNo = apDenpyoNo
     
@@ -1256,6 +1258,17 @@ Private Function afChkHF() As Boolean
             End If
         End If
         agKamokuCd = apKamoku
+    End If
+    
+    '発注NOチェック
+    '数値チェック
+    If IsNumeric(apHattyuNo) = False Then
+        'エラーメッセージを配列に格納
+        Call apSetErrForArray("伝票番号(" & apDenpyoNo & "),企業CD(" & apKigyoCd & "),店舗CD(" & apTenpoCd & ")『発注NO』" & HFieldErr2)
+        afChkHF = False
+        If aglngErrCnt > 99 Then
+            Exit Function
+        End If
     End If
 
     Exit Function
@@ -2842,6 +2855,39 @@ On Error GoTo Err_Handler
     'SQL実行
     adoConn.Execute dbSQL
     
+    
+    '--------------------------------------------------------------
+    ' トーホー発注NO伝票関連登録
+    '--------------------------------------------------------------
+    'S_ﾄｰﾎｰ発注NO伝票関連 既存判定
+    Call cDaoGetData("S_ﾄｰﾎｰ発注NO伝票関連", "企業CD", " 企業CD = " & agstrDenpyoHF(0, 0) & " AND 企業伝票番号 = " & agstrDenpyoHF(1, 0), xCnt)
+    If xCnt = 0 And Not IsNull(agHattyuNo) Then
+    
+        'S_ﾄｰﾎｰ発注NO伝票関連追加処理
+        dbSQL = ""
+        dbSQL = dbSQL & " INSERT INTO [S_ﾄｰﾎｰ発注NO伝票関連] ( "
+        dbSQL = dbSQL & "     [企業CD] "
+        dbSQL = dbSQL & "   , [企業伝票番号] "
+        dbSQL = dbSQL & "   , [発注NO] "
+        dbSQL = dbSQL & " ) "
+        dbSQL = dbSQL & " SELECT "
+        dbSQL = dbSQL & "     " & agstrDenpyoHF(0, 0) & " AS [企業CD] "
+        dbSQL = dbSQL & "   , " & agstrDenpyoHF(1, 0) & " AS [企業伝票番号] "
+        dbSQL = dbSQL & "   , " & agHattyuNo & " AS [発注NO] "
+        adoConn.Execute dbSQL
+        
+    ElseIf xCnt <> 0 And Not IsNull(agHattyuNo) Then
+        
+        'S_ﾄｰﾎｰ発注NO伝票関連更新処理
+        dbSQL = ""
+        dbSQL = dbSQL & " UPDATE [S_ﾄｰﾎｰ発注NO伝票関連]"
+        dbSQL = dbSQL & " SET"
+        dbSQL = dbSQL & " [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] = " & agHattyuNo
+        dbSQL = dbSQL & " FROM [S_ﾄｰﾎｰ発注NO伝票関連] WITH(NOLOCK)"
+        dbSQL = dbSQL & " WHERE [S_ﾄｰﾎｰ発注NO伝票関連].[企業CD] = '" & agstrDenpyoHF(0, 0) & "' AND [S_ﾄｰﾎｰ発注NO伝票関連].[企業伝票番号] = '" & agstrDenpyoHF(1, 0) & "'"
+        adoConn.Execute dbSQL
+    
+    End If
     
     'コミット
     adoConn.CommitTrans
