@@ -20,7 +20,7 @@ Option Base 0
 '*  更新履歴  : 2016/11/17 食材の税区分取得処理のコメントアウトを削除 by 末永
 '*  更新履歴  : 2019/06/21 Ver 19.6.21 No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 by 松尾み
 '*  更新履歴  : 2019/10/1  Ver 19.10.1 No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 対応追加 by 鈴木
-'*  更新履歴　: 2023/05/08 Ver 003 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
+'*  更新履歴　: 2023/05/08 Ver 004 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
 '*****************************************************************************
 
 '変数定義
@@ -629,7 +629,7 @@ On Error Resume Next
                     End If
                     
                     '[S_ﾄｰﾎｰ発注NO伝票関連]の登録
-                    If Not afCreateTohoHaccyuNoDenpyo Then
+                    If Not afCreateTohoHaccyuNoDenpyo() Then
                         aglngErrCnt = aglngErrCnt + 1
                     End If
                     
@@ -829,7 +829,7 @@ Private Function afChkHeadder(apintIdx As Integer) As Boolean
 '*  備考　　　:
 '*  更新履歴　: 2002/11/11 Ver 001 版数を001とする  by 不老
 '*  更新履歴　: 2011/10/06 Ver 002 更新フラグの初期化処理追加(営業所CDｾｯﾄのバグ対応)  by 土井
-'*  更新履歴　: 2023/05/08 Ver 003 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
+'*  更新履歴　: 2023/05/08 Ver 004 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
 '********************************************************************************
 Dim apintResultFlg  As Integer  '検索結果
 
@@ -1009,6 +1009,7 @@ Private Function afChkHF() As Boolean
 '*  戻り値　　:
 '*  備考　　　: 企業CDおよび企業伝票番号以外チェック
 '*  更新履歴　: 2002/11/11 Ver 001 版数を001とする  by 不老
+'*  更新履歴  : 2023/05/08 Ver 004 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
 '********************************************************************************
     
     On Error GoTo Err_Handler
@@ -1275,6 +1276,8 @@ Private Function afChkHF() As Boolean
         If aglngErrCnt > 99 Then
             Exit Function
         End If
+    Else
+        apHattyuNo = CLng(apHattyuNo)
     End If
 
     Exit Function
@@ -3515,20 +3518,19 @@ Error_Handler:
     Call csPutLog("afCreateWTaxCalcDenpyoUnitMF", "異常終了", "Err_gnp040")
 End Function
 
-Function afCreateTohoHaccyuNoDenpyo()
+Function afCreateTohoHattyuNoDenpyo()
 '*******************************************************************************
-'*  関数名    : Function afCreateTohoHaccyuNoDenpyo
+'*  関数名    : Function afCreateTohoHattyuNoDenpyo
 '*  処理概要  : [S_ﾄｰﾎｰ発注NO伝票関連]の登録、更新
-'*  引数      : vCreateDateTime  : 作成日時
-'*            : vAspitID         : AspitID
+'*  引数      : なし
 '*  戻り値    : True:正常 False:異常
-'*  更新履歴  : 2023/05/08 Ver 003 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
+'*  更新履歴  : 2023/05/08 Ver 004 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
 '*******************************************************************************
     Dim xSql As String
     Dim xRet As Boolean
     Dim xCnt As Integer
         
-    afCreateTohoHaccyuNoDenpyo = False
+    afCreateTohoHattyuNoDenpyo = False
     
     Debug.Print (apKigyoCd)
     
@@ -3568,16 +3570,16 @@ Function afCreateTohoHaccyuNoDenpyo()
     If cAdoExecSql(xSql, False) = False Then
         ' 異常発生
         dbErrDescription = Replace(dbErrDescription, "'", "")
-        Call csPutLog("afCreateWTaxCalcDenpyoUnitHF", "[S_ﾄｰﾎｰ発注NO伝票関連] 作成/更新時エラー : " & dbErrDescription & " : " & xSql, "Err_gnp040")
+        Call csPutLog("afCreateTohoHattyuNoDenpyo", "[S_ﾄｰﾎｰ発注NO伝票関連] 作成/更新時エラー : " & dbErrDescription & " : " & xSql, "Err_gnp040")
         GoTo Error_Handler
     End If
 
-    afCreateTohoHaccyuNoDenpyo = True
+    afCreateTohoHattyuNoDenpyo = True
     Exit Function
 
 Error_Handler:
     Call asErrorSet(dbErrDescription & "(" & agstrFileOld & ")")
-    Call csPutLog("afCreateWTaxCalcDenpyoUnitHF", "異常終了", "Err_gnp040")
+    Call csPutLog("afCreateTohoHattyuNoDenpyo", "異常終了", "Err_gnp040")
 End Function
 
 Function afExecutePWTaxCalcDenpyoUnit(ByVal vCreateDateTime As String, ByVal vAspitID As String) As Boolean
