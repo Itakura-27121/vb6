@@ -20,6 +20,7 @@ Option Base 0
 '*  更新履歴  : 2016/11/17 食材の税区分取得処理のコメントアウトを削除 by 末永
 '*  更新履歴  : 2019/06/21 Ver 19.6.21 No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 by 松尾み
 '*  更新履歴  : 2019/10/1  Ver 19.10.1 No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 対応追加 by 鈴木
+'*  更新履歴　: 2023/05/08 Ver 003 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
 '*****************************************************************************
 
 '変数定義
@@ -158,8 +159,8 @@ On Error GoTo Err_Proc
     aglngFtpKigyoCd = Format(aglngFtpKigyoCd, "00000000")
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "企業CD:" & aglngFtpKigyoCd, "gnp040", CInt(agLogFlg))
-
-'    Call asErrorLog_text(0, "企業CD:" & aglngFtpKigyoCd, "Err_Gnp040")
+    
+'   Call asErrorLog_text(0, "企業CD:" & aglngFtpKigyoCd, "Err_Gnp040")
 
     'M_FTP企業管理情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
@@ -624,6 +625,11 @@ On Error Resume Next
                     
                     '[W_消費税計算_伝票単位HF]の登録
                     If Not afCreateWTaxCalcDenpyoUnitHF(agstrCreateDate, agstrAspitId) Then
+                        aglngErrCnt = aglngErrCnt + 1
+                    End If
+                    
+                    '[S_ﾄｰﾎｰ発注NO伝票関連]の登録
+                    If Not afCreateTohoHaccyuNoDenpyo Then
                         aglngErrCnt = aglngErrCnt + 1
                     End If
                     
@@ -2855,40 +2861,6 @@ On Error GoTo Err_Handler
     'SQL実行
     adoConn.Execute dbSQL
     
-    
-    '--------------------------------------------------------------
-    ' トーホー発注NO伝票関連登録
-    '--------------------------------------------------------------
-    'S_ﾄｰﾎｰ発注NO伝票関連 既存判定
-    Call cDaoGetData("S_ﾄｰﾎｰ発注NO伝票関連", "企業CD", " 企業CD = " & agstrDenpyoHF(0, 0) & " AND 企業伝票番号 = " & agstrDenpyoHF(1, 0), xCnt)
-    If xCnt = 0 And Not IsNull(agHattyuNo) Then
-    
-        'S_ﾄｰﾎｰ発注NO伝票関連追加処理
-        dbSQL = ""
-        dbSQL = dbSQL & " INSERT INTO [S_ﾄｰﾎｰ発注NO伝票関連] ( "
-        dbSQL = dbSQL & "     [企業CD] "
-        dbSQL = dbSQL & "   , [企業伝票番号] "
-        dbSQL = dbSQL & "   , [発注NO] "
-        dbSQL = dbSQL & " ) "
-        dbSQL = dbSQL & " SELECT "
-        dbSQL = dbSQL & "     " & agstrDenpyoHF(0, 0) & " AS [企業CD] "
-        dbSQL = dbSQL & "   , " & agstrDenpyoHF(1, 0) & " AS [企業伝票番号] "
-        dbSQL = dbSQL & "   , " & agHattyuNo & " AS [発注NO] "
-        adoConn.Execute dbSQL
-        
-    ElseIf xCnt <> 0 And Not IsNull(agHattyuNo) Then
-        
-        'S_ﾄｰﾎｰ発注NO伝票関連更新処理
-        dbSQL = ""
-        dbSQL = dbSQL & " UPDATE [S_ﾄｰﾎｰ発注NO伝票関連]"
-        dbSQL = dbSQL & " SET"
-        dbSQL = dbSQL & " [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] = " & agHattyuNo
-        dbSQL = dbSQL & " FROM [S_ﾄｰﾎｰ発注NO伝票関連] WITH(NOLOCK)"
-        dbSQL = dbSQL & " WHERE [S_ﾄｰﾎｰ発注NO伝票関連].[企業CD] = '" & agstrDenpyoHF(0, 0) & "' AND [S_ﾄｰﾎｰ発注NO伝票関連].[企業伝票番号] = '" & agstrDenpyoHF(1, 0) & "'"
-        adoConn.Execute dbSQL
-    
-    End If
-    
     'コミット
     adoConn.CommitTrans
     
@@ -3541,6 +3513,71 @@ Function afCreateWTaxCalcDenpyoUnitMF(ByVal vCreateDateTime As String, ByVal vAs
 Error_Handler:
     Call asErrorSet(dbErrDescription & "(" & agstrFileOld & ")")
     Call csPutLog("afCreateWTaxCalcDenpyoUnitMF", "異常終了", "Err_gnp040")
+End Function
+
+Function afCreateTohoHaccyuNoDenpyo()
+'*******************************************************************************
+'*  関数名    : Function afCreateTohoHaccyuNoDenpyo
+'*  処理概要  : [S_ﾄｰﾎｰ発注NO伝票関連]の登録、更新
+'*  引数      : vCreateDateTime  : 作成日時
+'*            : vAspitID         : AspitID
+'*  戻り値    : True:正常 False:異常
+'*  更新履歴  : 2023/05/08 Ver 003 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
+'*******************************************************************************
+    Dim xSql As String
+    Dim xRet As Boolean
+    Dim xCnt As Integer
+        
+    afCreateTohoHaccyuNoDenpyo = False
+    
+    Debug.Print (apKigyoCd)
+    
+    '--------------------------------------------------------------
+    ' トーホー発注NO伝票関連登録
+    '--------------------------------------------------------------
+    'S_ﾄｰﾎｰ発注NO伝票関連 既存判定
+    Call cDaoGetData("S_ﾄｰﾎｰ発注NO伝票関連", "企業CD", " 企業CD = " & apKigyoCd & " AND 企業伝票番号 = " & apDenpyoNo, xCnt)
+    If xCnt = 0 And Not IsNull(apHattyuNo) Then
+    
+        'S_ﾄｰﾎｰ発注NO伝票関連 追加処理
+        dbSQL = ""
+        dbSQL = dbSQL & " INSERT INTO [S_ﾄｰﾎｰ発注NO伝票関連] ( "
+        dbSQL = dbSQL & "     [企業CD] "
+        dbSQL = dbSQL & "   , [企業伝票番号] "
+        dbSQL = dbSQL & "   , [発注NO] "
+        dbSQL = dbSQL & " ) "
+        dbSQL = dbSQL & " SELECT "
+        dbSQL = dbSQL & "     " & apKigyoCd & " AS [企業CD] "
+        dbSQL = dbSQL & "   , " & apDenpyoNo & " AS [企業伝票番号] "
+        dbSQL = dbSQL & "   , " & apHattyuNo & " AS [発注NO] "
+        adoConn.Execute dbSQL
+        
+    ElseIf xCnt <> 0 And Not IsNull(apHattyuNo) Then
+        
+        'S_ﾄｰﾎｰ発注NO伝票関連 更新処理
+        dbSQL = ""
+        dbSQL = dbSQL & " UPDATE [S_ﾄｰﾎｰ発注NO伝票関連]"
+        dbSQL = dbSQL & " SET"
+        dbSQL = dbSQL & " [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] = " & apHattyuNo
+        dbSQL = dbSQL & " FROM [S_ﾄｰﾎｰ発注NO伝票関連] WITH(NOLOCK)"
+        dbSQL = dbSQL & " WHERE [S_ﾄｰﾎｰ発注NO伝票関連].[企業CD] = '" & apKigyoCd & "' AND [S_ﾄｰﾎｰ発注NO伝票関連].[企業伝票番号] = '" & apKigyoCd & "'"
+        adoConn.Execute dbSQL
+    
+    End If
+
+    If cAdoExecSql(xSql, False) = False Then
+        ' 異常発生
+        dbErrDescription = Replace(dbErrDescription, "'", "")
+        Call csPutLog("afCreateWTaxCalcDenpyoUnitHF", "[S_ﾄｰﾎｰ発注NO伝票関連] 作成/更新時エラー : " & dbErrDescription & " : " & xSql, "Err_gnp040")
+        GoTo Error_Handler
+    End If
+
+    afCreateTohoHaccyuNoDenpyo = True
+    Exit Function
+
+Error_Handler:
+    Call asErrorSet(dbErrDescription & "(" & agstrFileOld & ")")
+    Call csPutLog("afCreateWTaxCalcDenpyoUnitHF", "異常終了", "Err_gnp040")
 End Function
 
 Function afExecutePWTaxCalcDenpyoUnit(ByVal vCreateDateTime As String, ByVal vAspitID As String) As Boolean
