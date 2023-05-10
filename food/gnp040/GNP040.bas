@@ -1265,16 +1265,20 @@ Private Function afChkHF() As Boolean
     
     '発注NOチェック
     '数値チェック
-    If IsNumeric(apHattyuNo) = False Then
-        'エラーメッセージを配列に格納
-        Call apSetErrForArray("伝票番号(" & apDenpyoNo & "),企業CD(" & apKigyoCd & "),店舗CD(" & apTenpoCd & ")『発注NO』" & HFieldErr2)
-        afChkHF = False
-        If aglngErrCnt > 99 Then
-            Exit Function
-        End If
+    If IsNull(apHattyuNo) = True Then
+        agHattyuNo = Null
     Else
-        agHattyuNo = CLng(apHattyuNo)
-    End If
+        If IsNumeric(apHattyuNo) = False Then
+            'エラーメッセージを配列に格納
+            Call apSetErrForArray("伝票番号(" & apDenpyoNo & "),企業CD(" & apKigyoCd & "),店舗CD(" & apTenpoCd & ")『発注NO』" & HFieldErr2)
+            afChkHF = False
+            If aglngErrCnt > 99 Then
+                Exit Function
+            End If
+        Else
+            agHattyuNo = CLng(apHattyuNo)
+        End If
+     End If
 
     Exit Function
 
@@ -2867,8 +2871,16 @@ On Error GoTo Err_Handler
     
     'S_ﾄｰﾎｰ発注NO伝票関連 既存判定
     Call cDaoGetData("S_ﾄｰﾎｰ発注NO伝票関連", "企業CD", " 企業CD = " & agstrDenpyoHF(0, 0) & " AND 企業伝票番号 = " & agstrDenpyoHF(1, 0), xCnt)
-    Debug.Print (agHattyuNo & "test")
-    If xCnt = 0 Then
+    If IsNull(agHattyuNo) Then
+    
+         ''S_ﾄｰﾎｰ発注NO伝票関連 削除処理
+        dbSQL = ""
+        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連] ( "
+        dbSQL = dbSQL & " WHERE [企業CD]   = '" & agstrDenpyoMF(0, apintIdx) & "'"
+        dbSQL = dbSQL & "   AND [企業伝票番号] = '" & agstrDenpyoMF(1, apintIdx) & "'"
+        adoConn.Execute dbSQL
+        
+    ElseIf xCnt = 0 Then
     
         'S_ﾄｰﾎｰ発注NO伝票関連 追加処理
         dbSQL = ""
