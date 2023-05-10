@@ -1265,16 +1265,20 @@ Private Function afChkHF() As Boolean
     
     '発注NOチェック
     '数値チェック
-    If IsNumeric(apHattyuNo) = False Then
-        'エラーメッセージを配列に格納
-        Call apSetErrForArray("伝票番号(" & apDenpyoNo & "),企業CD(" & apKigyoCd & "),店舗CD(" & apTenpoCd & ")『発注NO』" & HFieldErr2)
-        afChkHF = False
-        If aglngErrCnt > 99 Then
-            Exit Function
-        End If
+    If IsNull(apHattyuNo) = True Then
+        agHattyuNo = Null
     Else
-        agHattyuNo = CLng(apHattyuNo)
-    End If
+        If IsNumeric(apHattyuNo) = False Then
+            'エラーメッセージを配列に格納
+            Call apSetErrForArray("伝票番号(" & apDenpyoNo & "),企業CD(" & apKigyoCd & "),店舗CD(" & apTenpoCd & ")『発注NO』" & HFieldErr2)
+            afChkHF = False
+            If aglngErrCnt > 99 Then
+                Exit Function
+            End If
+        Else
+            agHattyuNo = CLng(apHattyuNo)
+        End If
+     End If
 
     Exit Function
 
