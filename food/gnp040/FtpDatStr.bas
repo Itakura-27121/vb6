@@ -21,6 +21,7 @@ Public apSKigyoCd As Variant            '仕入先企業CD
 Public apSKigyoEigyoCd As Variant       '仕入先企業営業所CD
 Public apShiireKbn As Variant           '仕入区分
 Public apKamoku As Variant              '科目CD
+Public apHattyuNo As Variant            '発注NO
 Public apBiko As Variant                '備考
 
 '明細部

@@ -20,6 +20,7 @@ Option Base 0
 '*  更新履歴  : 2016/11/17 食材の税区分取得処理のコメントアウトを削除 by 末永
 '*  更新履歴  : 2019/06/21 Ver 19.6.21 No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 by 松尾み
 '*  更新履歴  : 2019/10/1  Ver 19.10.1 No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 対応追加 by 鈴木
+'*  更新履歴　: 2023/05/08 Ver 004 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
 '*****************************************************************************
 
 '変数定義
@@ -71,6 +72,7 @@ Private agKenpinFlg As Integer              '検品ﾌﾗｸﾞ
 Private agKenpinKbn As Integer              '検品区分
 Private agSDenpyoNo As Long                 '仕入先伝票番号
 Private agKamokuCd As Integer               '科目コード
+Private agHattyuNo As Integer               '発注NO
 Private agcurSubDenpyoNo As Variant         '伝票番号控え
 Private agGyo As Integer                    '明細行数
 Private agTTanka As Currency                '店舗単価
@@ -158,8 +160,8 @@ On Error GoTo Err_Proc
     aglngFtpKigyoCd = Format(aglngFtpKigyoCd, "00000000")
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "企業CD:" & aglngFtpKigyoCd, "gnp040", CInt(agLogFlg))
-
-'    Call asErrorLog_text(0, "企業CD:" & aglngFtpKigyoCd, "Err_Gnp040")
+    
+'   Call asErrorLog_text(0, "企業CD:" & aglngFtpKigyoCd, "Err_Gnp040")
 
     'M_FTP企業管理情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
@@ -626,7 +628,7 @@ On Error Resume Next
                     If Not afCreateWTaxCalcDenpyoUnitHF(agstrCreateDate, agstrAspitId) Then
                         aglngErrCnt = aglngErrCnt + 1
                     End If
-                    
+                                        
                 End If
                 
             Case "02"
@@ -823,6 +825,7 @@ Private Function afChkHeadder(apintIdx As Integer) As Boolean
 '*  備考　　　:
 '*  更新履歴　: 2002/11/11 Ver 001 版数を001とする  by 不老
 '*  更新履歴　: 2011/10/06 Ver 002 更新フラグの初期化処理追加(営業所CDｾｯﾄのバグ対応)  by 土井
+'*  更新履歴　: 2023/05/08 Ver 004 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
 '********************************************************************************
 Dim apintResultFlg  As Integer  '検索結果
 
@@ -844,7 +847,8 @@ Dim apintResultFlg  As Integer  '検索結果
     apSKigyoEigyoCd = Mid(agstrDataStrAry(apintIdx), 62, 3)   '仕入先企業営業所CD
     apShiireKbn = Mid(agstrDataStrAry(apintIdx), 65, 1)       '仕入区分
     apKamoku = Mid(agstrDataStrAry(apintIdx), 66, 4)          '科目CD
-    apBiko = Mid(agstrDataStrAry(apintIdx), 70, 59)           '備考
+    apHattyuNo = Mid(agstrDataStrAry(apintIdx), 70, 6)        '発注NO
+    apBiko = Mid(agstrDataStrAry(apintIdx), 76, 53)           '備考
     
     agcurSubDenpyoNo = apDenpyoNo
     
@@ -1001,6 +1005,7 @@ Private Function afChkHF() As Boolean
 '*  戻り値　　:
 '*  備考　　　: 企業CDおよび企業伝票番号以外チェック
 '*  更新履歴　: 2002/11/11 Ver 001 版数を001とする  by 不老
+'*  更新履歴  : 2023/05/08 Ver 004 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
 '********************************************************************************
     
     On Error GoTo Err_Handler
@@ -1256,6 +1261,19 @@ Private Function afChkHF() As Boolean
             End If
         End If
         agKamokuCd = apKamoku
+    End If
+    
+    '発注NOチェック
+    '数値チェック
+    If IsNumeric(apHattyuNo) = False Then
+        'エラーメッセージを配列に格納
+        Call apSetErrForArray("伝票番号(" & apDenpyoNo & "),企業CD(" & apKigyoCd & "),店舗CD(" & apTenpoCd & ")『発注NO』" & HFieldErr2)
+        afChkHF = False
+        If aglngErrCnt > 99 Then
+            Exit Function
+        End If
+    Else
+        agHattyuNo = CLng(apHattyuNo)
     End If
 
     Exit Function
@@ -2100,6 +2118,7 @@ Private Function afUpdData() As Boolean
 '*  戻り値　　:
 '*  備考　　　:
 '*  更新履歴　: 2002/11/12 Ver 001 版数を001とする  by 不老
+'*  更新履歴  : 2023/05/08 Ver 004 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
 '********************************************************************************
 Dim apintIdx As Integer
 Dim xCnt As Long
@@ -2842,6 +2861,40 @@ On Error GoTo Err_Handler
     'SQL実行
     adoConn.Execute dbSQL
     
+    '--------------------------------------------------------------
+    ''S_ﾄｰﾎｰ発注NO伝票関連　登録／更新／削除
+    '--------------------------------------------------------------
+    
+    'S_ﾄｰﾎｰ発注NO伝票関連 既存判定
+    Call cDaoGetData("S_ﾄｰﾎｰ発注NO伝票関連", "企業CD", " 企業CD = " & agstrDenpyoHF(0, 0) & " AND 企業伝票番号 = " & agstrDenpyoHF(1, 0), xCnt)
+    Debug.Print (agHattyuNo & "test")
+    If xCnt = 0 Then
+    
+        'S_ﾄｰﾎｰ発注NO伝票関連 追加処理
+        dbSQL = ""
+        dbSQL = dbSQL & " INSERT INTO [S_ﾄｰﾎｰ発注NO伝票関連] ( "
+        dbSQL = dbSQL & "     [企業CD] "
+        dbSQL = dbSQL & "   , [企業伝票番号] "
+        dbSQL = dbSQL & "   , [発注NO] "
+        dbSQL = dbSQL & " ) "
+        dbSQL = dbSQL & " SELECT "
+        dbSQL = dbSQL & "     " & agstrDenpyoHF(0, 0) & " AS [企業CD] "
+        dbSQL = dbSQL & "   , " & agstrDenpyoHF(1, 0) & " AS [企業伝票番号] "
+        dbSQL = dbSQL & "   , " & agHattyuNo & " AS [発注NO] "
+        adoConn.Execute dbSQL
+    
+    ElseIf xCnt <> 0 Then
+    
+        'S_ﾄｰﾎｰ発注NO伝票関連 更新処理
+        dbSQL = ""
+        dbSQL = dbSQL & " UPDATE [S_ﾄｰﾎｰ発注NO伝票関連]"
+        dbSQL = dbSQL & " SET"
+        dbSQL = dbSQL & " [S_ﾄｰﾎｰ発注NO伝票関連].[発注NO] = " & agHattyuNo
+        dbSQL = dbSQL & " FROM [S_ﾄｰﾎｰ発注NO伝票関連] WITH(NOLOCK)"
+        dbSQL = dbSQL & " WHERE [S_ﾄｰﾎｰ発注NO伝票関連].[企業CD] = '" & agstrDenpyoHF(0, 0) & "' AND [S_ﾄｰﾎｰ発注NO伝票関連].[企業伝票番号] = '" & agstrDenpyoHF(1, 0) & "'"
+        adoConn.Execute dbSQL
+    
+    End If
     
     'コミット
     adoConn.CommitTrans
