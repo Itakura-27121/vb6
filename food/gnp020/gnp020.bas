@@ -127,7 +127,7 @@ Private Type TXT_Meisai5
     HonbNBaika As String * 9        '本部新売価
     TenpOBaika As String * 9        '店舗旧売価
     TenpNBaika As String * 9        '店舗新売価
-    Bikou As String * 61            '備考
+    Bikou As String * 63            '備考
 End Type
 
 Private agLogFlg As String          'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
@@ -362,6 +362,7 @@ Dim xRetry As Integer
     
 SQLRetry:
     dbRecCnt = 0
+    agSyoriDataCnt = 0
 
     '食材未承認データの取得
     dbSQL = "SELECT  ISNULL(M_業者企業食材.業者CD,0), M_業者企業食材.業者食材CD, ISNULL(M_業者企業食材.企業CD,0),"
@@ -387,9 +388,13 @@ SQLRetry:
     dbSQL = dbSQL & " LEFT OUTER JOIN (SELECT * FROM M_企業食材 WHERE 企業CD=" & agComCd & ") M_企業食材 ON"
     dbSQL = dbSQL & " M_業者企業食材.企業食材CD = M_企業食材.企業食材CD AND M_業者企業食材.企業CD = M_企業食材.企業CD"
     dbSQL = dbSQL & " WHERE  (M_業者企業食材.企業CD = " & agComCd
-    dbSQL = dbSQL & " AND M_業者企業食材.企業反映日付 < IsNull(M_業者企業食材.修正日付,M_業者企業食材.登録日付))"
-    dbSQL = dbSQL & " OR (M_業者企業食材.企業CD = " & agComCd
-    dbSQL = dbSQL & " AND M_業者企業食材.企業反映日付 IS NULL)"
+    dbSQL = dbSQL & " AND ( M_業者企業食材.企業反映日付 < IsNull(M_業者企業食材.修正日付,M_業者企業食材.登録日付)"
+    dbSQL = dbSQL & " OR M_業者企業食材.企業反映日付 IS NULL"
+    dbSQL = dbSQL & " OR EXISTS ( SELECT * FROM M_業者企業食材_店舗毎"
+    dbSQL = dbSQL & " WHERE M_業者企業食材_店舗毎.食材ID = M_業者企業食材.食材ID"
+    dbSQL = dbSQL & " AND M_業者企業食材_店舗毎.企業反映日付 < ISNULL(M_業者企業食材_店舗毎.修正日付, M_業者企業食材_店舗毎.登録日付) "
+    dbSQL = dbSQL & " OR M_業者企業食材_店舗毎.企業反映日付 IS NULL"
+    dbSQL = dbSQL & " ) )"
     dbSQL = dbSQL & " ORDER BY M_業者企業食材.業者CD, M_業者企業食材.業者食材CD"
     Select Case cDaoSel2Mem(dbSQL, agSyoriData())
     Case SQL_SUCCESS
@@ -444,6 +449,7 @@ Dim xRetry As Integer
     
 SQLRetry:
     dbRecCnt = 0
+    agTBADataTenpoCnt = 0
 
     dbSQL = "SELECT"
     dbSQL = dbSQL & "  M_業者企業食材_店舗毎.店舗CD "
