@@ -2867,8 +2867,16 @@ On Error GoTo Err_Handler
     
     'S_Ä°Î°”­’NO“`•[ŠÖ˜A Šù‘¶”»’è
     Call cDaoGetData("S_Ä°Î°”­’NO“`•[ŠÖ˜A", "Šé‹ÆCD", " Šé‹ÆCD = " & agstrDenpyoHF(0, 0) & " AND Šé‹Æ“`•[”Ô† = " & agstrDenpyoHF(1, 0), xCnt)
-    Debug.Print (agHattyuNo & "test")
-    If xCnt = 0 Then
+    If IsNull(agHattyuNo) Then
+    
+         ''S_Ä°Î°”­’NO“`•[ŠÖ˜A íœˆ—
+        dbSQL = ""
+        dbSQL = dbSQL & " DELETE FROM [S_Ä°Î°”­’NO“`•[ŠÖ˜A] ( "
+        dbSQL = dbSQL & " WHERE [Šé‹ÆCD]   = '" & agstrDenpyoMF(0, apintIdx) & "'"
+        dbSQL = dbSQL & "   AND [Šé‹Æ“`•[”Ô†] = '" & agstrDenpyoMF(1, apintIdx) & "'"
+        adoConn.Execute dbSQL
+        
+    ElseIf xCnt = 0 Then
     
         'S_Ä°Î°”­’NO“`•[ŠÖ˜A ’Ç‰Áˆ—
         dbSQL = ""
