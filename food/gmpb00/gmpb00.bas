@@ -1050,14 +1050,14 @@ Private Function afMakeTXT_MEISAI6() As Boolean
     With TxtMeisai6
         .Kubun = "M"
         .Syubetu = "06"
-        .TenpoCd = Format(apMesai6Data(0, apIdx), "0000")
-        .TekiyoSDay = Format(Replace(apMesai6Data(1, apIdx), "/", ""), "00000000")
-        .TekiyoEDay = Format(Replace(apMesai6Data(2, apIdx), "/", ""), "00000000")
-        .NTankaSDay = Format(Replace(apMesai6Data(3, apIdx), "/", ""), "00000000")
-        .HonbuOBaika = Format(CCur(apMesai6Data(4, apIdx)) * 100, "000000000")
-        .HonbuNBaika = Format(CCur(apMesai6Data(5, apIdx)) * 100, "000000000")
-        .TenpoOBaika = Format(CCur(apMesai6Data(6, apIdx)) * 100, "000000000")
-        .TenpoNBaika = Format(CCur(apMesai6Data(7, apIdx)) * 100, "000000000")
+        .TenpoCd = Format(apMesai6Data(0, apIdxM06), "0000")
+        .TekiyoSDay = Format(Replace(apMesai6Data(1, apIdxM06), "/", ""), "00000000")
+        .TekiyoEDay = Format(Replace(apMesai6Data(2, apIdxM06), "/", ""), "00000000")
+        .NTankaSDay = Format(Replace(apMesai6Data(3, apIdxM06), "/", ""), "00000000")
+        .HonbuOBaika = Format(CCur(apMesai6Data(4, apIdxM06)) * 100, "000000000")
+        .HonbuNBaika = Format(CCur(apMesai6Data(5, apIdxM06)) * 100, "000000000")
+        .TenpoOBaika = Format(CCur(apMesai6Data(6, apIdxM06)) * 100, "000000000")
+        .TenpoNBaika = Format(CCur(apMesai6Data(7, apIdxM06)) * 100, "000000000")
         .Bikou = Space(61) & Chr(13) & Chr(10)
     End With
     
