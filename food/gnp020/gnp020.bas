@@ -387,7 +387,7 @@ SQLRetry:
     dbSQL = dbSQL & " FROM (SELECT * FROM M_業者企業食材 WHERE 企業CD=" & agComCd & ") M_業者企業食材 "
     dbSQL = dbSQL & " LEFT OUTER JOIN (SELECT * FROM M_企業食材 WHERE 企業CD=" & agComCd & ") M_企業食材 ON"
     dbSQL = dbSQL & " M_業者企業食材.企業食材CD = M_企業食材.企業食材CD AND M_業者企業食材.企業CD = M_企業食材.企業CD"
-    dbSQL = dbSQL & " WHERE  (M_業者企業食材.企業CD = " & agComCd
+    dbSQL = dbSQL & " WHERE  M_業者企業食材.企業CD = " & agComCd
     dbSQL = dbSQL & " AND ( M_業者企業食材.企業反映日付 < IsNull(M_業者企業食材.修正日付,M_業者企業食材.登録日付)"
     dbSQL = dbSQL & " OR M_業者企業食材.企業反映日付 IS NULL"
     dbSQL = dbSQL & " OR EXISTS ( SELECT * FROM M_業者企業食材_店舗毎"
