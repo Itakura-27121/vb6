@@ -26,6 +26,7 @@ Private apMesai6DataCnt As Long     'ˆ—‘ÎÛŒ”iHŞ_“X•Ü–ˆ_ƒAƒ“ƒ}ƒbƒ`ƒf[ƒ^
 
 Private apFreeFile As Integer       'ƒtƒ@ƒCƒ‹”Ô†
 Private apIdx As Long               'ƒJƒEƒ“ƒ^
+Private apIdxM06 As Long            'M06—pƒJƒEƒ“ƒ^
 Private apStartTime As String       '‹N“®ŠÔ
 Private apEndTime As String         'I—¹ŠÔ
 
@@ -469,7 +470,6 @@ Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, N
     dbSQL = dbSQL & "      OR ISNULL(M_‹ÆÒŠé‹ÆHŞ.“o˜^“ú•t, '')     > '" & xLatestUpdateLimit & "'"
     dbSQL = dbSQL & "    ) "
     dbSQL = dbSQL & "   ) "
-    dbSQL = dbSQL & "   ) "
     dbSQL = dbSQL & "   OR EXISTS ( "
     dbSQL = dbSQL & "     SELECT "
     dbSQL = dbSQL & "       HŞID "
@@ -496,6 +496,7 @@ Dim xLatestUpdateLimit As String: xLatestUpdateLimit = Format(DateAdd("m", -6, N
     dbSQL = dbSQL & "       ) "
     dbSQL = dbSQL & "       AND "
     dbSQL = dbSQL & "         M_‹ÆÒŠé‹ÆHŞ.HŞID = M_‹ÆÒŠé‹ÆHŞ_“X•Ü–ˆ.HŞID "
+    dbSQL = dbSQL & "   ) "
     dbSQL = dbSQL & "   ) "
     dbSQL = dbSQL & " ORDER BY M_‹ÆÒŠé‹ÆHŞ.Šé‹ÆCD, M_‹ÆÒŠé‹ÆHŞ.‹ÆÒHŞCD"
     Select Case cDaoSel2Mem(dbSQL, apSyoriData())
@@ -631,11 +632,14 @@ Private Function afMakeDat(ByVal pIdx As Integer) As Boolean
             '–¾×‚Uƒf[ƒ^’Šo
             If afGetDataMesai6(apSyoriData(57, apIdx)) = False Then GoTo Error_Proc
             
-            '–¾×‚Uƒf[ƒ^i“X•Ü–ˆHŞjŒ”•ªƒ‹[ƒv
-            For apMesai6DataCnt = 0 To UBound(apMesai6Data, 2)
+            '–¾×‚Uƒf[ƒ^Œ”‚ğŠm”F
+            If apMesai6DataCnt <> 0 Then
+                '–¾×‚Uƒf[ƒ^i“X•Ü–ˆHŞjŒ”•ªƒ‹[ƒv
+                For apIdxM06 = 0 To UBound(apMesai6Data, 2)
                     '–¾×‚Uo—Í
-                If afMakeTXT_MEISAI6 = False Then GoTo Error_Proc
-            Next
+                    If afMakeTXT_MEISAI6 = False Then GoTo Error_Proc
+                Next
+             End If
         Next
     End If
         
@@ -1046,14 +1050,14 @@ Private Function afMakeTXT_MEISAI6() As Boolean
     With TxtMeisai6
         .Kubun = "M"
         .Syubetu = "06"
-        .TenpoCd = Format(apMesai6Data(0, apIdx), "0000")
-        .TekiyoSDay = Format(Replace(apMesai6Data(1, apIdx), "/", ""), "00000000")
-        .TekiyoEDay = Format(Replace(apMesai6Data(2, apIdx), "/", ""), "00000000")
-        .NTankaSDay = Format(Replace(apMesai6Data(3, apIdx), "/", ""), "00000000")
-        .HonbuOBaika = Format(CCur(apMesai6Data(4, apIdx)) * 100, "000000000")
-        .HonbuNBaika = Format(CCur(apMesai6Data(5, apIdx)) * 100, "000000000")
-        .TenpoOBaika = Format(CCur(apMesai6Data(6, apIdx)) * 100, "000000000")
-        .TenpoNBaika = Format(CCur(apMesai6Data(7, apIdx)) * 100, "000000000")
+        .TenpoCd = Format(apMesai6Data(0, apIdxM06), "0000")
+        .TekiyoSDay = Format(Replace(apMesai6Data(1, apIdxM06), "/", ""), "00000000")
+        .TekiyoEDay = Format(Replace(apMesai6Data(2, apIdxM06), "/", ""), "00000000")
+        .NTankaSDay = Format(Replace(apMesai6Data(3, apIdxM06), "/", ""), "00000000")
+        .HonbuOBaika = Format(CCur(apMesai6Data(4, apIdxM06)) * 100, "000000000")
+        .HonbuNBaika = Format(CCur(apMesai6Data(5, apIdxM06)) * 100, "000000000")
+        .TenpoOBaika = Format(CCur(apMesai6Data(6, apIdxM06)) * 100, "000000000")
+        .TenpoNBaika = Format(CCur(apMesai6Data(7, apIdxM06)) * 100, "000000000")
         .Bikou = Space(61) & Chr(13) & Chr(10)
     End With
     
