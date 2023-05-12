@@ -1460,10 +1460,12 @@ Private Function afChkMeisai(apintIdx As Integer) As Boolean
 '*  戻り値　　: True:成功        false:失敗
 '*  備考　　　:
 '*  更新履歴　: 2002/11/11 Ver 001 版数を001とする  by 不老
+'*  更新履歴　: 2023/05/08 Ver 004 V2A9-488トーホー様買掛システム（1次フェーズ）  by 徳永
 '********************************************************************************
 Dim apintResultFlg As Integer   '検索結果
 Dim xMojiCnt As Integer
 Dim xTblTmp() As String
+Dim apTenpogotoTankaUseKubun() As Integer '店舗毎単価使用区分フラグ
 
 On Error GoTo Err_Handler
 
@@ -1491,9 +1493,30 @@ On Error GoTo Err_Handler
         afChkMeisai = False
         Exit Function
     End If
+
+    '店舗毎単価使用区分フラグの取得
+     dbSQL = "SELECT 店舗毎単価使用区分 FROM M_企業仕入先 WHERE 企業CD = " & CLng(aglngFtpKigyoCd)
+    If cDaoSel2Mem(dbSQL, apTenpogotoTankaUseKubun()) <> SQL_SUCCESS Then
+        agstrEndTime = Format(Now, "yyyy/mm/dd hh:nn:ss")
+        dbErrDescription = "企業仕入先が取得できません"
+        GoTo Err_Proc
+    End If
+    
     
     'VM_企業店舗食材情報取得
-    dbSQL = "SELECT 店舗単価=CASE WHEN IsNull(新単価開始日,'')<='" & apShiirebi & "' THEN IsNull(店舗新売価,0) ELSE IsNull(店舗旧売価,0) END"
+    
+    If apTenpogotoTankaUseKubun(0, 0) = 1 Then '使用
+        dbSQL = "SELECT 店舗単価=CASE"
+        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (BETWEEN IsNull(適用開始日_店舗毎,'') AND IsNull(適用終了日_店舗毎,'')) AND IsNull(新単価開始日,'')<='" & apShiirebi & "'"
+        dbSQL = dbSQL & " THEN IsNull(店舗新売価_店舗毎,0)"
+        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (BETWEEN IsNull(適用開始日_店舗毎,'') AND IsNull(適用終了日_店舗毎,'')) AND IsNull(新単価開始日,'')>'" & apShiirebi & "'"
+        dbSQL = dbSQL & " THEN IsNull(店舗旧売価_店舗毎,0)"
+        dbSQL = dbSQL & " ELSE CASE WHEN IsNull(新単価開始日,'')<='" & apShiirebi & "' THEN IsNull(店舗新売価,0) ELSE IsNull(店舗旧売価,0) END"
+        dbSQL = dbSQL & " END"
+    Else
+        dbSQL = "SELECT 店舗単価=CASE WHEN IsNull(新単価開始日,'')<='" & apShiirebi & "' THEN IsNull(店舗新売価,0) ELSE IsNull(店舗旧売価,0) END"
+    End If
+    
     dbSQL = dbSQL & ",IsNull(仕入先CD,0),IsNull(発注入数,0), IsNull(相場品区分,0)"
     dbSQL = dbSQL & ",適用区分  = CASE WHEN IsNull(新単価開始日,'')<='" & apShiirebi & "' THEN IsNull(店舗新単価適用区分,0) ELSE IsNull(店舗旧単価適用区分,0) END"
     dbSQL = dbSQL & ",適用値  = CASE WHEN IsNull(新単価開始日,'')<='" & apShiirebi & "' THEN IsNull(元店舗新売価,0) ELSE IsNull(元店舗旧売価,0) END"
