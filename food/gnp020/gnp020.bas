@@ -387,7 +387,7 @@ SQLRetry:
     dbSQL = dbSQL & " FROM (SELECT * FROM M_業者企業食材 WHERE 企業CD=" & agComCd & ") M_業者企業食材 "
     dbSQL = dbSQL & " LEFT OUTER JOIN (SELECT * FROM M_企業食材 WHERE 企業CD=" & agComCd & ") M_企業食材 ON"
     dbSQL = dbSQL & " M_業者企業食材.企業食材CD = M_企業食材.企業食材CD AND M_業者企業食材.企業CD = M_企業食材.企業CD"
-    dbSQL = dbSQL & " WHERE  (M_業者企業食材.企業CD = " & agComCd
+    dbSQL = dbSQL & " WHERE  M_業者企業食材.企業CD = " & agComCd
     dbSQL = dbSQL & " AND ( M_業者企業食材.企業反映日付 < IsNull(M_業者企業食材.修正日付,M_業者企業食材.登録日付)"
     dbSQL = dbSQL & " OR M_業者企業食材.企業反映日付 IS NULL"
     dbSQL = dbSQL & " OR EXISTS ( SELECT * FROM M_業者企業食材_店舗毎"
@@ -874,13 +874,13 @@ On Error GoTo ErrorHandler
     TxtMeisai5.TekiSDay = Format(Replace(agTBADataTenpo(1, agIdx2), "/", ""), "00000000")
     TxtMeisai5.TekiEDay = Format(Replace(agTBADataTenpo(2, agIdx2), "/", ""), "00000000")
     TxtMeisai5.TankSDay = Format(Replace(agTBADataTenpo(3, agIdx2), "/", ""), "00000000")
-    xCur = agTBADataTenpo(4, agIdx)
+    xCur = agTBADataTenpo(4, agIdx2)
     TxtMeisai5.HonbOBaika = Format(xCur * 100, "000000000")
-    xCur = agTBADataTenpo(5, agIdx)
+    xCur = agTBADataTenpo(5, agIdx2)
     TxtMeisai5.HonbNBaika = Format(xCur * 100, "000000000")
-    xCur = agTBADataTenpo(6, agIdx)
+    xCur = agTBADataTenpo(6, agIdx2)
     TxtMeisai5.TenpOBaika = Format(xCur * 100, "000000000")
-    xCur = agTBADataTenpo(7, agIdx)
+    xCur = agTBADataTenpo(7, agIdx2)
     TxtMeisai5.TenpNBaika = Format(xCur * 100, "000000000")
     TxtMeisai5.Bikou = Space(61) & Chr(13) & Chr(10)
     xFilelength = LOF(agFreefile)
