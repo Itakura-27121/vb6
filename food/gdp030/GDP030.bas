@@ -299,17 +299,21 @@ Private Sub Main()
     '引数を配列化
     xarrCmdLine = Split(Command, ",")
     With aptypeParam
-        Select Case UBound(xarrCmdLine)
-            Case 0
-                '引数１つ ⇒ バッチ起動
+        Select Case Len(xarrCmdLine(0))
+            Case 1
+                '第一引数：一桁 ⇒ バッチ起動
                 .intKigyoKbn = CInt(Trim(xarrCmdLine(0)))
+                If UBound(xarrCmdLine) = 2 Then
+                    .intSkipKbn = CInt(Trim(xarrCmdLine(1)))
+                    .strSkipKigyoCd = Replace(Trim(xarrCmdLine(2)), ":", ",")
+                End If
                 .blnBatchStartFlg = True
                 .strSakuseiDate = Format(Now, "yyyy/mm/dd hh:nn:ss")
                 .strSessionId = "0"
                 .intDBType = G_CON_BATCH_DB_TYPE
                 
             Case Else
-                '引数複数 ⇒ ASP起動
+                '第一引数：一桁より大 ⇒ ASP起動
                 .intKigyoKbn = 0
                 .blnBatchStartFlg = False
                 .strSakuseiDate = Trim(xarrCmdLine(0))

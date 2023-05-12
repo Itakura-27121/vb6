@@ -1350,12 +1350,14 @@ Err_Proc:
 End Function
 
 
-Public Function afInsertWorkTable_Shiire(pDemandYM As String) As Boolean
+Public Function afInsertWorkTable_Shiire(pDemandYM As String, pSkipKbn As Integer, pSkipKigyoCd As String) As Boolean
 '************************************************************************
 '*  関数名　　: afInsertWorkTable_Shiire() As Boolean
 '*  版数　　　: 001
 '*  機能概要　: 請求対象のワークデータを作成する(仕入先)
 '*  引数　　　: pDemandYM : 請求年月
+'*      　　　: pSkipKbn : スキップ区分 １（特定仕入先の処理を飛ばす）、２（特定仕入先の処理のみ実施する）
+'*      　　　: pSkipKigyoCd  : スキップ企業CD
 '*  戻り値　　: True:成功、False:失敗
 '*  備考　　　:
 '*  更新履歴　: 2009/05/08 Ver 001 初版  by 鈴木
@@ -1388,6 +1390,11 @@ On Error GoTo Err_Proc
     dbSQL = dbSQL & "         WHERE 企業区分 = 2"
     dbSQL = dbSQL & "           AND 契約開始日 IS NOT NULL"
     dbSQL = dbSQL & "           AND 上位企業CD = 0 "
+    If pSkipKbn = 1 Then
+        dbSQL = dbSQL & "           AND 企業CD NOT IN (" & pSkipKigyoCd & ") "
+    ElseIf pSkipKbn = 2 Then
+        dbSQL = dbSQL & "           AND 企業CD IN (" & pSkipKigyoCd & ") "
+    End If
     dbSQL = dbSQL & "       ) TBL_請求"
     dbSQL = dbSQL & "  LEFT JOIN"
     dbSQL = dbSQL & "       (SELECT 企業CD"
