@@ -12,6 +12,7 @@ Option Base 0
 '*                : Rev 17.5.30  No.17_024  請求業務改善（WEB割の自動処理）(s-664) By 西野
 '*                : Rev 19.9.24  No.18_015 軽減税率対応(s-57) by 吉村
 '*                : Rev 23.3.30  V2A9-573【保守対応】請求締め処理でエラーがでる(help-9123) by 松尾
+'*                : Rev 23.5.15  V2A9-617 請求締処理の追加対応（s-1244） by 横尾
 '************************************************************************
 
 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
@@ -1200,12 +1201,14 @@ End Function
 '                             ワークデータ操作
 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 
-Public Function afInsertWorkTable_Kigyo(pDemandYM As String) As Boolean
+Public Function afInsertWorkTable_Kigyo(pDemandYM As String, pSkipKbn As Integer, pSkipKigyoCd As String) As Boolean
 '************************************************************************
 '*  関数名　　: afInsertWorkTable_Kigyo() As Boolean
 '*  版数　　　: 001
 '*  機能概要　: 請求対象のワークデータを作成する(企業)
 '*  引数　　　: pDemandYM : 請求年月
+'*      　　　: pSkipKbn : スキップ区分 １（特定仕入先の処理を飛ばす）、２（特定仕入先の処理のみ実施する）
+'*      　　　: pSkipKigyoCd  : スキップ企業CD
 '*  戻り値　　: True:成功、False:失敗
 '*  備考　　　:
 '*  更新履歴　: 2009/05/08 Ver 001 初版  by 鈴木
@@ -1288,6 +1291,11 @@ On Error GoTo Err_Proc
     dbSQL = dbSQL & "         WHERE 企業区分 = 3"
     dbSQL = dbSQL & "           AND 契約開始日 Is Not Null"
     dbSQL = dbSQL & "           AND 上位企業CD = 0 "
+    If pSkipKbn = 1 Then
+        dbSQL = dbSQL & "           AND 企業CD NOT IN (" & pSkipKigyoCd & ") "
+    ElseIf pSkipKbn = 2 Then
+        dbSQL = dbSQL & "           AND 企業CD IN (" & pSkipKigyoCd & ") "
+    End If
     dbSQL = dbSQL & "       ) TBL_請求"
     dbSQL = dbSQL & "  LEFT JOIN"
     dbSQL = dbSQL & "       (SELECT 企業CD"
@@ -1732,12 +1740,14 @@ Err_Proc:
 End Function
 
 
-Public Function afInsertWorkTable_Maker(pDemandYM As String) As Boolean
+Public Function afInsertWorkTable_Maker(pDemandYM As String, pSkipKbn As Integer, pSkipKigyoCd As String) As Boolean
 '************************************************************************
 '*  関数名　　: afInsertWorkTable_Maker() As Boolean
 '*  版数　　　: 001
 '*  機能概要　: 請求対象のワークデータを作成する(メーカー)
 '*  引数　　　: pDemandYM : 請求年月
+'*      　　　: pSkipKbn : スキップ区分 １（特定仕入先の処理を飛ばす）、２（特定仕入先の処理のみ実施する）
+'*      　　　: pSkipKigyoCd  : スキップ企業CD
 '*  戻り値　　: True:成功、False:失敗
 '*  備考　　　:
 '*  更新履歴　: 2009/05/08 Ver 001 初版  by 鈴木
@@ -1796,6 +1806,11 @@ On Error GoTo Err_Proc
     dbSQL = dbSQL & "         WHERE 企業区分 = 6"
     dbSQL = dbSQL & "           AND 契約開始日 Is Not Null"
     dbSQL = dbSQL & "           AND 上位企業CD = 0 "
+    If pSkipKbn = 1 Then
+        dbSQL = dbSQL & "           AND 企業CD NOT IN (" & pSkipKigyoCd & ") "
+    ElseIf pSkipKbn = 2 Then
+        dbSQL = dbSQL & "           AND 企業CD IN (" & pSkipKigyoCd & ") "
+    End If
     dbSQL = dbSQL & "       ) TBL_請求"
     dbSQL = dbSQL & "  LEFT JOIN"
     dbSQL = dbSQL & "       (SELECT 企業CD"
