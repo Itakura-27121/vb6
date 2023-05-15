@@ -7,6 +7,7 @@ Option Base 0
 '*  ‹@”\ŠT—v@@@:
 '*  ”õl@@@@@:
 '*  XV—š—ğ@@@: 2009/08/10 Rev 9.8.11 V‹Kì¬ By —é–Ø
+'*                : Rev 23.5.15  V2A9-617 ¿‹’÷ˆ—‚Ì’Ç‰Á‘Î‰is-1244j by ‰¡”ö
 '************************************************************************
 
 '¡’è”
@@ -42,6 +43,8 @@ Public Const G_CON_KAKIN_KBN_MULTI_MAKER        As Integer = 10 'ƒ[ƒJ[•¡‡‰Û‹
 Public Type G_TYPE_ARGUMENT
     blnBatchStartFlg    As Boolean  'ƒoƒbƒ`‹N“®ƒtƒ‰ƒO
     intKigyoKbn         As Integer  'Šé‹Æ‹æ•ª
+    intSkipKbn          As Integer  'ƒXƒLƒbƒv‹æ•ª
+    strSkipKigyoCd      As String   'ƒXƒLƒbƒvŠé‹ÆCD
     strSessionId        As String   'ƒZƒbƒVƒ‡ƒ“ID
     strSakuseiDate      As String   'ì¬“ú
     intDBType           As Integer  'DBÚ‘±í•Ê

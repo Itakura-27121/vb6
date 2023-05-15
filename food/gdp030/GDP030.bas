@@ -63,6 +63,7 @@ Option Base 0
 '*              　: Rev 17.5.30  No.17_024  請求業務改善（WEB割の自動処理）(s-664) By 西野
 '*                : Rev 19.9.24  No.18_015 軽減税率対応(s-57) by 吉村
 '*                : Rev 23.3.30  V2A9-573【保守対応】請求締め処理でエラーがでる(help-9123) by 松尾
+'*                : Rev 23.5.15  V2A9-617 請求締処理の追加対応（s-1244） by 横尾
 '************************************************************************
 
 
@@ -299,17 +300,22 @@ Private Sub Main()
     '引数を配列化
     xarrCmdLine = Split(Command, ",")
     With aptypeParam
-        Select Case UBound(xarrCmdLine)
-            Case 0
-                '引数１つ ⇒ バッチ起動
+        Select Case Len(xarrCmdLine(0))
+            Case 1
+                '第一引数：一桁 ⇒ バッチ起動
                 .intKigyoKbn = CInt(Trim(xarrCmdLine(0)))
+                '第三引数まである場合のみ、第二引数と第三引数を取得
+                If UBound(xarrCmdLine) = 2 Then
+                    .intSkipKbn = CInt(Trim(xarrCmdLine(1)))
+                    .strSkipKigyoCd = Replace(Trim(xarrCmdLine(2)), ":", ",")
+                End If
                 .blnBatchStartFlg = True
                 .strSakuseiDate = Format(Now, "yyyy/mm/dd hh:nn:ss")
                 .strSessionId = "0"
                 .intDBType = G_CON_BATCH_DB_TYPE
                 
             Case Else
-                '引数複数 ⇒ ASP起動
+                '第一引数：一桁より大 ⇒ ASP起動
                 .intKigyoKbn = 0
                 .blnBatchStartFlg = False
                 .strSakuseiDate = Trim(xarrCmdLine(0))
@@ -367,9 +373,9 @@ Private Sub Main()
         
         '請求対象ワークテーブルの作成
         Select Case aptypeParam.intKigyoKbn
-            Case KBN_TORIHIKISAKI: xblnResult = afInsertWorkTable_Shiire(xShimeYM)
-            Case KBN_KIGYO:        xblnResult = afInsertWorkTable_Kigyo(xShimeYM)
-            Case KBN_MAKER:        xblnResult = afInsertWorkTable_Maker(xShimeYM)
+            Case KBN_TORIHIKISAKI: xblnResult = afInsertWorkTable_Shiire(xShimeYM, aptypeParam.intSkipKbn, aptypeParam.strSkipKigyoCd)
+            Case KBN_KIGYO:        xblnResult = afInsertWorkTable_Kigyo(xShimeYM, aptypeParam.intSkipKbn, aptypeParam.strSkipKigyoCd)
+            Case KBN_MAKER:        xblnResult = afInsertWorkTable_Maker(xShimeYM, aptypeParam.intSkipKbn, aptypeParam.strSkipKigyoCd)
         End Select
         If Not xblnResult Then
             Call asPutLog("Main", "請求対象ワークテーブル作成失敗")
