@@ -1207,7 +1207,7 @@ Public Function afInsertWorkTable_Kigyo(pDemandYM As String, pSkipKbn As Integer
 '*  版数　　　: 001
 '*  機能概要　: 請求対象のワークデータを作成する(企業)
 '*  引数　　　: pDemandYM : 請求年月
-'*      　　　: pSkipKbn : スキップ区分 １（特定仕入先の処理を飛ばす）、２（特定仕入先の処理のみ実施する）
+'*      　　　: pSkipKbn : スキップ区分 １（特定企業の処理を飛ばす）、２（特定企業の処理のみ実施する）
 '*      　　　: pSkipKigyoCd  : スキップ企業CD
 '*  戻り値　　: True:成功、False:失敗
 '*  備考　　　:
@@ -1746,7 +1746,7 @@ Public Function afInsertWorkTable_Maker(pDemandYM As String, pSkipKbn As Integer
 '*  版数　　　: 001
 '*  機能概要　: 請求対象のワークデータを作成する(メーカー)
 '*  引数　　　: pDemandYM : 請求年月
-'*      　　　: pSkipKbn : スキップ区分 １（特定仕入先の処理を飛ばす）、２（特定仕入先の処理のみ実施する）
+'*      　　　: pSkipKbn : スキップ区分 １（特定メーカーの処理を飛ばす）、２（特定メーカーの処理のみ実施する）
 '*      　　　: pSkipKigyoCd  : スキップ企業CD
 '*  戻り値　　: True:成功、False:失敗
 '*  備考　　　:
