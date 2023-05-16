@@ -292,7 +292,7 @@ On Error Resume Next
     End If
     
     'ファイルパスが存在しない場合
-    If ftpErrCount > 2 Then
+    If ftpErrCount >= 2 Then
         Call csPutLog("Main", dbErrDescription, "Err_gnp040")
         dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
         Call asErrorSet(dbErrDescription)
