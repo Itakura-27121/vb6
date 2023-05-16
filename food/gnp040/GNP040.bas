@@ -1534,24 +1534,60 @@ On Error GoTo Err_Handler
     
     'VM_企業店舗食材情報取得
     dbSQL = "SELECT 店舗単価=CASE"
-    dbSQL = dbSQL & " WHEN 店舗毎単価使用区分 = 1 THEN"
+    dbSQL = dbSQL & " WHEN 新仕入先開始日 <='" & apShiirebi & "' THEN"
         dbSQL = dbSQL & " CASE"
-        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (BETWEEN IsNull(適用開始日_店舗毎,'') AND IsNull(適用終了日_店舗毎,'')) AND IsNull(新単価開始日,'')<='" & apShiirebi & "'"
-        dbSQL = dbSQL & " THEN IsNull(店舗新売価_店舗毎,0)"
-        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (BETWEEN IsNull(適用開始日_店舗毎,'') AND IsNull(適用終了日_店舗毎,'')) AND IsNull(新単価開始日,'')>'" & apShiirebi & "'"
-        dbSQL = dbSQL & " THEN IsNull(店舗旧売価_店舗毎,0)"
-        dbSQL = dbSQL & " ELSE CASE WHEN IsNull(新単価開始日,'')<='" & apShiirebi & "' THEN IsNull(店舗新売価,0) ELSE IsNull(店舗旧売価,0) END"
+        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (BETWEEN IsNull(新業者適用開始日_店舗毎,'') AND IsNull(新業者適用終了日_店舗毎,'')) AND 新店舗毎単価使用区分 = 1"
+            dbSQL = dbSQL & " THEN"
+                dbSQL = dbSQL & " WHEN IsNull(新新単価開始日_店舗毎,0)>" & apShiirebi & "'"
+                dbSQL = dbSQL & " THEN IsNull(新店舗新売価_店舗毎,0) ELSE IsNull(新店舗旧売価_店舗毎,0) END"
+            dbSQL = dbSQL & " END"
+            
+        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (NOT BETWEEN IsNull(新業者適用開始日_店舗毎,'') AND IsNull(新業者適用終了日_店舗毎,'')) AND 新店舗毎単価使用区分 = 1"
+            dbSQL = dbSQL & " THEN"
+                dbSQL = dbSQL & " WHEN IsNull(新新単価開始日,0)>" & apShiirebi & "'"
+                dbSQL = dbSQL & " THEN IsNull(新店舗新売価,0) ELSE IsNull(新店舗旧売価,0) END"
+            dbSQL = dbSQL & " END"
+            
+        dbSQL = dbSQL & " WHEN 新店舗毎単価使用区分 = 0"
+            dbSQL = dbSQL & " THEN"
+                dbSQL = dbSQL & " WHEN IsNull(新新単価開始日,0)>" & apShiirebi & "'"
+                dbSQL = dbSQL & " THEN IsNull(新店舗新売価,0) ELSE IsNull(新店舗旧売価,0) END"
+            dbSQL = dbSQL & " END"
+            
         dbSQL = dbSQL & " END"
-    dbSQL = dbSQL & " ELSE"
-        dbSQL = dbSQL & " WHEN IsNull(新単価開始日,'')<='" & apShiirebi & "' THEN IsNull(店舗新売価,0) ELSE IsNull(店舗旧売価,0) END"
-    dbSQL = dbSQL & " END"
+            
+    dbSQL = dbSQL & " WHEN 新仕入先開始日 >'" & apShiirebi & "' THEN"
+    
+        dbSQL = dbSQL & " CASE"
+        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (BETWEEN IsNull(旧業者適用開始日_店舗毎,'') AND IsNull(旧業者適用終了日_店舗毎,'')) AND 旧店舗毎単価使用区分 = 1"
+            dbSQL = dbSQL & " THEN"
+                dbSQL = dbSQL & " WHEN IsNull(旧新単価開始日_店舗毎,0)>" & apShiirebi & "'"
+                dbSQL = dbSQL & " THEN IsNull(旧店舗新売価_店舗毎,0) ELSE IsNull(旧店舗旧売価_店舗毎,0) END"
+            dbSQL = dbSQL & " END"
+            
+        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (NOT BETWEEN IsNull(旧業者適用開始日_店舗毎,'') AND IsNull(旧業者適用終了日_店舗毎,'')) AND 旧店舗毎単価使用区分 = 1"
+            dbSQL = dbSQL & " THEN"
+                dbSQL = dbSQL & " WHEN IsNull(旧新単価開始日,0)>" & apShiirebi & "'"
+                dbSQL = dbSQL & " THEN IsNull(旧店舗新売価,0) ELSE IsNull(旧店舗旧売価,0) END"
+            dbSQL = dbSQL & " END"
+            
+        dbSQL = dbSQL & " WHEN 旧店舗毎単価使用区分 = 0"
+            dbSQL = dbSQL & " THEN"
+                dbSQL = dbSQL & " WHEN IsNull(旧新単価開始日,0)>" & apShiirebi & "'"
+                dbSQL = dbSQL & " THEN IsNull(店舗新売価,0) ELSE IsNull(店舗旧売価,0) END"
+            dbSQL = dbSQL & " END"
+    
+        dbSQL = dbSQL & " END"
         
+    dbSQL = dbSQL & " END"
+    
     dbSQL = dbSQL & ",IsNull(仕入先CD,0),IsNull(発注入数,0), IsNull(相場品区分,0)"
     dbSQL = dbSQL & ",適用区分  = CASE WHEN IsNull(新単価開始日,'')<='" & apShiirebi & "' THEN IsNull(店舗新単価適用区分,0) ELSE IsNull(店舗旧単価適用区分,0) END"
     dbSQL = dbSQL & ",適用値  = CASE WHEN IsNull(新単価開始日,'')<='" & apShiirebi & "' THEN IsNull(元店舗新売価,0) ELSE IsNull(元店舗旧売価,0) END"
     dbSQL = dbSQL & ",IsNull(新仕入先CD,0),IsNull(新発注入数,0), IsNull(新相場品区分,0)"
     dbSQL = dbSQL & ",新適用区分  = CASE WHEN IsNull(新新単価開始日,'')<='" & apShiirebi & "' THEN IsNull(新店舗新単価適用区分,0) ELSE IsNull(新店舗旧単価適用区分,0) END"
     dbSQL = dbSQL & ",新適用値  = CASE WHEN IsNull(新新単価開始日,'')<='" & apShiirebi & "' THEN IsNull(新元店舗新売価,0) ELSE IsNull(新元店舗旧売価,0) END"
+    
     dbSQL = dbSQL & " FROM VM_企業店舗食材 "
     dbSQL = dbSQL & " WHERE 企業CD = " & apKigyoCd & " AND 店舗CD = " & apTenpoCd & " AND 企業食材CD = '" & apMKigyoSyohinCd & "' "
     apintResultFlg = cDaoSel2Mem(dbSQL, xTblTmp())    'ﾃﾞｰﾀ取得（戻り値ｾｯﾄ）
