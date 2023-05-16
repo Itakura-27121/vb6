@@ -1523,15 +1523,6 @@ On Error GoTo Err_Handler
         Exit Function
     End If
 
-    '店舗毎単価使用区分フラグの取得
-     dbSQL = "SELECT 店舗毎単価使用区分 FROM M_企業仕入先 WHERE 企業CD = " & CLng(aglngFtpKigyoCd)
-    If cDaoSel2Mem(dbSQL, apTenpogotoTankaUseKubun()) <> SQL_SUCCESS Then
-        agstrEndTime = Format(Now, "yyyy/mm/dd hh:nn:ss")
-        dbErrDescription = "企業仕入先が取得できません"
-        GoTo Err_Proc
-    End If
-    
-    
     'VM_企業店舗食材情報取得
     dbSQL = "SELECT 店舗単価=CASE"
     dbSQL = dbSQL & " WHEN 新仕入先開始日 <='" & apShiirebi & "' THEN"
