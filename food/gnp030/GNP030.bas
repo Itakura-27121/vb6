@@ -3664,45 +3664,42 @@ On Error GoTo Error_Handler
     'S_Ä°Î°”­’NO“`•[ŠÖ˜A@“o˜^^XV^íœ
     '--------------------------------------------------------------
     
-    'S_Ä°Î°”­’NO“`•[ŠÖ˜A Šù‘¶”»’è
-    Call cDaoGetData("S_Ä°Î°”­’NO“`•[ŠÖ˜A", "Šé‹ÆCD", " Šé‹ÆCD = " & apHKigyoCd & " AND Šé‹Æ“`•[”Ô† = " & apDenpyoNo, xCnt)
-    If IsNull(apHattyuNo) Then
+    'S_Ä°Î°”­’NO“`•[ŠÖ˜A íœˆ—
+    dbSQL = ""
+    dbSQL = dbSQL & " DELETE FROM [S_Ä°Î°”­’NO“`•[ŠÖ˜A] ( "
+    dbSQL = dbSQL & " WHERE [Šé‹ÆCD]   = '" & apHKigyoCd
+    dbSQL = dbSQL & "   AND [Šé‹Æ“`•[”Ô†] = '" & apDenpyoNo
+    adoConn.Execute dbSQL
     
-         ''S_Ä°Î°”­’NO“`•[ŠÖ˜A íœˆ—
-        dbSQL = ""
-        dbSQL = dbSQL & " DELETE FROM [S_Ä°Î°”­’NO“`•[ŠÖ˜A] ( "
-        dbSQL = dbSQL & " WHERE [Šé‹ÆCD]   = '" & apHKigyoCd
-        dbSQL = dbSQL & "   AND [Šé‹Æ“`•[”Ô†] = '" & apDenpyoNo
-        adoConn.Execute dbSQL
-        
-    ElseIf xCnt = 0 Then
-    
-        'S_Ä°Î°”­’NO“`•[ŠÖ˜A ’Ç‰Áˆ—
-        dbSQL = ""
-        dbSQL = dbSQL & " INSERT INTO [S_Ä°Î°”­’NO“`•[ŠÖ˜A] ( "
-        dbSQL = dbSQL & "     [Šé‹ÆCD] "
-        dbSQL = dbSQL & "   , [Šé‹Æ“`•[”Ô†] "
-        dbSQL = dbSQL & "   , [”­’NO] "
-        dbSQL = dbSQL & " ) "
-        dbSQL = dbSQL & " SELECT "
-        dbSQL = dbSQL & "     " & apHKigyoCd & " AS [Šé‹ÆCD] "
-        dbSQL = dbSQL & "   , " & apDenpyoNo & " AS [Šé‹Æ“`•[”Ô†] "
-        dbSQL = dbSQL & "   , " & apHattyuNo & " AS [”­’NO] "
-        adoConn.Execute dbSQL
-    
-    ElseIf xCnt <> 0 Then
-    
-        'S_Ä°Î°”­’NO“`•[ŠÖ˜A XVˆ—
-        dbSQL = ""
-        dbSQL = dbSQL & " UPDATE [S_Ä°Î°”­’NO“`•[ŠÖ˜A]"
-        dbSQL = dbSQL & " SET"
-        dbSQL = dbSQL & " [S_Ä°Î°”­’NO“`•[ŠÖ˜A].[”­’NO] = " & apHattyuNo
-        dbSQL = dbSQL & " FROM [S_Ä°Î°”­’NO“`•[ŠÖ˜A] WITH(NOLOCK)"
-        dbSQL = dbSQL & " WHERE [S_Ä°Î°”­’NO“`•[ŠÖ˜A].[Šé‹ÆCD] = '" & apHKigyoCd & "' AND [S_Ä°Î°”­’NO“`•[ŠÖ˜A].[Šé‹Æ“`•[”Ô†] = '" & apDenpyoNo & "'"
-        adoConn.Execute dbSQL
-    
-    End If
-    
+    'S_Ä°Î°”­’NO“`•[ŠÖ˜A “o˜^^XVˆ—
+    dbSQL = ""
+    dbSQL = dbSQL & " MERGE [S_Ä°Î°”­’NO“`•[ŠÖ˜A] USING"
+    dbSQL = dbSQL & "       ( SELECT [Šé‹ÆCD]"
+    dbSQL = dbSQL & "              , [Šé‹Æ“`•[”Ô†]"
+    dbSQL = dbSQL & "              , [”­’NO]"
+    dbSQL = dbSQL & "           FROM S_Ä°Î°”­’NO“`•[ŠÖ˜A WITH(NOLOCK)"
+    dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
+    dbSQL = dbSQL & "    ON TOHOHACHUNO.[Šé‹ÆCD]       = " & apHKigyoCd
+    dbSQL = dbSQL & "   AND TOHOHACHUNO.[Šé‹Æ“`•[”Ô†] = " & apDenpyoNo
+    dbSQL = dbSQL & "  WHEN MATCHED THEN "
+    dbSQL = dbSQL & "UPDATE "
+    dbSQL = dbSQL & "   SET Šé‹ÆCD              = TOHOHACHUNO.Šé‹ÆCD"
+    dbSQL = dbSQL & "     , Šé‹Æ“`•[”Ô†        = TOHOHACHUNO.Šé‹Æ“`•[”Ô†"
+    dbSQL = dbSQL & "     , ”­’NO              = TOHOHACHUNO.”­’NO"
+    dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
+    dbSQL = dbSQL & "INSERT "
+    dbSQL = dbSQL & "     ( Šé‹ÆCD"
+    dbSQL = dbSQL & "     , Šé‹Æ“`•[”Ô†"
+    dbSQL = dbSQL & "     , ”­’NO"
+    dbSQL = dbSQL & ") VALUES"
+    dbSQL = dbSQL & "     ( TOHOHACHUNO.Šé‹ÆCD"
+    dbSQL = dbSQL & "     , TOHOHACHUNO.Šé‹Æ“`•[”Ô†"
+    dbSQL = dbSQL & "     , TOHOHACHUNO.”­’NO"
+    dbSQL = dbSQL & ");"
+    'SQLŽÀs
+    adoConn.Execute dbSQL
+
+
     adoConn.CommitTrans
     
     '–ß‚è’lÝ’è
