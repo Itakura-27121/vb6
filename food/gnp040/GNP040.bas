@@ -170,21 +170,41 @@ On Error GoTo Err_Proc
     'M_FTP企業管理 情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & aglngFtpKigyoCd
-            
-    If cDaoSel2Mem(dbSQL, xTempFTP()) <> SQL_SUCCESS Then
-        ftpErrCount = ftpErrCount + 1
-    Else
+    
+    '異常終了の場合
+    If cDaoSel2Mem(dbSQL, xTempFTP()) = SQL_NG Then
+        Call csPutLog("Main", dbErrDescription, "Err_gnp040")
+        dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
+        Call asErrorSet(dbErrDescription)
+        GoTo Err_Proc
+    ElseIf cDaoSel2Mem(dbSQL, xTempFTP()) = SQL_SUCCESS Then
+    'データが存在する場合
         ftpPathFlg = 0 'M_FTP企業管理を使用
     End If
     
-    'M_FTP企業管理_新 情報取得
-    dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
-            "FROM M_FTP企業管理_新 WHERE 企業CD = " & aglngFtpKigyoCd
+    If ftpPathFlg <> 0 Then
+        'M_FTP企業管理_新 情報取得
+        dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
+             "FROM M_FTP企業管理_新 WHERE 企業CD = " & aglngFtpKigyoCd
+     
+        '異常終了の場合
+        If cDaoSel2Mem(dbSQL, xTempFTPNew()) = SQL_NG Then
+            Call csPutLog("Main", dbErrDescription, "Err_gnp040")
+            dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
+            Call asErrorSet(dbErrDescription)
+            GoTo Err_Proc
+        ElseIf cDaoSel2Mem(dbSQL, xTempFTPNew()) = SQL_SUCCESS Then
+        'データが存在する場合
+            ftpPathFlg = 1 'M_FTP企業管理_新を使用
+        End If
+    End If
     
-    If cDaoSel2Mem(dbSQL, xTempFTP()) <> SQL_SUCCESS Then
-        ftpErrCount = ftpErrCount + 1
-    Else
-        ftpPathFlg = 1 'M_FTP企業管理_新を使用
+    If ftpPathFlg = 0 Then
+        agstrFtpPath = xTempFTP(0, 0)       'FTPパス
+        agstrSendMail = xTempFTP(1, 0)      'メールアドレス
+    ElseIf ftpPathFlg = 1 Then
+        agstrFtpPath = xTempFTPNew(0, 0)       'FTPパス
+        agstrSendMail = xTempFTPNew(1, 0)      'メールアドレス
     End If
             
     '起動時間取得
