@@ -232,8 +232,7 @@ Dim xIdx As Long
 Dim xRet As Boolean
 Dim xTempFTP() As String      'データ格納配列(M_FTP企業管理)
 Dim xTempFTPNew() As String   'データ格納配列(M_FTP企業管理_新)
-Dim ftpErrCount As Integer  'ファイルパス取得エラーカウンター
-Dim ftpPathName As Integer  'ファイルパス区分名
+Dim ftpPathName As String  'ファイルパス区分名
 Dim xTry As Integer
 Dim xFTPFlg As Boolean
 Dim xFTPPath() As String
@@ -273,30 +272,34 @@ On Error Resume Next
     ftpErrCount = 0
     'M_FTP企業管理 情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
-            "FROM M_FTP企業管理 WHERE 企業CD = " & aglngFtpKigyoCd
-            
-    If cDaoSel2Mem(dbSQL, xTempFTP()) <> SQL_SUCCESS Then
-        ftpErrCount = ftpErrCount + 1
-    Else
-        ftpPathName = "M_FTP企業管理" 'M_FTP企業管理を使用
-    End If
-    
-    'M_FTP企業管理_新 情報取得
-    dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
-            "FROM M_FTP企業管理_新 WHERE 企業CD = " & aglngFtpKigyoCd
-    
-    If cDaoSel2Mem(dbSQL, xTempFTP()) <> SQL_SUCCESS Then
-        ftpErrCount = ftpErrCount + 1
-    Else
-        ftpPathName = "M_FTP企業管理_新" 'M_FTP企業管理_新を使用
-    End If
+            "FROM M_FTP企業管理 WHERE 企業CD = " & apKigyoCd
     
     'ファイルパスが存在しない場合
-    If ftpErrCount >= 2 Then
+    If cDaoSel2Mem(dbSQL, xTempFTP()) <> SQL_SUCCESS Then
         Call csPutLog("Main", dbErrDescription, "Err_gnp040")
         dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
         Call asErrorSet(dbErrDescription)
         GoTo Err_Proc
+    Else
+        If (UBound(xTempFTP()) > -1) Then
+            ftpPathName = "M_FTP企業管理" 'M_FTP企業管理を使用
+        End If
+    End If
+    
+    'M_FTP企業管理_新 情報取得
+    dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
+            "FROM M_FTP企業管理_新 WHERE 企業CD = " & apKigyoCd
+    
+   'ファイルパスが存在しない場合
+    If cDaoSel2Mem(dbSQL, xTempFTPNew()) <> SQL_SUCCESS Then
+        Call csPutLog("Main", dbErrDescription, "Err_gnp040")
+        dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
+        Call asErrorSet(dbErrDescription)
+        GoTo Err_Proc
+    Else
+        If (UBound(xTempFTPNew()) > -1) Then
+            ftpPathName = "M_FTP企業管理_新" 'M_FTP企業管理_新を使用
+        End If
     End If
     
     If ftpPathName = "M_FTP企業管理" Then
@@ -349,7 +352,7 @@ On Error Resume Next
     Call csPutLog("Main", "受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ取得", "gnp030", CInt(agLogFlg))
     
     xFTPFlg = False
-    xSql = " SELECT WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM " & ftpPathFlg & " WITH(NOLOCK) " & _
+    xSql = " SELECT WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM " & ftpPathName & " WITH(NOLOCK) " & _
            " INNER JOIN M_企業選択 WITH(NOLOCK) ON M_FTP企業管理.企業CD=M_企業選択.企業CD" & _
            " INNER JOIN (SELECT 仕入先CD,受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM M_仕入先 WITH(NOLOCK) WHERE 発注区分 IN (0,1)" & _
            "      UNION SELECT 仕入先CD,受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM M_仕入先営業所 WITH(NOLOCK) WHERE 発注区分 IN (0,1)) AS WK_ﾊﾟｽ " & _
