@@ -131,6 +131,7 @@ Dim apstrStartTime As String
 Dim apstrEndTime As String
 Dim apstrTempFolda As String            'ﾌｫﾙﾀﾞﾁｪｯｸ用
 Dim apstrTempSiiresaki As Currency      'ﾌｫﾙﾀﾞﾁｪｯｸ用
+Dim apSqlResult As String         'SQL結果
 
 On Error GoTo Err_Proc
 
@@ -170,12 +171,9 @@ On Error GoTo Err_Proc
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & aglngFtpKigyoCd
             
-    If cDaoSel2Mem(dbSQL, xTempFTP()) = SQL_NG Then
-        Call csPutLog("Main", dbErrDescription, "Err_gnp040")
-        dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
-        Call asErrorSet(dbErrDescription)
-        GoTo Err_Proc
-    ElseIf cDaoSel2Mem(dbSQL, xTempFTP()) = SQL_SUCCESS Then
+    If cDaoSel2Mem(dbSQL, xTempFTP()) <> SQL_SUCCESS Then
+        ftpErrCount = ftpErrCount + 1
+    Else
         ftpPathFlg = 0 'M_FTP企業管理を使用
     End If
     
@@ -183,24 +181,12 @@ On Error GoTo Err_Proc
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理_新 WHERE 企業CD = " & aglngFtpKigyoCd
     
-    If cDaoSel2Mem(dbSQL, xTempFTPNew()) = SQL_NG Then
-        Call csPutLog("Main", dbErrDescription, "Err_gnp040")
-        dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
-        Call asErrorSet(dbErrDescription)
-        GoTo Err_Proc
-    ElseIf cDaoSel2Mem(dbSQL, xTempFTPNew()) = SQL_SUCCESS Then
+    If cDaoSel2Mem(dbSQL, xTempFTP()) <> SQL_SUCCESS Then
+        ftpErrCount = ftpErrCount + 1
+    Else
         ftpPathFlg = 1 'M_FTP企業管理_新を使用
     End If
-        
-    If ftpPathFlg = 0 Then
-        agstrFtpPath = xTempFTP(0, 0)       'FTPパス
-        agstrSendMail = xTempFTP(1, 0)      'メールアドレス
-    ElseIf ftpPathFlg = 1 Then
-        agstrFtpPath = xTempFTPNew(0, 0)       'FTPパス
-        agstrSendMail = xTempFTPNew(1, 0)      'メールアドレス
-    End If
-    
-    
+            
     '起動時間取得
     agstrStartTime = Format(Now, "yyyy/mm/dd hh:nn:ss")
     
@@ -1523,23 +1509,23 @@ On Error GoTo Err_Handler
     dbSQL = "SELECT 店舗単価=CASE"
     dbSQL = dbSQL & " WHEN 新仕入先開始日 <='" & apShiirebi & "' THEN"
     dbSQL = dbSQL & "   CASE"
-    dbSQL = dbSQL & "    WHEN '" & apShiirebi & "' (BETWEEN IsNull(新業者適用開始日_店舗毎,'') AND IsNull(新業者適用終了日_店舗毎,'')) AND 新店舗毎単価使用区分 = 1"
+    dbSQL = dbSQL & "    WHEN '" & apShiirebi & "' (BETWEEN IsNull(新店舗毎_適用開始日,'') AND IsNull(新店舗毎_適用終了日,'')) AND 新店舗毎単価使用区分 = 1"
     dbSQL = dbSQL & "     THEN"
-    dbSQL = dbSQL & "      CASE WHEN IsNull(新新単価開始日_店舗毎,0)>" & apShiirebi & "'"
-    dbSQL = dbSQL & "      THEN IsNull(新店舗新売価_店舗毎,0) ELSE IsNull(新店舗旧売価_店舗毎,0) END"
+    dbSQL = dbSQL & "      WHEN IsNull(新店舗毎_新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      THEN IsNull(新店舗毎_店舗新売価,0) ELSE IsNull(新店舗毎_店舗旧売価,0) END"
     dbSQL = dbSQL & "    ELSE"
-    dbSQL = dbSQL & "      CASE WHEN IsNull(新新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      WHEN IsNull(新新単価開始日,0)>" & apShiirebi & "'"
     dbSQL = dbSQL & "      THEN IsNull(新店舗新売価,0) ELSE IsNull(新店舗旧売価,0) END"
     dbSQL = dbSQL & "    END"
     dbSQL = dbSQL & "   END"
-    dbSQL = dbSQL & " WHEN 新仕入先開始日 >'" & apShiirebi & "' THEN"
+    dbSQL = dbSQL & " ELSE"
     dbSQL = dbSQL & "   CASE"
-    dbSQL = dbSQL & "    WHEN '" & apShiirebi & "' (BETWEEN IsNull(旧業者適用開始日_店舗毎,'') AND IsNull(旧業者適用終了日_店舗毎,'')) AND 旧店舗毎単価使用区分 = 1"
+    dbSQL = dbSQL & "    WHEN '" & apShiirebi & "' (BETWEEN IsNull(旧店舗毎_適用開始日,'') AND IsNull(旧店舗毎_適用終了日,'')) AND 旧店舗毎単価使用区分 = 1"
     dbSQL = dbSQL & "     THEN"
-    dbSQL = dbSQL & "      CASE WHEN IsNull(旧新単価開始日_店舗毎,0)>" & apShiirebi & "'"
-    dbSQL = dbSQL & "      THEN IsNull(旧店舗新売価_店舗毎,0) ELSE IsNull(旧店舗旧売価_店舗毎,0) END"
+    dbSQL = dbSQL & "      WHEN IsNull(旧店舗毎_新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      THEN IsNull(旧店舗毎_店舗新売価,0) ELSE IsNull(旧店舗毎_店舗旧売価,0) END"
     dbSQL = dbSQL & "    ELSE"
-    dbSQL = dbSQL & "      CASE WHEN IsNull(旧新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      WHEN IsNull(旧新単価開始日,0)>" & apShiirebi & "'"
     dbSQL = dbSQL & "      THEN IsNull(店舗新売価,0) ELSE IsNull(店舗旧売価,0) END"
     dbSQL = dbSQL & "    END"
     dbSQL = dbSQL & "  END"
@@ -2928,36 +2914,36 @@ On Error GoTo Err_Handler
         dbSQL = dbSQL & " WHERE [企業CD]   = '" & agstrDenpyoHF(0, 0)
         dbSQL = dbSQL & "   AND [企業伝票番号] = '" & agstrDenpyoHF(1, 0)
         adoConn.Execute dbSQL
+    Else
+        'S_ﾄｰﾎｰ発注NO伝票関連 登録／更新処理
+        dbSQL = ""
+        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注NO伝票関連] USING"
+        dbSQL = dbSQL & "       ( SELECT [企業CD]"
+        dbSQL = dbSQL & "              , [企業伝票番号]"
+        dbSQL = dbSQL & "              , [発注NO]"
+        dbSQL = dbSQL & "           FROM S_ﾄｰﾎｰ発注NO伝票関連 WITH(NOLOCK)"
+        dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
+        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]       = " & agstrDenpyoHF(0, 0)
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = " & agstrDenpyoHF(1, 0)
+        dbSQL = dbSQL & "  WHEN MATCHED THEN "
+        dbSQL = dbSQL & "UPDATE "
+        dbSQL = dbSQL & "   SET 企業CD              = TOHOHACHUNO.企業CD"
+        dbSQL = dbSQL & "     , 企業伝票番号        = TOHOHACHUNO.企業伝票番号"
+        dbSQL = dbSQL & "     , 発注NO              = TOHOHACHUNO.発注NO"
+        dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
+        dbSQL = dbSQL & "INSERT "
+        dbSQL = dbSQL & "     ( 企業CD"
+        dbSQL = dbSQL & "     , 企業伝票番号"
+        dbSQL = dbSQL & "     , 発注NO"
+        dbSQL = dbSQL & ") VALUES"
+        dbSQL = dbSQL & "     ( TOHOHACHUNO.企業CD"
+        dbSQL = dbSQL & "     , TOHOHACHUNO.企業伝票番号"
+        dbSQL = dbSQL & "     , TOHOHACHUNO.発注NO"
+        dbSQL = dbSQL & ");"
+        
+        'SQL実行
+        adoConn.Execute dbSQL
     End If
-    
-    'S_ﾄｰﾎｰ発注NO伝票関連 登録／更新処理
-    dbSQL = ""
-    dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注NO伝票関連] USING"
-    dbSQL = dbSQL & "       ( SELECT [企業CD]"
-    dbSQL = dbSQL & "              , [企業伝票番号]"
-    dbSQL = dbSQL & "              , [発注NO]"
-    dbSQL = dbSQL & "           FROM S_ﾄｰﾎｰ発注NO伝票関連 WITH(NOLOCK)"
-    dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-    dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]       = " & agstrDenpyoHF(0, 0)
-    dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = " & agstrDenpyoHF(1, 0)
-    dbSQL = dbSQL & "  WHEN MATCHED THEN "
-    dbSQL = dbSQL & "UPDATE "
-    dbSQL = dbSQL & "   SET 企業CD              = TOHOHACHUNO.企業CD"
-    dbSQL = dbSQL & "     , 企業伝票番号        = TOHOHACHUNO.企業伝票番号"
-    dbSQL = dbSQL & "     , 発注NO              = TOHOHACHUNO.発注NO"
-    dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
-    dbSQL = dbSQL & "INSERT "
-    dbSQL = dbSQL & "     ( 企業CD"
-    dbSQL = dbSQL & "     , 企業伝票番号"
-    dbSQL = dbSQL & "     , 発注NO"
-    dbSQL = dbSQL & ") VALUES"
-    dbSQL = dbSQL & "     ( TOHOHACHUNO.企業CD"
-    dbSQL = dbSQL & "     , TOHOHACHUNO.企業伝票番号"
-    dbSQL = dbSQL & "     , TOHOHACHUNO.発注NO"
-    dbSQL = dbSQL & ");"
-    
-    'SQL実行
-    adoConn.Execute dbSQL
     
     'コミット
     adoConn.CommitTrans
