@@ -125,7 +125,6 @@ Dim xIdx As Long
 Dim xRet As Boolean
 Dim xTempFTP() As String      'データ格納配列(M_FTP企業管理)
 Dim xTempFTPNew() As String   'データ格納配列(M_FTP企業管理_新)
-Dim ftpErrCount As Integer  'ファイルパス取得エラーカウンター
 Dim ftpPathFlg As Integer  'ファイルパスフラグ
 Dim apstrStartTime As String
 Dim apstrEndTime As String
@@ -166,36 +165,36 @@ On Error GoTo Err_Proc
     
 '   Call asErrorLog_text(0, "企業CD:" & aglngFtpKigyoCd, "Err_Gnp040")
     
-    'ファイルパス取得エラーカウンター初期化
-    ftpErrCount = 0
     'M_FTP企業管理 情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & aglngFtpKigyoCd
             
     If cDaoSel2Mem(dbSQL, xTempFTP()) <> SQL_SUCCESS Then
-        ftpErrCount = ftpErrCount + 1
+        Call csPutLog("Main", dbErrDescription, "Err_gnp040")
+        dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
+        Call asErrorSet(dbErrDescription)
+        GoTo Err_Proc
     Else
-        ftpPathFlg = 0 'M_FTP企業管理を使用
+        If (UBound(xTempFTP()) > -1) Then
+            ftpPathFlg = 0 'M_FTP企業管理を使用
+        End If
     End If
     
     'M_FTP企業管理_新 情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理_新 WHERE 企業CD = " & aglngFtpKigyoCd
     
-    If cDaoSel2Mem(dbSQL, xTempFTP()) <> SQL_SUCCESS Then
-        ftpErrCount = ftpErrCount + 1
-    Else
-        ftpPathFlg = 1 'M_FTP企業管理_新を使用
-    End If
-    
-    'ファイルパスが存在しない場合
-    If ftpErrCount >= 2 Then
+    If cDaoSel2Mem(dbSQL, xTempFTPNew()) <> SQL_SUCCESS Then
         Call csPutLog("Main", dbErrDescription, "Err_gnp040")
         dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
         Call asErrorSet(dbErrDescription)
         GoTo Err_Proc
+    Else
+        If (UBound(xTempFTPNew()) > -1) Then
+            ftpPathFlg = 1 'M_FTP企業管理を使用
+        End If
     End If
-    
+        
     If ftpPathFlg = 0 Then
         agstrFtpPath = xTempFTP(0, 0)       'FTPパス
         agstrSendMail = xTempFTP(1, 0)      'メールアドレス
@@ -1526,50 +1525,41 @@ On Error GoTo Err_Handler
     'VM_企業店舗食材情報取得
     dbSQL = "SELECT 店舗単価=CASE"
     dbSQL = dbSQL & " WHEN 新仕入先開始日 <='" & apShiirebi & "' THEN"
-        dbSQL = dbSQL & " CASE"
-        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (BETWEEN IsNull(新業者適用開始日_店舗毎,'') AND IsNull(新業者適用終了日_店舗毎,'')) AND 新店舗毎単価使用区分 = 1"
-            dbSQL = dbSQL & " THEN"
-                dbSQL = dbSQL & " WHEN IsNull(新新単価開始日_店舗毎,0)>" & apShiirebi & "'"
-                dbSQL = dbSQL & " THEN IsNull(新店舗新売価_店舗毎,0) ELSE IsNull(新店舗旧売価_店舗毎,0) END"
-            dbSQL = dbSQL & " END"
-            
-        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (NOT BETWEEN IsNull(新業者適用開始日_店舗毎,'') AND IsNull(新業者適用終了日_店舗毎,'')) AND 新店舗毎単価使用区分 = 1"
-            dbSQL = dbSQL & " THEN"
-                dbSQL = dbSQL & " WHEN IsNull(新新単価開始日,0)>" & apShiirebi & "'"
-                dbSQL = dbSQL & " THEN IsNull(新店舗新売価,0) ELSE IsNull(新店舗旧売価,0) END"
-            dbSQL = dbSQL & " END"
-            
-        dbSQL = dbSQL & " WHEN 新店舗毎単価使用区分 = 0"
-            dbSQL = dbSQL & " THEN"
-                dbSQL = dbSQL & " WHEN IsNull(新新単価開始日,0)>" & apShiirebi & "'"
-                dbSQL = dbSQL & " THEN IsNull(新店舗新売価,0) ELSE IsNull(新店舗旧売価,0) END"
-            dbSQL = dbSQL & " END"
-            
-        dbSQL = dbSQL & " END"
-            
+    dbSQL = dbSQL & "   CASE"
+    dbSQL = dbSQL & "    WHEN '" & apShiirebi & "' (BETWEEN IsNull(新業者適用開始日_店舗毎,'') AND IsNull(新業者適用終了日_店舗毎,'')) AND 新店舗毎単価使用区分 = 1"
+    dbSQL = dbSQL & "     THEN"
+    dbSQL = dbSQL & "      WHEN IsNull(新新単価開始日_店舗毎,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      THEN IsNull(新店舗新売価_店舗毎,0) ELSE IsNull(新店舗旧売価_店舗毎,0) END"
+    dbSQL = dbSQL & "    END"
+    dbSQL = dbSQL & "    WHEN '" & apShiirebi & "' (NOT BETWEEN IsNull(新業者適用開始日_店舗毎,'') AND IsNull(新業者適用終了日_店舗毎,'')) AND 新店舗毎単価使用区分 = 1"
+    dbSQL = dbSQL & "     THEN"
+    dbSQL = dbSQL & "      WHEN IsNull(新新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      THEN IsNull(新店舗新売価,0) ELSE IsNull(新店舗旧売価,0) END"
+    dbSQL = dbSQL & "    END"
+    dbSQL = dbSQL & "    WHEN 新店舗毎単価使用区分 = 0"
+    dbSQL = dbSQL & "     THEN"
+    dbSQL = dbSQL & "      WHEN IsNull(新新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      THEN IsNull(新店舗新売価,0) ELSE IsNull(新店舗旧売価,0) END"
+    dbSQL = dbSQL & "    END"
+    dbSQL = dbSQL & "   END"
     dbSQL = dbSQL & " WHEN 新仕入先開始日 >'" & apShiirebi & "' THEN"
-    
-        dbSQL = dbSQL & " CASE"
-        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (BETWEEN IsNull(旧業者適用開始日_店舗毎,'') AND IsNull(旧業者適用終了日_店舗毎,'')) AND 旧店舗毎単価使用区分 = 1"
-            dbSQL = dbSQL & " THEN"
-                dbSQL = dbSQL & " WHEN IsNull(旧新単価開始日_店舗毎,0)>" & apShiirebi & "'"
-                dbSQL = dbSQL & " THEN IsNull(旧店舗新売価_店舗毎,0) ELSE IsNull(旧店舗旧売価_店舗毎,0) END"
-            dbSQL = dbSQL & " END"
-            
-        dbSQL = dbSQL & " WHEN '" & apShiirebi & "' (NOT BETWEEN IsNull(旧業者適用開始日_店舗毎,'') AND IsNull(旧業者適用終了日_店舗毎,'')) AND 旧店舗毎単価使用区分 = 1"
-            dbSQL = dbSQL & " THEN"
-                dbSQL = dbSQL & " WHEN IsNull(旧新単価開始日,0)>" & apShiirebi & "'"
-                dbSQL = dbSQL & " THEN IsNull(旧店舗新売価,0) ELSE IsNull(旧店舗旧売価,0) END"
-            dbSQL = dbSQL & " END"
-            
-        dbSQL = dbSQL & " WHEN 旧店舗毎単価使用区分 = 0"
-            dbSQL = dbSQL & " THEN"
-                dbSQL = dbSQL & " WHEN IsNull(旧新単価開始日,0)>" & apShiirebi & "'"
-                dbSQL = dbSQL & " THEN IsNull(店舗新売価,0) ELSE IsNull(店舗旧売価,0) END"
-            dbSQL = dbSQL & " END"
-    
-        dbSQL = dbSQL & " END"
-        
+    dbSQL = dbSQL & "   CASE"
+    dbSQL = dbSQL & "    WHEN '" & apShiirebi & "' (BETWEEN IsNull(旧業者適用開始日_店舗毎,'') AND IsNull(旧業者適用終了日_店舗毎,'')) AND 旧店舗毎単価使用区分 = 1"
+    dbSQL = dbSQL & "     THEN"
+    dbSQL = dbSQL & "      WHEN IsNull(旧新単価開始日_店舗毎,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      THEN IsNull(旧店舗新売価_店舗毎,0) ELSE IsNull(旧店舗旧売価_店舗毎,0) END"
+    dbSQL = dbSQL & "     END"
+    dbSQL = dbSQL & "    WHEN '" & apShiirebi & "' (NOT BETWEEN IsNull(旧業者適用開始日_店舗毎,'') AND IsNull(旧業者適用終了日_店舗毎,'')) AND 旧店舗毎単価使用区分 = 1"
+    dbSQL = dbSQL & "     THEN"
+    dbSQL = dbSQL & "      WHEN IsNull(旧新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      THEN IsNull(旧店舗新売価,0) ELSE IsNull(旧店舗旧売価,0) END"
+    dbSQL = dbSQL & "     END"
+    dbSQL = dbSQL & "    WHEN 旧店舗毎単価使用区分 = 0"
+    dbSQL = dbSQL & "     THEN"
+    dbSQL = dbSQL & "      WHEN IsNull(旧新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      THEN IsNull(店舗新売価,0) ELSE IsNull(店舗旧売価,0) END"
+    dbSQL = dbSQL & "    END"
+    dbSQL = dbSQL & "  END"
     dbSQL = dbSQL & " END"
     
     dbSQL = dbSQL & ",IsNull(仕入先CD,0),IsNull(発注入数,0), IsNull(相場品区分,0)"
