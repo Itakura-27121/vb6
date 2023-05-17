@@ -275,32 +275,30 @@ On Error Resume Next
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & apKigyoCd
     
-    'ファイルパスが存在しない場合
-    If cDaoSel2Mem(dbSQL, xTempFTP()) <> SQL_SUCCESS Then
+    '異常終了の場合
+    If cDaoSel2Mem(dbSQL, xTempFTP()) = SQL_NG Then
         Call csPutLog("Main", dbErrDescription, "Err_gnp040")
         dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
         Call asErrorSet(dbErrDescription)
         GoTo Err_Proc
-    Else
-        If (UBound(xTempFTP()) > -1) Then
-            ftpPathName = "M_FTP企業管理" 'M_FTP企業管理を使用
-        End If
+    ElseIf cDaoSel2Mem(dbSQL, xTempFTP()) = SQL_SUCCESS Then
+    'データが存在する場合
+        ftpPathName = "M_FTP企業管理" 'M_FTP企業管理を使用
     End If
     
     'M_FTP企業管理_新 情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理_新 WHERE 企業CD = " & apKigyoCd
     
-   'ファイルパスが存在しない場合
-    If cDaoSel2Mem(dbSQL, xTempFTPNew()) <> SQL_SUCCESS Then
+   '異常終了の場合
+    If cDaoSel2Mem(dbSQL, xTempFTPNew()) = SQL_NG Then
         Call csPutLog("Main", dbErrDescription, "Err_gnp040")
         dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
         Call asErrorSet(dbErrDescription)
         GoTo Err_Proc
-    Else
-        If (UBound(xTempFTPNew()) > -1) Then
-            ftpPathName = "M_FTP企業管理_新" 'M_FTP企業管理_新を使用
-        End If
+    ElseIf cDaoSel2Mem(dbSQL, xTempFTPNew()) = SQL_SUCCESS Then
+    'データが存在する場合
+        ftpPathName = "M_FTP企業管理_新" 'M_FTP企業管理_新を使用
     End If
     
     If ftpPathName = "M_FTP企業管理" Then
@@ -3667,11 +3665,13 @@ On Error GoTo Error_Handler
     '--------------------------------------------------------------
     
     'S_ﾄｰﾎｰ発注NO伝票関連 削除処理
-    dbSQL = ""
-    dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連] ( "
-    dbSQL = dbSQL & " WHERE [企業CD]   = '" & apHKigyoCd
-    dbSQL = dbSQL & "   AND [企業伝票番号] = '" & apDenpyoNo
-    adoConn.Execute dbSQL
+    If IsNull(apHattyuNo) Then
+        dbSQL = ""
+        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連] ( "
+        dbSQL = dbSQL & " WHERE [企業CD]   = '" & apHKigyoCd
+        dbSQL = dbSQL & "   AND [企業伝票番号] = '" & apDenpyoNo
+        adoConn.Execute dbSQL
+    End If
     
     'S_ﾄｰﾎｰ発注NO伝票関連 登録／更新処理
     dbSQL = ""
