@@ -2938,44 +2938,41 @@ On Error GoTo Err_Handler
     ''S_Ä°Î°”­’NO“`•[ŠÖ˜A@“o˜^^XV^íœ
     '--------------------------------------------------------------
     
-    'S_Ä°Î°”­’NO“`•[ŠÖ˜A Šù‘¶”»’è
-    Call cDaoGetData("S_Ä°Î°”­’NO“`•[ŠÖ˜A", "Šé‹ÆCD", " Šé‹ÆCD = " & agstrDenpyoHF(0, 0) & " AND Šé‹Æ“`•[”Ô† = " & agstrDenpyoHF(1, 0), xCnt)
-    If IsNull(agHattyuNo) Then
+    'S_Ä°Î°”­’NO“`•[ŠÖ˜A íœˆ—
+    dbSQL = ""
+    dbSQL = dbSQL & " DELETE FROM [S_Ä°Î°”­’NO“`•[ŠÖ˜A] ( "
+    dbSQL = dbSQL & " WHERE [Šé‹ÆCD]   = '" & agstrDenpyoHF(0, 0)
+    dbSQL = dbSQL & "   AND [Šé‹Æ“`•[”Ô†] = '" & agstrDenpyoHF(1, 0)
+    adoConn.Execute dbSQL
     
-         ''S_Ä°Î°”­’NO“`•[ŠÖ˜A íœˆ—
-        dbSQL = ""
-        dbSQL = dbSQL & " DELETE FROM [S_Ä°Î°”­’NO“`•[ŠÖ˜A] ( "
-        dbSQL = dbSQL & " WHERE [Šé‹ÆCD]   = '" & agstrDenpyoMF(0, apintIdx) & "'"
-        dbSQL = dbSQL & "   AND [Šé‹Æ“`•[”Ô†] = '" & agstrDenpyoMF(1, apintIdx) & "'"
-        adoConn.Execute dbSQL
-        
-    ElseIf xCnt = 0 Then
+    'S_Ä°Î°”­’NO“`•[ŠÖ˜A “o˜^^XVˆ—
+    dbSQL = ""
+    dbSQL = dbSQL & " MERGE [S_Ä°Î°”­’NO“`•[ŠÖ˜A] USING"
+    dbSQL = dbSQL & "       ( SELECT [Šé‹ÆCD]"
+    dbSQL = dbSQL & "              , [Šé‹Æ“`•[”Ô†]"
+    dbSQL = dbSQL & "              , [”­’NO]"
+    dbSQL = dbSQL & "           FROM S_Ä°Î°”­’NO“`•[ŠÖ˜A WITH(NOLOCK)"
+    dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
+    dbSQL = dbSQL & "    ON TOHOHACHUNO.[Šé‹ÆCD]       = " & agstrDenpyoHF(0, 0)
+    dbSQL = dbSQL & "   AND TOHOHACHUNO.[Šé‹Æ“`•[”Ô†] = " & agstrDenpyoHF(1, 0)
+    dbSQL = dbSQL & "  WHEN MATCHED THEN "
+    dbSQL = dbSQL & "UPDATE "
+    dbSQL = dbSQL & "   SET Šé‹ÆCD              = TOHOHACHUNO.Šé‹ÆCD"
+    dbSQL = dbSQL & "     , Šé‹Æ“`•[”Ô†        = TOHOHACHUNO.Šé‹Æ“`•[”Ô†"
+    dbSQL = dbSQL & "     , ”­’NO              = TOHOHACHUNO.”­’NO"
+    dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
+    dbSQL = dbSQL & "INSERT "
+    dbSQL = dbSQL & "     ( Šé‹ÆCD"
+    dbSQL = dbSQL & "     , Šé‹Æ“`•[”Ô†"
+    dbSQL = dbSQL & "     , ”­’NO"
+    dbSQL = dbSQL & ") VALUES"
+    dbSQL = dbSQL & "     ( TOHOHACHUNO.Šé‹ÆCD"
+    dbSQL = dbSQL & "     , TOHOHACHUNO.Šé‹Æ“`•[”Ô†"
+    dbSQL = dbSQL & "     , TOHOHACHUNO.”­’NO"
+    dbSQL = dbSQL & ");"
     
-        'S_Ä°Î°”­’NO“`•[ŠÖ˜A ’Ç‰Áˆ—
-        dbSQL = ""
-        dbSQL = dbSQL & " INSERT INTO [S_Ä°Î°”­’NO“`•[ŠÖ˜A] ( "
-        dbSQL = dbSQL & "     [Šé‹ÆCD] "
-        dbSQL = dbSQL & "   , [Šé‹Æ“`•[”Ô†] "
-        dbSQL = dbSQL & "   , [”­’NO] "
-        dbSQL = dbSQL & " ) "
-        dbSQL = dbSQL & " SELECT "
-        dbSQL = dbSQL & "     " & agstrDenpyoHF(0, 0) & " AS [Šé‹ÆCD] "
-        dbSQL = dbSQL & "   , " & agstrDenpyoHF(1, 0) & " AS [Šé‹Æ“`•[”Ô†] "
-        dbSQL = dbSQL & "   , " & agHattyuNo & " AS [”­’NO] "
-        adoConn.Execute dbSQL
-    
-    ElseIf xCnt <> 0 Then
-    
-        'S_Ä°Î°”­’NO“`•[ŠÖ˜A XVˆ—
-        dbSQL = ""
-        dbSQL = dbSQL & " UPDATE [S_Ä°Î°”­’NO“`•[ŠÖ˜A]"
-        dbSQL = dbSQL & " SET"
-        dbSQL = dbSQL & " [S_Ä°Î°”­’NO“`•[ŠÖ˜A].[”­’NO] = " & agHattyuNo
-        dbSQL = dbSQL & " FROM [S_Ä°Î°”­’NO“`•[ŠÖ˜A] WITH(NOLOCK)"
-        dbSQL = dbSQL & " WHERE [S_Ä°Î°”­’NO“`•[ŠÖ˜A].[Šé‹ÆCD] = '" & agstrDenpyoHF(0, 0) & "' AND [S_Ä°Î°”­’NO“`•[ŠÖ˜A].[Šé‹Æ“`•[”Ô†] = '" & agstrDenpyoHF(1, 0) & "'"
-        adoConn.Execute dbSQL
-    
-    End If
+    'SQLŽÀs
+    adoConn.Execute dbSQL
     
     'ƒRƒ~ƒbƒg
     adoConn.CommitTrans
