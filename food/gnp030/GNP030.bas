@@ -233,13 +233,15 @@ Dim xIdx As Long
 Dim xRet As Boolean
 Dim xTempFTP() As String      'データ格納配列(M_FTP企業管理)
 Dim xTempFTPNew() As String   'データ格納配列(M_FTP企業管理_新)
-Dim ftpPathName As String  'ファイルパス区分名
+Dim xFtpPathFlg As Integer  'ファイルパスフラグ
+Dim xFtpPathName As String  'ファイルパス区分名
 Dim xTry As Integer
 Dim xFTPFlg As Boolean
 Dim xFTPPath() As String
 Dim xFileNm As String
 Dim xSql As String
 Dim xFreefile As Integer
+Dim xSqlResult As String      'SQL結果
 
 On Error Resume Next
 
@@ -274,37 +276,41 @@ On Error Resume Next
     'M_FTP企業管理 情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & apKigyoCd
-    
+    xSqlResult = cDaoSel2Mem(dbSQL, xTempFTP())
     '異常終了の場合
-    If cDaoSel2Mem(dbSQL, xTempFTP()) = SQL_NG Then
-        Call csPutLog("Main", dbErrDescription, "Err_gnp040")
+    If xSqlResult = SQL_NG Then
+        Call csPutLog("Main", dbErrDescription, "Err_gnp030")
         dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
         Call asErrorSet(dbErrDescription)
         GoTo Err_Proc
-    ElseIf cDaoSel2Mem(dbSQL, xTempFTP()) = SQL_SUCCESS Then
+    ElseIf xSqlResult = SQL_SUCCESS Then
     'データが存在する場合
-        ftpPathName = "M_FTP企業管理" 'M_FTP企業管理を使用
+        xFtpPathFlg = 0 'M_FTP企業管理を使用
     End If
     
-    'M_FTP企業管理_新 情報取得
-    dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
+    If xFtpPathFlg <> 0 Then
+        'M_FTP企業管理_新 情報取得
+        dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理_新 WHERE 企業CD = " & apKigyoCd
-    
-   '異常終了の場合
-    If cDaoSel2Mem(dbSQL, xTempFTPNew()) = SQL_NG Then
-        Call csPutLog("Main", dbErrDescription, "Err_gnp040")
-        dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
-        Call asErrorSet(dbErrDescription)
-        GoTo Err_Proc
-    ElseIf cDaoSel2Mem(dbSQL, xTempFTPNew()) = SQL_SUCCESS Then
-    'データが存在する場合
-        ftpPathName = "M_FTP企業管理_新" 'M_FTP企業管理_新を使用
+        xSqlResult = cDaoSel2Mem(dbSQL, xTempFTPNew())
+        '異常終了の場合
+        If xSqlResult = SQL_NG Then
+            Call csPutLog("Main", dbErrDescription, "Err_gnp030")
+            dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
+            Call asErrorSet(dbErrDescription)
+            GoTo Err_Proc
+        ElseIf apSqlResult = SQL_SUCCESS Then
+        'データが存在する場合
+            xFtpPathFlg = 1 'M_FTP企業管理_新を使用
+        End If
     End If
     
-    If ftpPathName = "M_FTP企業管理" Then
+    If xFtpPathFlg = 0 Then
+        xFtpPathName = "M_FTP企業管理"
         agstrFtpPath = xTempFTP(0, 0)       'FTPパス
         agstrSendMail = xTempFTP(1, 0)      'メールアドレス
-    ElseIf ftpPathName = "M_FTP企業管理_新" Then
+    ElseIf xFtpPathFlg = 1 Then
+        xFtpPathName = "M_FTP企業管理_新"
         agstrFtpPath = xTempFTPNew(0, 0)       'FTPパス
         agstrSendMail = xTempFTPNew(1, 0)      'メールアドレス
     End If
@@ -351,7 +357,7 @@ On Error Resume Next
     Call csPutLog("Main", "受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ取得", "gnp030", CInt(agLogFlg))
     
     xFTPFlg = False
-    xSql = " SELECT WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM " & ftpPathName & " WITH(NOLOCK) " & _
+    xSql = " SELECT WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM " & xFtpPathName & " WITH(NOLOCK) " & _
            " INNER JOIN M_企業選択 WITH(NOLOCK) ON M_FTP企業管理.企業CD=M_企業選択.企業CD" & _
            " INNER JOIN (SELECT 仕入先CD,受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM M_仕入先 WITH(NOLOCK) WHERE 発注区分 IN (0,1)" & _
            "      UNION SELECT 仕入先CD,受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM M_仕入先営業所 WITH(NOLOCK) WHERE 発注区分 IN (0,1)) AS WK_ﾊﾟｽ " & _
@@ -3671,36 +3677,35 @@ On Error GoTo Error_Handler
         dbSQL = dbSQL & " WHERE [企業CD]   = '" & apHKigyoCd
         dbSQL = dbSQL & "   AND [企業伝票番号] = '" & apDenpyoNo
         adoConn.Execute dbSQL
+    Else
+        'S_ﾄｰﾎｰ発注NO伝票関連 登録／更新処理
+        dbSQL = ""
+        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注NO伝票関連] USING"
+        dbSQL = dbSQL & "       ( SELECT [企業CD]"
+        dbSQL = dbSQL & "              , [企業伝票番号]"
+        dbSQL = dbSQL & "              , [発注NO]"
+        dbSQL = dbSQL & "           FROM S_ﾄｰﾎｰ発注NO伝票関連 WITH(NOLOCK)"
+        dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
+        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]       = " & apHKigyoCd
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = " & apDenpyoNo
+        dbSQL = dbSQL & "  WHEN MATCHED THEN "
+        dbSQL = dbSQL & "UPDATE "
+        dbSQL = dbSQL & "   SET 企業CD              = TOHOHACHUNO.企業CD"
+        dbSQL = dbSQL & "     , 企業伝票番号        = TOHOHACHUNO.企業伝票番号"
+        dbSQL = dbSQL & "     , 発注NO              = TOHOHACHUNO.発注NO"
+        dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
+        dbSQL = dbSQL & "INSERT "
+        dbSQL = dbSQL & "     ( 企業CD"
+        dbSQL = dbSQL & "     , 企業伝票番号"
+        dbSQL = dbSQL & "     , 発注NO"
+        dbSQL = dbSQL & ") VALUES"
+        dbSQL = dbSQL & "     ( TOHOHACHUNO.企業CD"
+        dbSQL = dbSQL & "     , TOHOHACHUNO.企業伝票番号"
+        dbSQL = dbSQL & "     , TOHOHACHUNO.発注NO"
+        dbSQL = dbSQL & ");"
+        'SQL実行
+        adoConn.Execute dbSQL
     End If
-    
-    'S_ﾄｰﾎｰ発注NO伝票関連 登録／更新処理
-    dbSQL = ""
-    dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注NO伝票関連] USING"
-    dbSQL = dbSQL & "       ( SELECT [企業CD]"
-    dbSQL = dbSQL & "              , [企業伝票番号]"
-    dbSQL = dbSQL & "              , [発注NO]"
-    dbSQL = dbSQL & "           FROM S_ﾄｰﾎｰ発注NO伝票関連 WITH(NOLOCK)"
-    dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-    dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]       = " & apHKigyoCd
-    dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = " & apDenpyoNo
-    dbSQL = dbSQL & "  WHEN MATCHED THEN "
-    dbSQL = dbSQL & "UPDATE "
-    dbSQL = dbSQL & "   SET 企業CD              = TOHOHACHUNO.企業CD"
-    dbSQL = dbSQL & "     , 企業伝票番号        = TOHOHACHUNO.企業伝票番号"
-    dbSQL = dbSQL & "     , 発注NO              = TOHOHACHUNO.発注NO"
-    dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
-    dbSQL = dbSQL & "INSERT "
-    dbSQL = dbSQL & "     ( 企業CD"
-    dbSQL = dbSQL & "     , 企業伝票番号"
-    dbSQL = dbSQL & "     , 発注NO"
-    dbSQL = dbSQL & ") VALUES"
-    dbSQL = dbSQL & "     ( TOHOHACHUNO.企業CD"
-    dbSQL = dbSQL & "     , TOHOHACHUNO.企業伝票番号"
-    dbSQL = dbSQL & "     , TOHOHACHUNO.発注NO"
-    dbSQL = dbSQL & ");"
-    'SQL実行
-    adoConn.Execute dbSQL
-
 
     adoConn.CommitTrans
     
