@@ -2030,6 +2030,7 @@ Dim xHenko As Boolean
         If xHenko = True Then       '業者＊＊と企業情報、規格、取扱日付に変更がある場合
             dbSQL = dbSQL & " 企業更新ﾌﾗｸﾞ= 1,"
         End If
+        dbSQL = dbSQL & " 諸口区分 = " & M01SyokutiKbn & ","
         dbSQL = dbSQL & " SESSIONID = '',"
         dbSQL = dbSQL & " 新規作成日時 = '',"
         dbSQL = dbSQL & " 消費税率区分 = " & M01SzeiRateKbn
@@ -2387,9 +2388,9 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
         '業者企業食材_店舗毎マスタ存在チェック
         '　有：業者企業食材_店舗毎マスタ更新
         '　無：業者企業食材_店舗毎マスタ登録
-        dbSQL = "SELECT 食材ID, 登録日付, 修正日付"
-        dbSQL = dbSQL & "FROM M_業者企業食材_店舗毎 "
-        dbSQL = dbSQL & "WHERE 食材ID = " & agGyosyaSID & " AND 店舗CD = " & M05TenpoCd
+        dbSQL = "SELECT 食材ID, 登録日付, 修正日付 " & _
+                "FROM M_業者企業食材_店舗毎 " & _
+                "WHERE 食材ID = " & agGyosyaSID & " AND 店舗CD = " & M05TenpoCd
         xRet = cDaoSel2Mem(dbSQL, xTbl())
         Select Case xRet
             Case SQL_SUCCESS
@@ -2435,7 +2436,7 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
                 dbSQL = dbSQL & "店舗旧単価適用区分, 店舗新単価適用区分, "
                 dbSQL = dbSQL & "前回新単価開始日, 前回本部旧売価, 前回本部新売価, 前回店舗旧売価, 前回店舗新売価, "
                 dbSQL = dbSQL & "登録ﾕｰｻﾞID, 登録日付, 修正ﾕｰｻﾞID, 修正日付, "
-                dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付, "
+                dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付 )"
                 dbSQL = dbSQL & "Values("
                 dbSQL = dbSQL & agGyosyaSID & "," & M05TenpoCd & ","
                 dbSQL = dbSQL & "'" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" & M05TekiyoFrom & "','" & M05TekiyoTo & "'," 
