@@ -124,8 +124,7 @@ Sub Main()
 '************************************************************************
 Dim xIdx As Long
 Dim xRet As Boolean
-Dim xTempFTP() As String      'データ格納配列(M_FTP企業管理)
-Dim xTempFTPNew() As String   'データ格納配列(M_FTP企業管理_新)
+Dim xTempFTP() As String      'データ格納配列
 Dim xFtpPathFlg As Integer  'ファイルパスフラグ
 Dim apstrStartTime As String
 Dim apstrEndTime As String
@@ -166,6 +165,9 @@ On Error GoTo Err_Proc
     Call csPutLog("Main", "企業CD:" & aglngFtpKigyoCd, "gnp040", CInt(agLogFlg))
     
 '   Call asErrorLog_text(0, "企業CD:" & aglngFtpKigyoCd, "Err_Gnp040")
+
+    'ファイルパスフラグの初期化
+    xFtpPathFlg = 0
     
     'M_FTP企業管理 情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
@@ -179,14 +181,16 @@ On Error GoTo Err_Proc
         GoTo Err_Proc
     ElseIf xSqlResult = SQL_SUCCESS Then
     'データが存在する場合
-        xFtpPathFlg = 0 'M_FTP企業管理を使用
+        xFtpPathFlg = 1 'M_FTP企業管理を使用
+        agstrFtpPath = xTempFTP(0, 0)       'FTPパス
+        agstrSendMail = xTempFTP(1, 0)      'メールアドレス
     End If
     
-    If xFtpPathFlg <> 0 Then
+    If xFtpPathFlg <> 1 Then
         'M_FTP企業管理_新 情報取得
         dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
              "FROM M_FTP企業管理_新 WHERE 企業CD = " & aglngFtpKigyoCd
-        xSqlResult = cDaoSel2Mem(dbSQL, xTempFTPNew())
+        xSqlResult = cDaoSel2Mem(dbSQL, xTempFTP())
         '異常終了の場合
         If xSqlResult = SQL_NG Then
             Call csPutLog("Main", dbErrDescription, "Err_gnp040")
@@ -195,18 +199,12 @@ On Error GoTo Err_Proc
             GoTo Err_Proc
         ElseIf xSqlResult = SQL_SUCCESS Then
         'データが存在する場合
-            xFtpPathFlg = 1 'M_FTP企業管理_新を使用
+            xFtpPathFlg = 2 'M_FTP企業管理_新を使用
+            agstrFtpPath = xTempFTP(0, 0)       'FTPパス
+            agstrSendMail = xTempFTP(1, 0)      'メールアドレス
         End If
     End If
-    
-    If xFtpPathFlg = 0 Then
-        agstrFtpPath = xTempFTP(0, 0)       'FTPパス
-        agstrSendMail = xTempFTP(1, 0)      'メールアドレス
-    ElseIf xFtpPathFlg = 1 Then
-        agstrFtpPath = xTempFTPNew(0, 0)       'FTPパス
-        agstrSendMail = xTempFTPNew(1, 0)      'メールアドレス
-    End If
-            
+       
     '起動時間取得
     agstrStartTime = Format(Now, "yyyy/mm/dd hh:nn:ss")
     
@@ -1531,10 +1529,10 @@ On Error GoTo Err_Handler
     dbSQL = dbSQL & "   CASE"
     dbSQL = dbSQL & "    WHEN '" & apShiirebi & "' (BETWEEN IsNull(新店舗毎_適用開始日,'') AND IsNull(新店舗毎_適用終了日,'')) AND 新店舗毎単価使用区分 = 1"
     dbSQL = dbSQL & "     THEN"
-    dbSQL = dbSQL & "      WHEN IsNull(新店舗毎_新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      WHEN IsNull(新店舗毎_新単価開始日,0)<=" & apShiirebi & "'"
     dbSQL = dbSQL & "      THEN IsNull(新店舗毎_店舗新売価,0) ELSE IsNull(新店舗毎_店舗旧売価,0) END"
     dbSQL = dbSQL & "    ELSE"
-    dbSQL = dbSQL & "      WHEN IsNull(新新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      WHEN IsNull(新新単価開始日,0)<=" & apShiirebi & "'"
     dbSQL = dbSQL & "      THEN IsNull(新店舗新売価,0) ELSE IsNull(新店舗旧売価,0) END"
     dbSQL = dbSQL & "    END"
     dbSQL = dbSQL & "   END"
@@ -1542,10 +1540,10 @@ On Error GoTo Err_Handler
     dbSQL = dbSQL & "   CASE"
     dbSQL = dbSQL & "    WHEN '" & apShiirebi & "' (BETWEEN IsNull(旧店舗毎_適用開始日,'') AND IsNull(旧店舗毎_適用終了日,'')) AND 旧店舗毎単価使用区分 = 1"
     dbSQL = dbSQL & "     THEN"
-    dbSQL = dbSQL & "      WHEN IsNull(旧店舗毎_新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      WHEN IsNull(旧店舗毎_新単価開始日,0)<=" & apShiirebi & "'"
     dbSQL = dbSQL & "      THEN IsNull(旧店舗毎_店舗新売価,0) ELSE IsNull(旧店舗毎_店舗旧売価,0) END"
     dbSQL = dbSQL & "    ELSE"
-    dbSQL = dbSQL & "      WHEN IsNull(旧新単価開始日,0)>" & apShiirebi & "'"
+    dbSQL = dbSQL & "      WHEN IsNull(旧新単価開始日,0)<=" & apShiirebi & "'"
     dbSQL = dbSQL & "      THEN IsNull(店舗新売価,0) ELSE IsNull(店舗旧売価,0) END"
     dbSQL = dbSQL & "    END"
     dbSQL = dbSQL & "  END"
