@@ -16,6 +16,7 @@ Attribute VB_Name = "GNP030"
 '   更新履歴        : Rev 15.6.18 No.14_037 各種メール受信設定対応 by 安田
 '   更新履歴        : Rev 18.1.23【保守対応】発注締FTPデータ作成で作成されたshorityu.datがjyutyu.datにリネームされる問題を修正 by 末永
 '   更新履歴        : Rev 19.9.3 No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 by 鈴木
+'   更新履歴        : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
 '*****************************************************************************************************
 Option Explicit
 Option Base 0
@@ -226,16 +227,20 @@ Sub Main()
 '*  備考　　  :
 '*  更新履歴  : 2002/11/18 Ver 001 版数を001とする  by 不老
 '*  更新履歴  : Rev 18.1.23【保守対応】発注締FTPデータ作成で作成されたshorityu.datがjyutyu.datにリネームされる問題を修正 by 末永
+'*  更新履歴  : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
 '************************************************************************
 Dim xIdx As Long
 Dim xRet As Boolean
-Dim xTemp() As String
+Dim xTempFTP() As String      'データ格納配列
+Dim xFtpPathFlg As Integer  'ファイルパスフラグ
+Dim xFtpPathName As String  'ファイルパス区分名
 Dim xTry As Integer
 Dim xFTPFlg As Boolean
 Dim xFTPPath() As String
 Dim xFileNm As String
 Dim xSql As String
 Dim xFreefile As Integer
+Dim xSqlResult As String      'SQL結果
 
 On Error Resume Next
 
@@ -265,18 +270,45 @@ On Error Resume Next
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "M_FTP企業管理情報取得【" & apKigyoCd & "】", "gnp030", CInt(agLogFlg))
     
-    'M_FTP企業管理情報取得
+    'ファイルパスフラグ初期化
+    xFtpPathFlg = 0
+    'M_FTP企業管理 情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & apKigyoCd
-    If cDaoSel2Mem(dbSQL, xTemp()) <> SQL_SUCCESS Then
-'        dbErrDescription = "コントロールマスタの取得に失敗しました。" & dbErrDescription
+    xSqlResult = cDaoSel2Mem(dbSQL, xTempFTP())
+    '異常終了の場合
+    If xSqlResult = SQL_NG Then
+        Call csPutLog("Main", dbErrDescription, "Err_gnp030")
+        dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
         Call asErrorSet(dbErrDescription)
-        Call csPutLog("Main", CStr(dbErrDescription), "Err_gnp030")
-        GoTo End_Proc
+        GoTo Err_Proc
+    ElseIf xSqlResult = SQL_SUCCESS Then
+    'データが存在する場合
+        xFtpPathFlg = 1 'M_FTP企業管理を使用
+        xFtpPathName = "M_FTP企業管理"
+        agstrFtpPath = xTempFTP(0, 0)       'FTPパス
+        agstrSendMail = xTempFTP(1, 0)      'メールアドレス
     End If
     
-    apKigyoPath = xTemp(0, 0)       'FTPﾊﾟｽ
-    apSendMail = xTemp(1, 0)       'ﾒｰﾙｱﾄﾞﾚｽ
+    If xFtpPathFlg <> 1 Then
+        'M_FTP企業管理_新 情報取得
+        dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
+            "FROM M_FTP企業管理_新 WHERE 企業CD = " & apKigyoCd
+        xSqlResult = cDaoSel2Mem(dbSQL, xTempFTP())
+        '異常終了／M_FTP企業管理、M_FTP企業管理_新 にファイルパスが存在しない場合
+        If xSqlResult <> SQL_SUCCESS Then
+            Call csPutLog("Main", dbErrDescription, "Err_gnp030")
+            dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
+            Call asErrorSet(dbErrDescription)
+            GoTo Err_Proc
+        Else
+        'データが存在する場合
+            xFtpPathFlg = 2 'M_FTP企業管理_新を使用
+            xFtpPathName = "M_FTP企業管理_新"
+            agstrFtpPath = xTempFTP(0, 0)       'FTPパス
+            agstrSendMail = xTempFTP(1, 0)      'メールアドレス
+        End If
+    End If
     
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "M_ｺﾝﾄﾛｰﾙ情報取得", "gnp030", CInt(agLogFlg))
@@ -320,7 +352,7 @@ On Error Resume Next
     Call csPutLog("Main", "受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ取得", "gnp030", CInt(agLogFlg))
     
     xFTPFlg = False
-    xSql = " SELECT WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM M_FTP企業管理 WITH(NOLOCK) " & _
+    xSql = " SELECT WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM " & xFtpPathName & " WITH(NOLOCK) " & _
            " INNER JOIN M_企業選択 WITH(NOLOCK) ON M_FTP企業管理.企業CD=M_企業選択.企業CD" & _
            " INNER JOIN (SELECT 仕入先CD,受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM M_仕入先 WITH(NOLOCK) WHERE 発注区分 IN (0,1)" & _
            "      UNION SELECT 仕入先CD,受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM M_仕入先営業所 WITH(NOLOCK) WHERE 発注区分 IN (0,1)) AS WK_ﾊﾟｽ " & _
@@ -852,6 +884,7 @@ Private Function afChkHD(apintIdx As Integer) As Boolean
 '*  備考　　　:
 '*  更新履歴　: 2002/11/19 Ver 001 版数を001とする  by 不老
 '*  更新履歴　: 2003/04/09 Ver 002 エラーメールに店舗CDを追加 by toho大森
+'*  更新履歴  : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
 '********************************************************************************
 Dim xRet  As Integer
 Dim xTbl() As String
@@ -873,6 +906,7 @@ On Error GoTo Error_Handler
     apNouhinDay = Mid(agstrDataStrAry(apintIdx), 37, 8)                  '納品日
     apJKigyoCd = Mid(agstrDataStrAry(apintIdx), 45, 8)                   '受注企業CD
     apKamokuCd = Mid(agstrDataStrAry(apintIdx), 54, 4)                   '科目CD
+    apHattyuNo = Mid(agstrDataStrAry(apintIdx), 58, 6)                   '発注NO
     
     '伝票番号チェック
     If IsNumeric(apDenpyoNo) = False Then
@@ -1095,6 +1129,23 @@ On Error GoTo Error_Handler
             End Select
         End If
     End If
+    
+    '発注NOチェック
+    '数値チェック
+     If IsNull(apHattyuNo) = True Then
+        apHattyuNo = Null
+    Else
+        If IsNumeric(apHattyuNo) = False Then
+            Call apSetErrForArray("伝票番号(" & apDenpyoNo & "),店舗CD(" & apTenpoCd & ")『発注NO』" & FieldErr2)
+            Exit Function
+        Else
+            apHattyuNo = CCur(apHattyuNo)
+            If apHattyuNo <= 0 Then
+                Call apSetErrForArray("伝票番号(" & apDenpyoNo & "),店舗CD(" & apTenpoCd & ")『発注NO』" & FieldErr3)
+                Exit Function
+            End If
+        End If
+     End If
    
     '戻り値設定
     afChkHD = True
@@ -3468,6 +3519,7 @@ Private Function afNyuSyuka() As Boolean
 '*  備考　　　:
 '*  更新履歴　: 2002/11/20 Ver 001 版数を001とする  by 不老
 '*  更新履歴　: Rev 14.7.24 業者食材CDTrim対応  by tamura
+'*  更新履歴  : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
 '************************************************************************
 Dim xRet  As Integer
 Dim xTbl() As String
@@ -3609,6 +3661,47 @@ On Error GoTo Error_Handler
             "'',0,'GNP030','" & xStr & "')"
     adoConn.Execute dbSQL
     
+    '--------------------------------------------------------------
+    'S_ﾄｰﾎｰ発注NO伝票関連　登録／更新／削除
+    '--------------------------------------------------------------
+    
+    'S_ﾄｰﾎｰ発注NO伝票関連 削除処理
+    If IsNull(apHattyuNo) Then
+        dbSQL = ""
+        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連] ( "
+        dbSQL = dbSQL & " WHERE [企業CD]   = '" & apHKigyoCd
+        dbSQL = dbSQL & "   AND [企業伝票番号] = '" & apDenpyoNo
+        adoConn.Execute dbSQL
+    Else
+        'S_ﾄｰﾎｰ発注NO伝票関連 登録／更新処理
+        dbSQL = ""
+        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注NO伝票関連] USING"
+        dbSQL = dbSQL & "       ( SELECT [企業CD]"
+        dbSQL = dbSQL & "              , [企業伝票番号]"
+        dbSQL = dbSQL & "              , [発注NO]"
+        dbSQL = dbSQL & "           FROM S_ﾄｰﾎｰ発注NO伝票関連 WITH(NOLOCK)"
+        dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
+        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]       = " & apHKigyoCd
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = " & apDenpyoNo
+        dbSQL = dbSQL & "  WHEN MATCHED THEN "
+        dbSQL = dbSQL & "UPDATE "
+        dbSQL = dbSQL & "   SET 企業CD              = TOHOHACHUNO.企業CD"
+        dbSQL = dbSQL & "     , 企業伝票番号        = TOHOHACHUNO.企業伝票番号"
+        dbSQL = dbSQL & "     , 発注NO              = TOHOHACHUNO.発注NO"
+        dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
+        dbSQL = dbSQL & "INSERT "
+        dbSQL = dbSQL & "     ( 企業CD"
+        dbSQL = dbSQL & "     , 企業伝票番号"
+        dbSQL = dbSQL & "     , 発注NO"
+        dbSQL = dbSQL & ") VALUES"
+        dbSQL = dbSQL & "     ( TOHOHACHUNO.企業CD"
+        dbSQL = dbSQL & "     , TOHOHACHUNO.企業伝票番号"
+        dbSQL = dbSQL & "     , TOHOHACHUNO.発注NO"
+        dbSQL = dbSQL & ");"
+        'SQL実行
+        adoConn.Execute dbSQL
+    End If
+
     adoConn.CommitTrans
     
     '戻り値設定
