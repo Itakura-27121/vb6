@@ -3685,9 +3685,7 @@ On Error GoTo Error_Handler
         dbSQL = dbSQL & "   AND TOHOHACHUNO.[äÈã∆ì`ï[î‘çÜ] = " & apDenpyoNo
         dbSQL = dbSQL & "  WHEN MATCHED THEN "
         dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & "   SET äÈã∆CD              = TOHOHACHUNO.äÈã∆CD"
-        dbSQL = dbSQL & "     , äÈã∆ì`ï[î‘çÜ        = TOHOHACHUNO.äÈã∆ì`ï[î‘çÜ"
-        dbSQL = dbSQL & "     , î≠íçNO              = TOHOHACHUNO.î≠íçNO"
+        dbSQL = dbSQL & "   SET î≠íçNO              = TOHOHACHUNO.î≠íçNO"
         dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
         dbSQL = dbSQL & "INSERT "
         dbSQL = dbSQL & "     ( äÈã∆CD"
