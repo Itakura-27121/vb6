@@ -295,13 +295,13 @@ On Error Resume Next
         dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理_新 WHERE 企業CD = " & apKigyoCd
         xSqlResult = cDaoSel2Mem(dbSQL, xTempFTP())
-        '異常終了の場合
-        If xSqlResult = SQL_NG Then
+        '異常終了／M_FTP企業管理、M_FTP企業管理_新 にファイルパスが存在しない場合
+        If xSqlResult <> SQL_SUCCESS Then
             Call csPutLog("Main", dbErrDescription, "Err_gnp030")
             dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
             Call asErrorSet(dbErrDescription)
             GoTo Err_Proc
-        ElseIf apSqlResult = SQL_SUCCESS Then
+        Else
         'データが存在する場合
             xFtpPathFlg = 2 'M_FTP企業管理_新を使用
             xFtpPathName = "M_FTP企業管理_新"
