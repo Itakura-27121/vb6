@@ -231,8 +231,7 @@ Sub Main()
 '************************************************************************
 Dim xIdx As Long
 Dim xRet As Boolean
-Dim xTempFTP() As String      'データ格納配列(M_FTP企業管理)
-Dim xTempFTPNew() As String   'データ格納配列(M_FTP企業管理_新)
+Dim xTempFTP() As String      'データ格納配列
 Dim xFtpPathFlg As Integer  'ファイルパスフラグ
 Dim xFtpPathName As String  'ファイルパス区分名
 Dim xTry As Integer
@@ -271,8 +270,8 @@ On Error Resume Next
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "M_FTP企業管理情報取得【" & apKigyoCd & "】", "gnp030", CInt(agLogFlg))
     
-    'ファイルパス取得エラーカウンター初期化
-    ftpErrCount = 0
+    'ファイルパスフラグ初期化
+    xFtpPathFlg = 0
     'M_FTP企業管理 情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & apKigyoCd
@@ -285,14 +284,17 @@ On Error Resume Next
         GoTo Err_Proc
     ElseIf xSqlResult = SQL_SUCCESS Then
     'データが存在する場合
-        xFtpPathFlg = 0 'M_FTP企業管理を使用
+        xFtpPathFlg = 1 'M_FTP企業管理を使用
+        xFtpPathName = "M_FTP企業管理"
+        agstrFtpPath = xTempFTP(0, 0)       'FTPパス
+        agstrSendMail = xTempFTP(1, 0)      'メールアドレス
     End If
     
-    If xFtpPathFlg <> 0 Then
+    If xFtpPathFlg <> 1 Then
         'M_FTP企業管理_新 情報取得
         dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理_新 WHERE 企業CD = " & apKigyoCd
-        xSqlResult = cDaoSel2Mem(dbSQL, xTempFTPNew())
+        xSqlResult = cDaoSel2Mem(dbSQL, xTempFTP())
         '異常終了の場合
         If xSqlResult = SQL_NG Then
             Call csPutLog("Main", dbErrDescription, "Err_gnp030")
@@ -301,18 +303,11 @@ On Error Resume Next
             GoTo Err_Proc
         ElseIf apSqlResult = SQL_SUCCESS Then
         'データが存在する場合
-            xFtpPathFlg = 1 'M_FTP企業管理_新を使用
+            xFtpPathFlg = 2 'M_FTP企業管理_新を使用
+            xFtpPathName = "M_FTP企業管理_新"
+            agstrFtpPath = xTempFTP(0, 0)       'FTPパス
+            agstrSendMail = xTempFTP(1, 0)      'メールアドレス
         End If
-    End If
-    
-    If xFtpPathFlg = 0 Then
-        xFtpPathName = "M_FTP企業管理"
-        agstrFtpPath = xTempFTP(0, 0)       'FTPパス
-        agstrSendMail = xTempFTP(1, 0)      'メールアドレス
-    ElseIf xFtpPathFlg = 1 Then
-        xFtpPathName = "M_FTP企業管理_新"
-        agstrFtpPath = xTempFTPNew(0, 0)       'FTPパス
-        agstrSendMail = xTempFTPNew(1, 0)      'メールアドレス
     End If
     
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
