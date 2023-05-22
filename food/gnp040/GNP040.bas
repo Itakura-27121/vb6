@@ -1526,7 +1526,7 @@ On Error GoTo Err_Handler
     'VM_企業店舗食材情報取得
     dbSQL = "SELECT 店舗単価=CASE"
     dbSQL = dbSQL & " WHEN 新仕入先開始日 <='" & apShiirebi & "' THEN"
-    dbSQL = dbSQL & "   CASE"
+    dbSQL = dbSQL & " CASE"
     dbSQL = dbSQL & "    WHEN ('" & apShiirebi & "' BETWEEN IsNull(新適用開始日_店舗毎,'') AND IsNull(新適用終了日_店舗毎,'')) AND 新店舗毎単価使用区分 = 1"
     dbSQL = dbSQL & "    THEN"
     dbSQL = dbSQL & "      CASE WHEN IsNull(新新単価開始日_店舗毎,0)<= '" & apShiirebi & "'"
