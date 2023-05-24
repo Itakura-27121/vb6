@@ -133,7 +133,7 @@ Sub Main()
 '*  　　　　  : 2005/09/22 Ver 002 エラーログ出力変更  by toho大森
 '************************************************************************
 Dim xIdx As Long
-Dim xRet As Boolean
+Dim xRet As integer
 Dim xTemp() As String         'データ格納配列
 
 On Error GoTo Main_End
@@ -1815,7 +1815,7 @@ Private Function afData() As Boolean
 '********************************************************************************
 Dim xIdx As Long
 Dim xTbl() As String
-Dim xRet As Boolean
+Dim xRet As Integer
 Dim xM05Idx As Long
 
 On Error GoTo Error_Handler
@@ -1924,7 +1924,7 @@ Private Function afGyosyaSyokuzai() As Boolean
 '*            : 2023/04/21 Ver 004 M_FTP企業管理_新.企業CDの場合更新処理 by 山下
 '********************************************************************************
 Dim xTbl() As String
-Dim xRet As Boolean
+Dim xRet As Integer
 Dim xToriSYMD As String
 Dim xInsYMD As String
 Dim xUpdYMD As String
@@ -2107,7 +2107,7 @@ Private Function afKigyoSyokuzai() As Boolean
 '*  更新履歴　: 2002/11/27 Ver 001 版数を001とする  by 不老
 '********************************************************************************
 Dim xTbl() As String
-Dim xRet As Boolean
+Dim xRet As Integer
 
     '初期化
     afKigyoSyokuzai = False
@@ -2170,7 +2170,7 @@ Private Function afChkSyokuzaiTenpoTanka() As Boolean
 '*  更新履歴　: 2002/11/27 Ver 001 版数を001とする  by 不老
 '********************************************************************************
 Dim xTbl() As String
-Dim xRet As Boolean
+Dim xRet As Integer
 
 On Error GoTo Err_Proc
 
@@ -2243,7 +2243,7 @@ Private Function afInsSyokuzaiTenpoTanka() As Boolean
 '*  更新履歴　: 2002/11/28 Ver 001 版数を001とする  by 不老
 '********************************************************************************
 Dim xTbl() As String
-Dim xRet As Boolean
+Dim xRet As Integer
 Dim xShiireCd As Long       '仕入先コード
 
     '初期化
@@ -2376,7 +2376,7 @@ Private Function afGyosyaSyokuzaiTenpo() As Boolean
 '*  更新履歴　: 2023/04/19 Ver 001 版数を001とする by 山下
 '********************************************************************************
 Dim xTbl() As String
-Dim xRet As Boolean
+Dim xRet As Integer
 Dim xHenko As Boolean
 Dim xInsYMD As String    'M_業者企業食材.登録日付
 Dim xUpdYMD As String    'M_業者企業食材.更新日付
@@ -2387,9 +2387,9 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
         '業者企業食材_店舗毎マスタ存在チェック
         '　有：業者企業食材_店舗毎マスタ更新
         '　無：業者企業食材_店舗毎マスタ登録
-        dbSQL = "SELECT 食材ID, 登録日付, 修正日付"
-        dbSQL = dbSQL & "FROM M_業者企業食材_店舗毎 "
-        dbSQL = dbSQL & "WHERE 食材ID = " & agGyosyaSID & " AND 店舗CD = " & M05TenpoCd
+        dbSQL = "SELECT 食材ID, 登録日付, 修正日付 " & _
+                "FROM M_業者企業食材_店舗毎 " & _
+                "WHERE 食材ID = " & agGyosyaSID & " AND 店舗CD = " & M05TenpoCd
         xRet = cDaoSel2Mem(dbSQL, xTbl())
         Select Case xRet
             Case SQL_SUCCESS
@@ -2435,7 +2435,7 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
                 dbSQL = dbSQL & "店舗旧単価適用区分, 店舗新単価適用区分, "
                 dbSQL = dbSQL & "前回新単価開始日, 前回本部旧売価, 前回本部新売価, 前回店舗旧売価, 前回店舗新売価, "
                 dbSQL = dbSQL & "登録ﾕｰｻﾞID, 登録日付, 修正ﾕｰｻﾞID, 修正日付, "
-                dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付, "
+                dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付 )"
                 dbSQL = dbSQL & "Values("
                 dbSQL = dbSQL & agGyosyaSID & "," & M05TenpoCd & ","
                 dbSQL = dbSQL & "'" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" & M05TekiyoFrom & "','" & M05TekiyoTo & "'," 
