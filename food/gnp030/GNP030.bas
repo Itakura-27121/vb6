@@ -286,8 +286,8 @@ On Error Resume Next
     'データが存在する場合
         xFtpPathFlg = 1 'M_FTP企業管理を使用
         xFtpPathName = "M_FTP企業管理"
-        agstrFtpPath = xTempFTP(0, 0)       'FTPパス
-        agstrSendMail = xTempFTP(1, 0)      'メールアドレス
+        apKigyoPath = xTempFTP(0, 0)       'FTPパス
+        apSendMail = xTempFTP(1, 0)        'メールアドレス
     End If
     
     If xFtpPathFlg <> 1 Then
@@ -305,8 +305,8 @@ On Error Resume Next
         'データが存在する場合
             xFtpPathFlg = 2 'M_FTP企業管理_新を使用
             xFtpPathName = "M_FTP企業管理_新"
-            agstrFtpPath = xTempFTP(0, 0)       'FTPパス
-            agstrSendMail = xTempFTP(1, 0)      'メールアドレス
+            apKigyoPath = xTempFTP(0, 0)       'FTPパス
+            apSendMail = xTempFTP(1, 0)        'メールアドレス
         End If
     End If
     
