@@ -18,6 +18,7 @@ MinorVer=5
 RevisionVer=16
 AutoIncrementVer=0
 ServerSupportFiles=0
+VersionComments="00052526"
 VersionCompanyName="AAA"
 CompilationType=0
 OptimizationType=0
