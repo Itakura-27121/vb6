@@ -1879,9 +1879,13 @@ On Error GoTo Error_Handler
         M05TankaFrom = Mid(agstrM05DataStrAry(xM05Idx), 24, 8)        '新単価開始日
         M05TankaFrom = Left(M05TankaFrom, 4) & "/" & Mid(M05TankaFrom, 5, 2) & "/" & Right(M05TankaFrom, 2)
         M05HOBaika = Mid(agstrM05DataStrAry(xM05Idx), 32, 9)          '本部旧売価
+        M05HOBaika = CCur(M05HOBaika) / 100
         M05HNBaika = Mid(agstrM05DataStrAry(xM05Idx), 41, 9)          '本部新売価
+        M05HNBaika = CCur(M05HNBaika) / 100
         M05TOBaika = Mid(agstrM05DataStrAry(xM05Idx), 50, 9)          '店舗旧売価
+        M05TOBaika = CCur(M05TOBaika) / 100
         M05TNBaika = Mid(agstrM05DataStrAry(xM05Idx), 59, 9)          '店舗新売価
+        M05TNBaika = CCur(M05TNBaika) / 100
         
         '業者企業食材_店舗毎マスタ登録更新
         xRet = afGyosyaSyokuzaiTenpo
@@ -2405,19 +2409,19 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
                 dbSQL = dbSQL & " 業者適用開始日 = '" & M05TekiyoFrom & "',"
                 dbSQL = dbSQL & " 業者適用終了日 = '" & M05TekiyoTo & "',"
                 If agNewKigyoCd <> "" Or (xInsYMD = "" And xUpdYMD = "") Then
-                    dbSQL = dbSQL & " 業者新単価開始日 = '" & M01TankaFrom & "',"
-                    dbSQL = dbSQL & " 業者本部旧売価 = " & M01HOBaika & ","
-                    dbSQL = dbSQL & " 業者本部新売価 = " & M01HNBaika & ","
-                    dbSQL = dbSQL & " 業者店舗旧売価 = " & M01TOBaika & ","
-                    dbSQL = dbSQL & " 業者店舗新売価 = " & M01TNBaika & ","
+                    dbSQL = dbSQL & " 業者新単価開始日 = '" & M05TankaFrom & "',"
+                    dbSQL = dbSQL & " 業者本部旧売価 = " & M05HOBaika & ","
+                    dbSQL = dbSQL & " 業者本部新売価 = " & M05HNBaika & ","
+                    dbSQL = dbSQL & " 業者店舗旧売価 = " & M05TOBaika & ","
+                    dbSQL = dbSQL & " 業者店舗新売価 = " & M05TNBaika & ","
                     dbSQL = dbSQL & " 業者店舗旧単価適用区分 = " & M03TenKTanKbn & ","
                     dbSQL = dbSQL & " 業者店舗新単価適用区分 = " & M03TenSTanKbn & ","
                 End If
-                dbSQL = dbSQL & " 新単価開始日 = '" & M01TankaFrom & "',"
-                dbSQL = dbSQL & " 本部旧売価 = " & M01HOBaika & ","
-                dbSQL = dbSQL & " 本部新売価 = " & M01HNBaika & ","
-                dbSQL = dbSQL & " 店舗旧売価 = " & M01TOBaika & ","
-                dbSQL = dbSQL & " 店舗新売価 = " & M01TNBaika & ","
+                dbSQL = dbSQL & " 新単価開始日 = '" & M05TankaFrom & "',"
+                dbSQL = dbSQL & " 本部旧売価 = " & M05HOBaika & ","
+                dbSQL = dbSQL & " 本部新売価 = " & M05HNBaika & ","
+                dbSQL = dbSQL & " 店舗旧売価 = " & M05TOBaika & ","
+                dbSQL = dbSQL & " 店舗新売価 = " & M05TNBaika & ","
                 dbSQL = dbSQL & " 店舗旧単価適用区分 = " & M03TenKTanKbn & ","
                 dbSQL = dbSQL & " 店舗新単価適用区分 = " & M03TenSTanKbn & ","
                 dbSQL = dbSQL & " 企業反映ﾕｰｻﾞID = 'GNP010',"
@@ -2439,10 +2443,10 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
                 dbSQL = dbSQL & "Values("
                 dbSQL = dbSQL & agGyosyaSID & "," & M05TenpoCd & ","
                 dbSQL = dbSQL & "'" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" & M05TekiyoFrom & "','" & M05TekiyoTo & "'," 
-                dbSQL = dbSQL & "'" & M01TankaFrom & "'," & M01HOBaika & "," & M01HNBaika & "," & M01TOBaika & "," & M01TNBaika & ","
+                dbSQL = dbSQL & "'" & M05TankaFrom & "'," & M05HOBaika & "," & M05HNBaika & "," & M05TOBaika & "," & M05TNBaika & ","
                 dbSQL = dbSQL & "'',0,0,0,0,"
                 dbSQL = dbSQL & M03TenKTanKbn & "," & M03TenSTanKbn & ","
-                dbSQL = dbSQL & "'" & M01TankaFrom & "'," & M01HOBaika & "," & M01HNBaika & "," & M01TOBaika & "," & M01TNBaika & ","
+                dbSQL = dbSQL & "'" & M05TankaFrom & "'," & M05HOBaika & "," & M05HNBaika & "," & M05TOBaika & "," & M05TNBaika & ","
                 dbSQL = dbSQL & M03TenKTanKbn & "," & M03TenSTanKbn & ","
                 dbSQL = dbSQL & "'',0,0,0,0,"
                 dbSQL = dbSQL & "null,null,null,null,"
