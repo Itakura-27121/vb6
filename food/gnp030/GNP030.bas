@@ -231,7 +231,7 @@ Sub Main()
 '************************************************************************
 Dim xIdx As Long
 Dim xRet As Boolean
-Dim xTempFTP() As String      'データ格納配列
+Dim xTemp() As String
 Dim xFtpPathFlg As Integer  'ファイルパスフラグ
 Dim xFtpPathName As String  'ファイルパス区分名
 Dim xTry As Integer
@@ -275,38 +275,38 @@ On Error Resume Next
     'M_FTP企業管理 情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & apKigyoCd
-    xSqlResult = cDaoSel2Mem(dbSQL, xTempFTP())
+    xSqlResult = cDaoSel2Mem(dbSQL, xTemp())
     '異常終了の場合
     If xSqlResult = SQL_NG Then
         Call csPutLog("Main", dbErrDescription, "Err_gnp030")
         dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
         Call asErrorSet(dbErrDescription)
-        GoTo Err_Proc
+        GoTo End_Proc
     ElseIf xSqlResult = SQL_SUCCESS Then
     'データが存在する場合
         xFtpPathFlg = 1 'M_FTP企業管理を使用
         xFtpPathName = "M_FTP企業管理"
-        apKigyoPath = xTempFTP(0, 0)       'FTPパス
-        apSendMail = xTempFTP(1, 0)        'メールアドレス
+        apKigyoPath = xTemp(0, 0)       'FTPパス
+        apSendMail = xTemp(1, 0)        'メールアドレス
     End If
     
     If xFtpPathFlg <> 1 Then
         'M_FTP企業管理_新 情報取得
         dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理_新 WHERE 企業CD = " & apKigyoCd
-        xSqlResult = cDaoSel2Mem(dbSQL, xTempFTP())
+        xSqlResult = cDaoSel2Mem(dbSQL, xTemp())
         '異常終了／M_FTP企業管理、M_FTP企業管理_新 にファイルパスが存在しない場合
         If xSqlResult <> SQL_SUCCESS Then
             Call csPutLog("Main", dbErrDescription, "Err_gnp030")
             dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
             Call asErrorSet(dbErrDescription)
-            GoTo Err_Proc
+            GoTo End_Proc
         Else
         'データが存在する場合
             xFtpPathFlg = 2 'M_FTP企業管理_新を使用
             xFtpPathName = "M_FTP企業管理_新"
-            apKigyoPath = xTempFTP(0, 0)       'FTPパス
-            apSendMail = xTempFTP(1, 0)        'メールアドレス
+            apKigyoPath = xTemp(0, 0)       'FTPパス
+            apSendMail = xTemp(1, 0)        'メールアドレス
         End If
     End If
     
@@ -352,15 +352,15 @@ On Error Resume Next
     Call csPutLog("Main", "受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ取得", "gnp030", CInt(agLogFlg))
     
     xFTPFlg = False
-    xSql = " SELECT WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM " & xFtpPathName & " WITH(NOLOCK) " & _
-           " INNER JOIN M_企業選択 WITH(NOLOCK) ON M_FTP企業管理.企業CD=M_企業選択.企業CD" & _
+    xSql = " SELECT WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM " & xFtpPathName & " AS FTPTABLE WITH(NOLOCK) " & _
+           " INNER JOIN M_企業選択 WITH(NOLOCK) ON FTPTABLE.企業CD=M_企業選択.企業CD" & _
            " INNER JOIN (SELECT 仕入先CD,受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM M_仕入先 WITH(NOLOCK) WHERE 発注区分 IN (0,1)" & _
            "      UNION SELECT 仕入先CD,受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM M_仕入先営業所 WITH(NOLOCK) WHERE 発注区分 IN (0,1)) AS WK_ﾊﾟｽ " & _
            "      ON M_企業選択.仕入先CD=WK_ﾊﾟｽ.仕入先CD" & _
            " LEFT JOIN H_締対象店舗F " & _
            " ON H_締対象店舗F.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ = WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ" & _
            " AND H_締対象店舗F.処理ﾌﾗｸﾞ <> 9" & _
-           " WHERE M_FTP企業管理.企業CD=" & CLng(apKigyoCd) & _
+           " WHERE FTPTABLE.企業CD=" & CLng(apKigyoCd) & _
            " GROUP BY WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ" & _
            " ORDER BY MAX(ISNULL(処理ﾌﾗｸﾞ, 0))" '締処理中でないパスから発注締処理中チェックしていく。
     Select Case cDaoSel2Mem(xSql, xFTPPath())
