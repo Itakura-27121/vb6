@@ -2406,9 +2406,9 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
                 dbSQL = dbSQL & " SET "
                 dbSQL = dbSQL & " 適用開始日 = '" & M05TekiyoFrom & "',"
                 dbSQL = dbSQL & " 適用終了日 = '" & M05TekiyoTo & "',"
-                dbSQL = dbSQL & " 業者適用開始日 = '" & M05TekiyoFrom & "',"
-                dbSQL = dbSQL & " 業者適用終了日 = '" & M05TekiyoTo & "',"
                 If agNewKigyoCd <> "" Or (xInsYMD = "" And xUpdYMD = "") Then
+                    dbSQL = dbSQL & " 業者適用開始日 = '" & M05TekiyoFrom & "',"
+                    dbSQL = dbSQL & " 業者適用終了日 = '" & M05TekiyoTo & "',"
                     dbSQL = dbSQL & " 業者新単価開始日 = '" & M05TankaFrom & "',"
                     dbSQL = dbSQL & " 業者本部旧売価 = " & M05HOBaika & ","
                     dbSQL = dbSQL & " 業者本部新売価 = " & M05HNBaika & ","
