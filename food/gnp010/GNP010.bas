@@ -1883,13 +1883,9 @@ On Error GoTo Error_Handler
         M05TankaFrom = Mid(agstrM05DataStrAry(xM05Idx), 24, 8)        '新単価開始日
         M05TankaFrom = Left(M05TankaFrom, 4) & "/" & Mid(M05TankaFrom, 5, 2) & "/" & Right(M05TankaFrom, 2)
         M05HOBaika = Mid(agstrM05DataStrAry(xM05Idx), 32, 9)          '本部旧売価
-        M05HOBaika = CCur(M05HOBaika) / 100
         M05HNBaika = Mid(agstrM05DataStrAry(xM05Idx), 41, 9)          '本部新売価
-        M05HNBaika = CCur(M05HNBaika) / 100
         M05TOBaika = Mid(agstrM05DataStrAry(xM05Idx), 50, 9)          '店舗旧売価
-        M05TOBaika = CCur(M05TOBaika) / 100
         M05TNBaika = Mid(agstrM05DataStrAry(xM05Idx), 59, 9)          '店舗新売価
-        M05TNBaika = CCur(M05TNBaika) / 100
         
         '業者企業食材_店舗毎マスタ登録更新
         xRet = afGyosyaSyokuzaiTenpo
