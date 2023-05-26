@@ -1748,6 +1748,7 @@ On Error GoTo Error_Handler
         End If
     Else
         xHOBaika = CCur(xHOBaika) / 100
+        Mid(agstrDataStrAry(Idx), 32, 9) = Format(xHOBaika, "000000000")
     End If
     
     '本部新売価チェック
@@ -1759,6 +1760,7 @@ On Error GoTo Error_Handler
         End If
     Else
         xHNBaika = CCur(xHNBaika) / 100
+        Mid(agstrDataStrAry(Idx), 41, 9) = Format(xHNBaika, "000000000")
     End If
     
     '店舗旧売価チェック
@@ -1770,6 +1772,7 @@ On Error GoTo Error_Handler
         End If
     Else
         xTOBaika = CCur(xTOBaika) / 100
+        Mid(agstrDataStrAry(Idx), 50, 9) = Format(xTOBaika, "000000000")
     End If
     
     '店舗新売価チェック
@@ -1781,6 +1784,7 @@ On Error GoTo Error_Handler
         End If
     Else
         xTNBaika = CCur(xTNBaika) / 100
+        Mid(agstrDataStrAry(Idx), 59, 9) = Format(xTNBaika, "000000000")
     End If
     
     'M05を配列に格納
