@@ -2133,7 +2133,7 @@ Dim xRet As Integer
             dbSQL = dbSQL & " 中分類CD = " & M03Chubunrui & ","
             dbSQL = dbSQL & " ﾕｰｻﾞID = 'GNP010',"
             dbSQL = dbSQL & " 更新日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'"
-            dbSQL = dbSQL & " WHERE 企業CD = " & M01KigyoCd & " AND 企業食材CD = " & M01KigyoSCd & ""
+            dbSQL = dbSQL & " WHERE 企業CD = " & M01KigyoCd & " AND 企業食材CD = '" & M01KigyoSCd & "'"
             adoConn.Execute dbSQL
             agKigyoSID = xTbl(0, 0) 'M_企業食材.旧食材ID取得
         Case SQL_DATA_NONE
@@ -2426,7 +2426,7 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
                 dbSQL = dbSQL & " 店舗新単価適用区分 = " & M03TenSTanKbn & ","
                 dbSQL = dbSQL & " 企業反映ﾕｰｻﾞID = 'GNP010',"
                 dbSQL = dbSQL & " 企業反映日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'"
-                dbSQL = dbSQL & " WHERE 食材ID= " & agGyosyaSID & " AND 店舗CD = " & M05TenpoCd & "'"
+                dbSQL = dbSQL & " WHERE 食材ID= " & agGyosyaSID & " AND 店舗CD = '" & M05TenpoCd & "'"
                 adoConn.Execute dbSQL
                 
             Case SQL_DATA_NONE
