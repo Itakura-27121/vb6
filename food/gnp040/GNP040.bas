@@ -2950,9 +2950,9 @@ On Error GoTo Err_Handler
         dbSQL = dbSQL & "     , äÈã∆ì`ï[î‘çÜ"
         dbSQL = dbSQL & "     , î≠íçNO"
         dbSQL = dbSQL & ") VALUES"
-        dbSQL = dbSQL & "     ( TOHOHACHUNO.äÈã∆CD"
-        dbSQL = dbSQL & "     , TOHOHACHUNO.äÈã∆ì`ï[î‘çÜ"
-        dbSQL = dbSQL & "     , TOHOHACHUNO.î≠íçNO"
+        dbSQL = dbSQL & "     (" & agstrDenpyoHF(0, 0)
+        dbSQL = dbSQL & "     ," & agstrDenpyoHF(1, 0)
+        dbSQL = dbSQL & "     ," & agHattyuNo
         dbSQL = dbSQL & ");"
         
         'SQLé¿çs
