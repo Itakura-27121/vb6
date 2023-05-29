@@ -85,6 +85,7 @@ Private apNouhinDay As String               '納品日
 Private apJKigyoCd As String                '受注企業CD
 Private apHacchuKubun As String             '発注区分
 Private apKamokuCd As String                '科目CD
+Private apHattyuNo As String                '発注CD
 
 '発注データ(ftphacyu.dat)ヘッダ付加情報
 Private apKigyoNm As String                 '企業名
@@ -207,6 +208,8 @@ Private Type Txt_MeisaiOp                   '伝票明細オプション
     Bikou As String * 45                    '備考
 End Type
 
+Private sokujiFlg As Boolean                '即時送信フラグ
+
 Private Declare Sub Sleep Lib "kernel32" (ByVal DWMILLISECONDS As Long)
 
 'エラーテキスト用
@@ -253,6 +256,9 @@ On Error Resume Next
     '初期化
     Erase agstrLogData
     Erase agstrError
+    
+    '即時フラグ初期化
+    sokujiFlg = False
     
     'ﾃﾞｰﾀﾍﾞｰｽ接続
     If Not (cfConnectDatabase) Then
@@ -434,6 +440,8 @@ On Error Resume Next
                 If Not (afDelWk) Then GoTo End_Proc
                 'チェック・データ登録更新
                 If Not (afChkAndData) Then GoTo End_Proc
+                '即時フラグ確認
+                
                 aglngUpdCnt = 0
                 xTry = 0
                 Do
@@ -905,8 +913,8 @@ On Error GoTo Error_Handler
     apHacchuDay = Mid(agstrDataStrAry(apintIdx), 29, 8)                  '発注日
     apNouhinDay = Mid(agstrDataStrAry(apintIdx), 37, 8)                  '納品日
     apJKigyoCd = Mid(agstrDataStrAry(apintIdx), 45, 8)                   '受注企業CD
-    apKamokuCd = Mid(agstrDataStrAry(apintIdx), 54, 4)                   '科目CD
-    apHattyuNo = Mid(agstrDataStrAry(apintIdx), 58, 6)                   '発注NO
+    apKamokuCd = Mid(agstrDataStrAry(apintIdx), 53, 4)                   '科目CD
+    apHattyuNo = Mid(agstrDataStrAry(apintIdx), 57, 6)                   '発注NO
     
     '伝票番号チェック
     If IsNumeric(apDenpyoNo) = False Then
@@ -1481,6 +1489,56 @@ Error_Handler:
 '   Call asErrorLog_text(5, "afChkMD:" & apDenpyoNo & " ERR:(" & dbErrNumber & ") DESCRIPTION:" & dbErrDescription, "Err_Gnp030")
     
 End Function
+Private Function afCheckSokuji() As Boolean
+'**************************************************************************************************
+'*  関数名　　: afCheckSokuji
+'*  版数　　　: Rev 23.5.16
+'*  機能概要　: 即時送信フラグ確認
+'*  引数　　　: 無し
+'*  戻り値　　:
+'*  備考　　　:
+'   更新履歴  : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
+'**************************************************************************************************
+Dim xSql As String
+Dim xSqlResult As String      'SQL結果
+Dim xTemp() As String
+
+On Error GoTo Err_Handler
+
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("afCheckSokuji", "即時送信フラグ確認処理", "gnp030", CInt(agLogFlg))
+
+    xSql = ""
+    xSql = xSql & "SELECT * "
+    xSql = xSql & "FROM WS_入出荷予定伝票HF "
+    xSql = xSql & "WHERE EXISTS "
+    xSql = xSql & "(SELECT * FROM M_送信ﾒｰﾙ管理"
+    xSql = xSql & " WHERE (M_送信メール管理.企業CD = 0 Or WS_入出荷予定伝票HF.企業CD = M_送信メール管理.企業CD)"
+    xSql = xSql & " AND (M_送信ﾒｰﾙ管理.店舗CD = 0 OR WS_入出荷予定伝票HF.店舗CD = M_送信ﾒｰﾙ管理.店舗CD)"
+    xSql = xSql & " AND WS_入出荷予定伝票HF.仕入先CD = M_送信ﾒｰﾙ管理.仕入先CD"
+    xSql = xSql & " AND (M_送信ﾒｰﾙ管理.営業所CD =  9999 OR WS_入出荷予定伝票HF.仕入先営業所CD  = M_送信ﾒｰﾙ管理.営業所CD)"
+    xSql = xSql & ")"
+    xSqlResult = cDaoSel2Mem(dbSQL, xTemp())
+    adoConn.Execute xSql
+    
+    '異常終了の場合
+    If xSqlResult = SQL_SUCCESS Then
+        'データが存在する場合
+        sokujiFlg = True
+    End If
+    
+Err_Handler:
+
+    afChkAndData = False
+    
+    dbErrNumber = Err.Number
+    dbErrDescription = Err.Description
+    On Error GoTo 0
+    Call asErrorSet(dbErrDescription)
+       
+    Call csPutLog("afChkAndData", CStr(dbErrDescription), "Err_gnp030")
+
+End Function
 
 Private Function afDelWk() As Boolean
 '**************************************************************************************************
@@ -1502,7 +1560,7 @@ On Error GoTo ErrorHandler
     Call csPutLog("afDelWk", "WK削除", "gnp030", CInt(agLogFlg))
 
     adoConn.BeginTrans
-
+    
     xSql = "DELETE FROM WS_入出荷予定伝票HF"
     adoConn.Execute xSql
     
@@ -3668,7 +3726,7 @@ On Error GoTo Error_Handler
     'S_ﾄｰﾎｰ発注NO伝票関連 削除処理
     If IsNull(apHattyuNo) Then
         dbSQL = ""
-        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連] ( "
+        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連]"
         dbSQL = dbSQL & " WHERE [企業CD]   = '" & apHKigyoCd
         dbSQL = dbSQL & "   AND [企業伝票番号] = '" & apDenpyoNo
         adoConn.Execute dbSQL
@@ -3681,20 +3739,20 @@ On Error GoTo Error_Handler
         dbSQL = dbSQL & "              , [発注NO]"
         dbSQL = dbSQL & "           FROM S_ﾄｰﾎｰ発注NO伝票関連 WITH(NOLOCK)"
         dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]       = " & apHKigyoCd
-        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = " & apDenpyoNo
-        dbSQL = dbSQL & "  WHEN MATCHED THEN "
+        dbSQL = dbSQL & " ON TOHOHACHUNO.[企業CD] = " & apHKigyoCd
+        dbSQL = dbSQL & " AND TOHOHACHUNO.[企業伝票番号] = " & apDenpyoNo
+        dbSQL = dbSQL & " WHEN MATCHED THEN "
         dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & "   SET 発注NO              = TOHOHACHUNO.発注NO"
-        dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
+        dbSQL = dbSQL & " SET 発注NO = TOHOHACHUNO.発注NO"
+        dbSQL = dbSQL & " WHEN NOT MATCHED THEN "
         dbSQL = dbSQL & "INSERT "
         dbSQL = dbSQL & "     ( 企業CD"
         dbSQL = dbSQL & "     , 企業伝票番号"
         dbSQL = dbSQL & "     , 発注NO"
         dbSQL = dbSQL & ") VALUES"
-        dbSQL = dbSQL & "     ( TOHOHACHUNO.企業CD"
-        dbSQL = dbSQL & "     , TOHOHACHUNO.企業伝票番号"
-        dbSQL = dbSQL & "     , TOHOHACHUNO.発注NO"
+        dbSQL = dbSQL & "     ( " & apHKigyoCd
+        dbSQL = dbSQL & "     , " & apDenpyoNo
+        dbSQL = dbSQL & "     , " & apHattyuNo
         dbSQL = dbSQL & ");"
         'SQL実行
         adoConn.Execute dbSQL
