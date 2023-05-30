@@ -72,7 +72,7 @@ Private agKenpinFlg As Integer              '検品ﾌﾗｸﾞ
 Private agKenpinKbn As Integer              '検品区分
 Private agSDenpyoNo As Long                 '仕入先伝票番号
 Private agKamokuCd As Integer               '科目コード
-Private agHattyuNo As Integer               '発注NO
+Private agHattyuNo As Variant               '発注NO
 Private agcurSubDenpyoNo As Variant         '伝票番号控え
 Private agGyo As Integer                    '明細行数
 Private agTTanka As Currency                '店舗単価
@@ -1294,7 +1294,7 @@ Private Function afChkHF() As Boolean
     
     '発注NOチェック
     '数値チェック
-    If IsNull(apHattyuNo) = True Then
+    If apHattyuNo = "" Then
         agHattyuNo = Null
     Else
         If IsNumeric(apHattyuNo) = False Then
@@ -2927,8 +2927,8 @@ On Error GoTo Err_Handler
     If IsNull(agHattyuNo) Then
         dbSQL = ""
         dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連]"
-        dbSQL = dbSQL & " WHERE [企業CD]   = '" & agstrDenpyoHF(0, 0)
-        dbSQL = dbSQL & "   AND [企業伝票番号] = '" & agstrDenpyoHF(1, 0)
+        dbSQL = dbSQL & " WHERE [企業CD]   = " & agstrDenpyoHF(0, 0)
+        dbSQL = dbSQL & "   AND [企業伝票番号] = " & agstrDenpyoHF(1, 0)
         adoConn.Execute dbSQL
     Else
         'S_ﾄｰﾎｰ発注NO伝票関連 登録／更新処理
