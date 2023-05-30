@@ -2943,7 +2943,7 @@ On Error GoTo Err_Handler
         dbSQL = dbSQL & "   AND TOHOHACHUNO.[äÈã∆ì`ï[î‘çÜ] = " & agstrDenpyoHF(1, 0)
         dbSQL = dbSQL & "  WHEN MATCHED THEN "
         dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & "   SET î≠íçNO              = TOHOHACHUNO.î≠íçNO"
+        dbSQL = dbSQL & "   SET î≠íçNO              = " & agHattyuNo
         dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
         dbSQL = dbSQL & "INSERT "
         dbSQL = dbSQL & "     ( äÈã∆CD"
