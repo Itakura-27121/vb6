@@ -85,6 +85,7 @@ Private apNouhinDay As String               '納品日
 Private apJKigyoCd As String                '受注企業CD
 Private apHacchuKubun As String             '発注区分
 Private apKamokuCd As String                '科目CD
+Private apHattyuNo As String                '発注CD
 
 '発注データ(ftphacyu.dat)ヘッダ付加情報
 Private apKigyoNm As String                 '企業名
@@ -207,7 +208,7 @@ Private Type Txt_MeisaiOp                   '伝票明細オプション
     Bikou As String * 45                    '備考
 End Type
 
-Private Declare Sub Sleep Lib "kernel32" (ByVal DWMILLISECONDS As Long)
+Private apSokujiFlg As Boolean              '即時送信フラグ
 
 'エラーテキスト用
 Private apFno As Integer
@@ -216,6 +217,70 @@ Private Const CON_TRYCNT As Integer = 5
 Private agLogFlg As String          'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
 
 Private agSysErrFlg As Boolean      'ｼｽﾃﾑｴﾗｰﾌﾗｸﾞ
+
+'新しいプロセスとそのプライマリスレッドを作成する関数の宣言
+Declare Function CreateProcess Lib "kernel32" Alias "CreateProcessA" _
+   (ByVal lpApplicationName As String, ByVal lpCommandLine As String, _
+    lpProcessAttributes As SECURITY_ATTRIBUTES, _
+    lpThreadAttributes As SECURITY_ATTRIBUTES, _
+    ByVal bInheritHandles As Long, _
+    ByVal dwCreationFlags As Long, _
+    lpEnvironment As Any, _
+    ByVal lpCurrentDriectory As String, _
+    lpStartupInfo As STARTUPINFO, _
+    lpProcessInformation As PROCESS_INFORMATION) As Long
+    
+'指定されたプロセスの終了状態を取得する関数の宣言
+Declare Function GetExitCodeProcess Lib "kernel32" _
+   (ByVal hProcess As Long, _
+    lpExitCode As Long) As Long
+Public Const STATUS_PENDING = &H103&
+Public Const STILL_ACTIVE = STATUS_PENDING
+
+Private Declare Sub Sleep Lib "kernel32" (ByVal DWMILLISECONDS As Long)
+    
+'API用構造体変数
+Private agudtProcessAtt As SECURITY_ATTRIBUTES
+Private agudtThreadAtt As SECURITY_ATTRIBUTES
+Private agudtStartupInfo As STARTUPINFO
+Private agudtProcessInfo As PROCESS_INFORMATION
+
+'セキュリティ属性に関する情報を定義する構造体
+Type SECURITY_ATTRIBUTES
+  nLength              As Long
+  lpSecurityDescriptor As Long
+  bInheritHandle       As Long
+End Type
+
+'新しいプロセスのメインウィンドウの表示状態を定義する構造体
+Type STARTUPINFO
+    cb              As Long
+    lpReserved      As Long
+    lpDesktop       As Long
+    lpTitle         As Long
+    dwX             As Long
+    dwY             As Long
+    dwXSize         As Long
+    dwYSize         As Long
+    dwXCountChars   As Long
+    dwYCountChars   As Long
+    dwFillAttribute As Long
+    dwFlags         As Long
+    wShowWindow     As Integer
+    cbReserved2     As Integer
+    lpReserved2     As Long
+    hStdInput       As Long
+    hStdOutput      As Long
+    hStdError       As Long
+End Type
+
+'新しいプロセスに関する識別情報を定義する構造体
+Type PROCESS_INFORMATION
+    hProcess    As Long
+    hThread     As Long
+    DWPROCESSID As Long
+    dwThreadId  As Long
+End Type
 
 Sub Main()
 '************************************************************************
@@ -231,7 +296,7 @@ Sub Main()
 '************************************************************************
 Dim xIdx As Long
 Dim xRet As Boolean
-Dim xTempFTP() As String      'データ格納配列
+Dim xTemp() As String
 Dim xFtpPathFlg As Integer  'ファイルパスフラグ
 Dim xFtpPathName As String  'ファイルパス区分名
 Dim xTry As Integer
@@ -254,6 +319,9 @@ On Error Resume Next
     Erase agstrLogData
     Erase agstrError
     
+    '即時フラグ初期化
+    apSokujiFlg = False
+    
     'ﾃﾞｰﾀﾍﾞｰｽ接続
     If Not (cfConnectDatabase) Then
         Call csPutLog("cfConnectDatabase", "ﾃﾞｰﾀﾍﾞｰｽ接続ｴﾗｰ", "Err_gnp030")
@@ -275,38 +343,38 @@ On Error Resume Next
     'M_FTP企業管理 情報取得
     dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理 WHERE 企業CD = " & apKigyoCd
-    xSqlResult = cDaoSel2Mem(dbSQL, xTempFTP())
+    xSqlResult = cDaoSel2Mem(dbSQL, xTemp())
     '異常終了の場合
     If xSqlResult = SQL_NG Then
         Call csPutLog("Main", dbErrDescription, "Err_gnp030")
         dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
         Call asErrorSet(dbErrDescription)
-        GoTo Err_Proc
+        GoTo End_Proc
     ElseIf xSqlResult = SQL_SUCCESS Then
     'データが存在する場合
         xFtpPathFlg = 1 'M_FTP企業管理を使用
         xFtpPathName = "M_FTP企業管理"
-        agstrFtpPath = xTempFTP(0, 0)       'FTPパス
-        agstrSendMail = xTempFTP(1, 0)      'メールアドレス
+        apKigyoPath = xTemp(0, 0)       'FTPパス
+        apSendMail = xTemp(1, 0)        'メールアドレス
     End If
     
     If xFtpPathFlg <> 1 Then
         'M_FTP企業管理_新 情報取得
         dbSQL = "SELECT FTPﾊﾟｽ, ﾒｰﾙｱﾄﾞﾚｽ " & _
             "FROM M_FTP企業管理_新 WHERE 企業CD = " & apKigyoCd
-        xSqlResult = cDaoSel2Mem(dbSQL, xTempFTP())
+        xSqlResult = cDaoSel2Mem(dbSQL, xTemp())
         '異常終了／M_FTP企業管理、M_FTP企業管理_新 にファイルパスが存在しない場合
         If xSqlResult <> SQL_SUCCESS Then
             Call csPutLog("Main", dbErrDescription, "Err_gnp030")
             dbErrDescription = "ＦＴＰファイルパスの取得に失敗しました。　" & dbErrDescription
             Call asErrorSet(dbErrDescription)
-            GoTo Err_Proc
+            GoTo End_Proc
         Else
         'データが存在する場合
             xFtpPathFlg = 2 'M_FTP企業管理_新を使用
             xFtpPathName = "M_FTP企業管理_新"
-            agstrFtpPath = xTempFTP(0, 0)       'FTPパス
-            agstrSendMail = xTempFTP(1, 0)      'メールアドレス
+            apKigyoPath = xTemp(0, 0)       'FTPパス
+            apSendMail = xTemp(1, 0)        'メールアドレス
         End If
     End If
     
@@ -352,15 +420,15 @@ On Error Resume Next
     Call csPutLog("Main", "受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ取得", "gnp030", CInt(agLogFlg))
     
     xFTPFlg = False
-    xSql = " SELECT WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM " & xFtpPathName & " WITH(NOLOCK) " & _
-           " INNER JOIN M_企業選択 WITH(NOLOCK) ON M_FTP企業管理.企業CD=M_企業選択.企業CD" & _
+    xSql = " SELECT WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM " & xFtpPathName & " AS FTPTABLE WITH(NOLOCK) " & _
+           " INNER JOIN M_企業選択 WITH(NOLOCK) ON FTPTABLE.企業CD=M_企業選択.企業CD" & _
            " INNER JOIN (SELECT 仕入先CD,受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM M_仕入先 WITH(NOLOCK) WHERE 発注区分 IN (0,1)" & _
            "      UNION SELECT 仕入先CD,受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ FROM M_仕入先営業所 WITH(NOLOCK) WHERE 発注区分 IN (0,1)) AS WK_ﾊﾟｽ " & _
            "      ON M_企業選択.仕入先CD=WK_ﾊﾟｽ.仕入先CD" & _
            " LEFT JOIN H_締対象店舗F " & _
            " ON H_締対象店舗F.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ = WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ" & _
            " AND H_締対象店舗F.処理ﾌﾗｸﾞ <> 9" & _
-           " WHERE M_FTP企業管理.企業CD=" & CLng(apKigyoCd) & _
+           " WHERE FTPTABLE.企業CD=" & CLng(apKigyoCd) & _
            " GROUP BY WK_ﾊﾟｽ.受注ﾃﾞｰﾀｻｰﾊﾞｰﾊﾟｽ" & _
            " ORDER BY MAX(ISNULL(処理ﾌﾗｸﾞ, 0))" '締処理中でないパスから発注締処理中チェックしていく。
     Select Case cDaoSel2Mem(xSql, xFTPPath())
@@ -434,6 +502,9 @@ On Error Resume Next
                 If Not (afDelWk) Then GoTo End_Proc
                 'チェック・データ登録更新
                 If Not (afChkAndData) Then GoTo End_Proc
+                '即時フラグ確認
+                If Not (afCheckSokuji) Then GoTo End_Proc
+                
                 aglngUpdCnt = 0
                 xTry = 0
                 Do
@@ -507,6 +578,12 @@ On Error Resume Next
                 Kill (xFTPPath(0, xIdx) & "gnp030")
             End If
         Next
+    End If
+    
+    '即時メール送信：発注データ更新(GNP030) →　受注お知らせメール(TWP140)
+    If apSokujiFlg = True Then
+        Call csPutLog("Main", "即時送信【" & apKigyoCd & "】", "gnp030", CInt(agLogFlg))
+        xRet = afExec("TWP140.exe", "99:99")
     End If
     
     dbErrDescription = "正常終了"
@@ -905,8 +982,8 @@ On Error GoTo Error_Handler
     apHacchuDay = Mid(agstrDataStrAry(apintIdx), 29, 8)                  '発注日
     apNouhinDay = Mid(agstrDataStrAry(apintIdx), 37, 8)                  '納品日
     apJKigyoCd = Mid(agstrDataStrAry(apintIdx), 45, 8)                   '受注企業CD
-    apKamokuCd = Mid(agstrDataStrAry(apintIdx), 54, 4)                   '科目CD
-    apHattyuNo = Mid(agstrDataStrAry(apintIdx), 58, 6)                   '発注NO
+    apKamokuCd = Mid(agstrDataStrAry(apintIdx), 53, 4)                   '科目CD
+    apHattyuNo = Mid(agstrDataStrAry(apintIdx), 57, 6)                   '発注NO
     
     '伝票番号チェック
     If IsNumeric(apDenpyoNo) = False Then
@@ -1481,6 +1558,60 @@ Error_Handler:
 '   Call asErrorLog_text(5, "afChkMD:" & apDenpyoNo & " ERR:(" & dbErrNumber & ") DESCRIPTION:" & dbErrDescription, "Err_Gnp030")
     
 End Function
+Private Function afCheckSokuji() As Boolean
+'**************************************************************************************************
+'*  関数名　　: afCheckSokuji
+'*  版数　　　: Rev 23.5.16
+'*  機能概要　: 即時送信確認
+'*  引数　　　: 無し
+'*  戻り値　　: True:成功 false:失敗
+'*  備考　　　:
+'   更新履歴  : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
+'**************************************************************************************************
+Dim xSql As String
+Dim xSqlResult As String      'SQL結果
+Dim xTemp() As String
+
+On Error GoTo Err_Handler
+
+    afCheckSokuji = False
+
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("afCheckSokuji", "即時送信確認処理", "gnp030", CInt(agLogFlg))
+
+    xSql = ""
+    xSql = xSql & "SELECT * "
+    xSql = xSql & "FROM WS_入出荷予定伝票HF "
+    xSql = xSql & "WHERE EXISTS "
+    xSql = xSql & "(SELECT * FROM M_送信ﾒｰﾙ管理"
+    xSql = xSql & " WHERE (M_送信メール管理.企業CD = 0 OR WS_入出荷予定伝票HF.企業CD = M_送信メール管理.企業CD)"
+    xSql = xSql & " AND (M_送信ﾒｰﾙ管理.店舗CD = 0 OR WS_入出荷予定伝票HF.店舗CD = M_送信ﾒｰﾙ管理.店舗CD)"
+    xSql = xSql & " AND M_送信ﾒｰﾙ管理.仕入先CD = WS_入出荷予定伝票HF.仕入先CD"
+    xSql = xSql & " AND (M_送信ﾒｰﾙ管理.営業所CD = 9999 OR WS_入出荷予定伝票HF.仕入先営業所CD = M_送信ﾒｰﾙ管理.営業所CD)"
+    xSql = xSql & " AND M_送信ﾒｰﾙ管理.送信時刻 = '99:99'"
+    xSql = xSql & ")"
+    xSqlResult = cDaoSel2Mem(xSql, xTemp())
+    adoConn.Execute xSql
+    
+    'データが存在する場合
+    If xSqlResult = SQL_SUCCESS Then
+        apSokujiFlg = True
+    End If
+    
+    afCheckSokuji = True
+    
+    Exit Function
+    
+Err_Handler:
+
+    dbErrNumber = Err.Number
+    dbErrDescription = Err.Description
+    On Error GoTo 0
+    Call asErrorSet(dbErrDescription)
+       
+    Call csPutLog("afCheckSokuji", CStr(dbErrDescription), "Err_gnp030")
+
+End Function
 
 Private Function afDelWk() As Boolean
 '**************************************************************************************************
@@ -1502,7 +1633,7 @@ On Error GoTo ErrorHandler
     Call csPutLog("afDelWk", "WK削除", "gnp030", CInt(agLogFlg))
 
     adoConn.BeginTrans
-
+    
     xSql = "DELETE FROM WS_入出荷予定伝票HF"
     adoConn.Execute xSql
     
@@ -3668,34 +3799,34 @@ On Error GoTo Error_Handler
     'S_ﾄｰﾎｰ発注NO伝票関連 削除処理
     If IsNull(apHattyuNo) Then
         dbSQL = ""
-        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連] ( "
+        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連]"
         dbSQL = dbSQL & " WHERE [企業CD]   = '" & apHKigyoCd
         dbSQL = dbSQL & "   AND [企業伝票番号] = '" & apDenpyoNo
         adoConn.Execute dbSQL
     Else
         'S_ﾄｰﾎｰ発注NO伝票関連 登録／更新処理
         dbSQL = ""
-        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注NO伝票関連] USING"
-        dbSQL = dbSQL & "       ( SELECT [企業CD]"
-        dbSQL = dbSQL & "              , [企業伝票番号]"
-        dbSQL = dbSQL & "              , [発注NO]"
-        dbSQL = dbSQL & "           FROM S_ﾄｰﾎｰ発注NO伝票関連 WITH(NOLOCK)"
+        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注NO伝票関連] "
+        dbSQL = dbSQL & " USING (SELECT " & apHKigyoCd & " AS 企業CD"
+        dbSQL = dbSQL & "             , " & apDenpyoNo & " AS 企業伝票番号"
+        dbSQL = dbSQL & "             , " & apHattyuNo & " AS 発注NO"
         dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]       = " & apHKigyoCd
-        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = " & apDenpyoNo
+        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注NO伝票関連].[企業CD]"
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注NO伝票関連].[企業伝票番号]"
         dbSQL = dbSQL & "  WHEN MATCHED THEN "
         dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & "   SET 発注NO              = TOHOHACHUNO.発注NO"
+        dbSQL = dbSQL & "   SET 発注NO       = TOHOHACHUNO.[発注NO]"
         dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
         dbSQL = dbSQL & "INSERT "
         dbSQL = dbSQL & "     ( 企業CD"
         dbSQL = dbSQL & "     , 企業伝票番号"
         dbSQL = dbSQL & "     , 発注NO"
         dbSQL = dbSQL & ") VALUES"
-        dbSQL = dbSQL & "     ( TOHOHACHUNO.企業CD"
-        dbSQL = dbSQL & "     , TOHOHACHUNO.企業伝票番号"
-        dbSQL = dbSQL & "     , TOHOHACHUNO.発注NO"
+        dbSQL = dbSQL & "     (TOHOHACHUNO.[企業CD]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注NO]"
         dbSQL = dbSQL & ");"
+        
         'SQL実行
         adoConn.Execute dbSQL
     End If
@@ -4600,4 +4731,47 @@ Error_Handler:
     
 End Function
 
+'************************************************************************
+'*  関数名　　: Private Function afExec
+'*  版数　　　: 001
+'*  機能概要　: プログラム実行(同期)処理
+'*  引数　　　: EXE_NM :実行するファイル名
+'*            : lpCommandLine:コマンドライン引数
+'*  戻り値　　: True:チェックOK False:チェックNG
+'*  備考　　　:
+'*  更新履歴  : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
+'************************************************************************
+Private Function afExec(EXE_NM As String, Optional lpCommandLine As String)
 
+Dim xlngExitCd As Long
+Dim xlngRet As Long
+Dim xMsg As String
+
+    afExec = False
+    
+    'プロセス作成
+    xlngRet = CreateProcess(EXE_NM, lpCommandLine, agudtProcessAtt, agudtThreadAtt, False, 0, ByVal vbNullString, vbNullString, agudtStartupInfo, agudtProcessInfo)
+'    xlngRet = CreateProcess(EXE_NM & " 1", vbNullString, agudtProcessAtt, agudtThreadAtt, False, 0, ByVal vbNullString, vbNullString, agudtStartupInfo, agudtProcessInfo)
+    
+    If xlngRet <> False Then
+        
+        'プロセス終了までループ
+        Do
+            xlngRet = GetExitCodeProcess(agudtProcessInfo.hProcess, xlngExitCd)
+            DoEvents
+            Sleep 10000 'CPU負荷軽減の為10秒待機
+        Loop While xlngExitCd = STILL_ACTIVE
+    Else
+        'Call asTextOut("E", Format(Now(), "yyyy/mm/dd hh:nn:ss") & "　プロセス作成エラー:" & EXE_NM)
+        xMsg = Err.Description
+        If xMsg = "" Then
+            xMsg = "ﾌﾟﾛｾｽ作成ｴﾗｰ:" & EXE_NM
+        End If
+'        Call asErrorLog_gnp080("afExec", xMsg)
+        Call csPutLog("afExec", xMsg, "Err_gnp030")
+        Exit Function
+    End If
+    
+    afExec = True
+    
+End Function
