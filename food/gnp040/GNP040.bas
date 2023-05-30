@@ -2926,7 +2926,7 @@ On Error GoTo Err_Handler
     'S_ƒ∞Œ∞î≠íçNOì`ï[ä÷òA çÌèúèàóù
     If IsNull(agHattyuNo) Then
         dbSQL = ""
-        dbSQL = dbSQL & " DELETE FROM [S_ƒ∞Œ∞î≠íçNOì`ï[ä÷òA] ( "
+        dbSQL = dbSQL & " DELETE FROM [S_ƒ∞Œ∞î≠íçNOì`ï[ä÷òA]"
         dbSQL = dbSQL & " WHERE [äÈã∆CD]   = '" & agstrDenpyoHF(0, 0)
         dbSQL = dbSQL & "   AND [äÈã∆ì`ï[î‘çÜ] = '" & agstrDenpyoHF(1, 0)
         adoConn.Execute dbSQL
@@ -2943,16 +2943,16 @@ On Error GoTo Err_Handler
         dbSQL = dbSQL & "   AND TOHOHACHUNO.[äÈã∆ì`ï[î‘çÜ] = " & agstrDenpyoHF(1, 0)
         dbSQL = dbSQL & "  WHEN MATCHED THEN "
         dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & "   SET î≠íçNO              = TOHOHACHUNO.î≠íçNO"
+        dbSQL = dbSQL & "   SET î≠íçNO              = " & agHattyuNo
         dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
         dbSQL = dbSQL & "INSERT "
         dbSQL = dbSQL & "     ( äÈã∆CD"
         dbSQL = dbSQL & "     , äÈã∆ì`ï[î‘çÜ"
         dbSQL = dbSQL & "     , î≠íçNO"
         dbSQL = dbSQL & ") VALUES"
-        dbSQL = dbSQL & "     ( TOHOHACHUNO.äÈã∆CD"
-        dbSQL = dbSQL & "     , TOHOHACHUNO.äÈã∆ì`ï[î‘çÜ"
-        dbSQL = dbSQL & "     , TOHOHACHUNO.î≠íçNO"
+        dbSQL = dbSQL & "     (" & agstrDenpyoHF(0, 0)
+        dbSQL = dbSQL & "     ," & agstrDenpyoHF(1, 0)
+        dbSQL = dbSQL & "     ," & agHattyuNo
         dbSQL = dbSQL & ");"
         
         'SQLé¿çs
