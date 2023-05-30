@@ -581,7 +581,7 @@ On Error Resume Next
     End If
     
     '即時メール送信：発注データ更新(GNP030) →　受注お知らせメール(TWP140)
-    If afCheckSokuji = True Then
+    If apSokujiFlg = True Then
         Call csPutLog("Main", "即時送信【" & apKigyoCd & "】", "gnp030", CInt(agLogFlg))
         xRet = afExec("TWP140.exe", "99:99")
     End If
@@ -1564,7 +1564,7 @@ Private Function afCheckSokuji() As Boolean
 '*  版数　　　: Rev 23.5.16
 '*  機能概要　: 即時送信確認
 '*  引数　　　: 無し
-'*  戻り値　　: True:成功        false:失敗
+'*  戻り値　　: True:成功 false:失敗
 '*  備考　　　:
 '   更新履歴  : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
 '**************************************************************************************************
@@ -1590,7 +1590,7 @@ On Error GoTo Err_Handler
     xSql = xSql & " AND (M_送信ﾒｰﾙ管理.営業所CD = 9999 OR WS_入出荷予定伝票HF.仕入先営業所CD = M_送信ﾒｰﾙ管理.営業所CD)"
     xSql = xSql & " AND M_送信ﾒｰﾙ管理.送信時刻 = '99:99'"
     xSql = xSql & ")"
-    xSqlResult = cDaoSel2Mem(dbSQL, xTemp())
+    xSqlResult = cDaoSel2Mem(xSql, xTemp())
     adoConn.Execute xSql
     
     'データが存在する場合
@@ -1599,6 +1599,8 @@ On Error GoTo Err_Handler
     End If
     
     afCheckSokuji = True
+    
+    Exit Function
     
 Err_Handler:
 
