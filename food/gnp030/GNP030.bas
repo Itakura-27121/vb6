@@ -1564,7 +1564,7 @@ Private Function afCheckSokuji() As Boolean
 '*  版数　　　: Rev 23.5.16
 '*  機能概要　: 即時送信確認
 '*  引数　　　: 無し
-'*  戻り値　　:
+'*  戻り値　　: True:成功        false:失敗
 '*  備考　　　:
 '   更新履歴  : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
 '**************************************************************************************************
@@ -1598,10 +1598,10 @@ On Error GoTo Err_Handler
         apSokujiFlg = True
     End If
     
+    afCheckSokuji = True
+    
 Err_Handler:
 
-    afCheckSokuji = False
-    
     dbErrNumber = Err.Number
     dbErrDescription = Err.Description
     On Error GoTo 0
