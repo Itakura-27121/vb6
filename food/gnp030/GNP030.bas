@@ -1209,7 +1209,7 @@ On Error GoTo Error_Handler
     
     '発注NOチェック
     '数値チェック
-     If IsNull(apHattyuNo) = True Then
+     If apHattyuNo = "" Then
         apHattyuNo = Null
     Else
         If IsNumeric(apHattyuNo) = False Then
