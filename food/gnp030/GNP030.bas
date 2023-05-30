@@ -208,7 +208,7 @@ Private Type Txt_MeisaiOp                   '伝票明細オプション
     Bikou As String * 45                    '備考
 End Type
 
-Private sokujiFlg As Boolean                '即時送信フラグ
+Private apSokujiFlg As Boolean              '即時送信フラグ
 
 Private Declare Sub Sleep Lib "kernel32" (ByVal DWMILLISECONDS As Long)
 
@@ -258,7 +258,7 @@ On Error Resume Next
     Erase agstrError
     
     '即時フラグ初期化
-    sokujiFlg = False
+    apSokujiFlg = False
     
     'ﾃﾞｰﾀﾍﾞｰｽ接続
     If Not (cfConnectDatabase) Then
@@ -441,6 +441,7 @@ On Error Resume Next
                 'チェック・データ登録更新
                 If Not (afChkAndData) Then GoTo End_Proc
                 '即時フラグ確認
+                If Not (afCheckSokuji) Then GoTo End_Proc
                 
                 aglngUpdCnt = 0
                 xTry = 0
@@ -1493,7 +1494,7 @@ Private Function afCheckSokuji() As Boolean
 '**************************************************************************************************
 '*  関数名　　: afCheckSokuji
 '*  版数　　　: Rev 23.5.16
-'*  機能概要　: 即時送信フラグ確認
+'*  機能概要　: 即時送信確認
 '*  引数　　　: 無し
 '*  戻り値　　:
 '*  備考　　　:
@@ -1505,8 +1506,10 @@ Dim xTemp() As String
 
 On Error GoTo Err_Handler
 
+    afCheckSokuji = False
+
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-    Call csPutLog("afCheckSokuji", "即時送信フラグ確認処理", "gnp030", CInt(agLogFlg))
+    Call csPutLog("afCheckSokuji", "即時送信確認処理", "gnp030", CInt(agLogFlg))
 
     xSql = ""
     xSql = xSql & "SELECT * "
@@ -1516,7 +1519,8 @@ On Error GoTo Err_Handler
     xSql = xSql & " WHERE (M_送信メール管理.企業CD = 0 Or WS_入出荷予定伝票HF.企業CD = M_送信メール管理.企業CD)"
     xSql = xSql & " AND (M_送信ﾒｰﾙ管理.店舗CD = 0 OR WS_入出荷予定伝票HF.店舗CD = M_送信ﾒｰﾙ管理.店舗CD)"
     xSql = xSql & " AND WS_入出荷予定伝票HF.仕入先CD = M_送信ﾒｰﾙ管理.仕入先CD"
-    xSql = xSql & " AND (M_送信ﾒｰﾙ管理.営業所CD =  9999 OR WS_入出荷予定伝票HF.仕入先営業所CD  = M_送信ﾒｰﾙ管理.営業所CD)"
+    xSql = xSql & " AND (M_送信ﾒｰﾙ管理.営業所CD = 9999 OR WS_入出荷予定伝票HF.仕入先営業所CD  = M_送信ﾒｰﾙ管理.営業所CD)"
+    xSql = xSql & " AND M_送信ﾒｰﾙ管理.送信時刻 = '99:99'"
     xSql = xSql & ")"
     xSqlResult = cDaoSel2Mem(dbSQL, xTemp())
     adoConn.Execute xSql
@@ -1524,19 +1528,19 @@ On Error GoTo Err_Handler
     '異常終了の場合
     If xSqlResult = SQL_SUCCESS Then
         'データが存在する場合
-        sokujiFlg = True
+        apSokujiFlg = True
     End If
     
 Err_Handler:
 
-    afChkAndData = False
+    afCheckSokuji = False
     
     dbErrNumber = Err.Number
     dbErrDescription = Err.Description
     On Error GoTo 0
     Call asErrorSet(dbErrDescription)
        
-    Call csPutLog("afChkAndData", CStr(dbErrDescription), "Err_gnp030")
+    Call csPutLog("afCheckSokuji", CStr(dbErrDescription), "Err_gnp030")
 
 End Function
 
@@ -3743,7 +3747,7 @@ On Error GoTo Error_Handler
         dbSQL = dbSQL & " AND TOHOHACHUNO.[企業伝票番号] = " & apDenpyoNo
         dbSQL = dbSQL & " WHEN MATCHED THEN "
         dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & " SET 発注NO = TOHOHACHUNO.発注NO"
+        dbSQL = dbSQL & " SET 発注NO = " & apHattyuNo
         dbSQL = dbSQL & " WHEN NOT MATCHED THEN "
         dbSQL = dbSQL & "INSERT "
         dbSQL = dbSQL & "     ( 企業CD"
