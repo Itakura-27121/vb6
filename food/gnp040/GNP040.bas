@@ -2933,26 +2933,25 @@ On Error GoTo Err_Handler
     Else
         'S_Ä°Î°”­’NO“`•[ŠÖ˜A “o˜^^XVˆ—
         dbSQL = ""
-        dbSQL = dbSQL & " MERGE [S_Ä°Î°”­’NO“`•[ŠÖ˜A] USING"
-        dbSQL = dbSQL & "       ( SELECT [Šé‹ÆCD]"
-        dbSQL = dbSQL & "              , [Šé‹Æ“`•[”Ô†]"
-        dbSQL = dbSQL & "              , [”­’NO]"
-        dbSQL = dbSQL & "           FROM S_Ä°Î°”­’NO“`•[ŠÖ˜A WITH(NOLOCK)"
+        dbSQL = dbSQL & " MERGE [S_Ä°Î°”­’NO“`•[ŠÖ˜A] "
+        dbSQL = dbSQL & " USING (SELECT " & agstrDenpyoHF(0, 0) & " AS Šé‹ÆCD"
+        dbSQL = dbSQL & "             , " & agstrDenpyoHF(1, 0) & " AS Šé‹Æ“`•[”Ô†"
+        dbSQL = dbSQL & "             , " & agHattyuNo & " AS ”­’NO"
         dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-        dbSQL = dbSQL & "    ON TOHOHACHUNO.[Šé‹ÆCD]       = " & agstrDenpyoHF(0, 0)
-        dbSQL = dbSQL & "   AND TOHOHACHUNO.[Šé‹Æ“`•[”Ô†] = " & agstrDenpyoHF(1, 0)
+        dbSQL = dbSQL & "    ON TOHOHACHUNO.[Šé‹ÆCD]      = [S_Ä°Î°”­’NO“`•[ŠÖ˜A].[Šé‹ÆCD]"
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[Šé‹Æ“`•[”Ô†] = [S_Ä°Î°”­’NO“`•[ŠÖ˜A].[Šé‹Æ“`•[”Ô†]"
         dbSQL = dbSQL & "  WHEN MATCHED THEN "
         dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & "   SET ”­’NO              = " & agHattyuNo
+        dbSQL = dbSQL & "   SET ”­’NO       = TOHOHACHUNO.[”­’NO]"
         dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
         dbSQL = dbSQL & "INSERT "
         dbSQL = dbSQL & "     ( Šé‹ÆCD"
         dbSQL = dbSQL & "     , Šé‹Æ“`•[”Ô†"
         dbSQL = dbSQL & "     , ”­’NO"
         dbSQL = dbSQL & ") VALUES"
-        dbSQL = dbSQL & "     (" & agstrDenpyoHF(0, 0)
-        dbSQL = dbSQL & "     ," & agstrDenpyoHF(1, 0)
-        dbSQL = dbSQL & "     ," & agHattyuNo
+        dbSQL = dbSQL & "     (TOHOHACHUNO.[Šé‹ÆCD]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[Šé‹Æ“`•[”Ô†]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[”­’NO]"
         dbSQL = dbSQL & ");"
         
         'SQLŽÀs
