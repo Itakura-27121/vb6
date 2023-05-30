@@ -2926,7 +2926,7 @@ On Error GoTo Err_Handler
     'S_Ä°Î°”­’NO“`•[ŠÖ˜A íœˆ—
     If IsNull(agHattyuNo) Then
         dbSQL = ""
-        dbSQL = dbSQL & " DELETE FROM [S_Ä°Î°”­’NO“`•[ŠÖ˜A] ( "
+        dbSQL = dbSQL & " DELETE FROM [S_Ä°Î°”­’NO“`•[ŠÖ˜A]"
         dbSQL = dbSQL & " WHERE [Šé‹ÆCD]   = '" & agstrDenpyoHF(0, 0)
         dbSQL = dbSQL & "   AND [Šé‹Æ“`•[”Ô†] = '" & agstrDenpyoHF(1, 0)
         adoConn.Execute dbSQL
