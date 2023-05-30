@@ -85,7 +85,7 @@ Private apNouhinDay As String               '納品日
 Private apJKigyoCd As String                '受注企業CD
 Private apHacchuKubun As String             '発注区分
 Private apKamokuCd As String                '科目CD
-Private apHattyuNo As String                '発注CD
+Private apHattyuNo As Variant                '発注CD
 
 '発注データ(ftphacyu.dat)ヘッダ付加情報
 Private apKigyoNm As String                 '企業名
@@ -1209,7 +1209,7 @@ On Error GoTo Error_Handler
     
     '発注NOチェック
     '数値チェック
-     If IsNull(apHattyuNo) = True Then
+     If apHattyuNo = "" Then
         apHattyuNo = Null
     Else
         If IsNumeric(apHattyuNo) = False Then
