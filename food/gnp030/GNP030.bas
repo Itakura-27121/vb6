@@ -3800,8 +3800,8 @@ On Error GoTo Error_Handler
     If IsNull(apHattyuNo) Then
         dbSQL = ""
         dbSQL = dbSQL & " DELETE FROM [S_Ä°Î°”­’NO“`•[ŠÖ˜A]"
-        dbSQL = dbSQL & " WHERE [Šé‹ÆCD]   = '" & apHKigyoCd
-        dbSQL = dbSQL & "   AND [Šé‹Æ“`•[”Ô†] = '" & apDenpyoNo
+        dbSQL = dbSQL & " WHERE [Šé‹ÆCD]   = " & apHKigyoCd
+        dbSQL = dbSQL & "   AND [Šé‹Æ“`•[”Ô†] = " & apDenpyoNo
         adoConn.Execute dbSQL
     Else
         'S_Ä°Î°”­’NO“`•[ŠÖ˜A “o˜^^XVˆ—
