@@ -218,70 +218,6 @@ Private agLogFlg As String          'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
 
 Private agSysErrFlg As Boolean      'ｼｽﾃﾑｴﾗｰﾌﾗｸﾞ
 
-'新しいプロセスとそのプライマリスレッドを作成する関数の宣言
-Declare Function CreateProcess Lib "kernel32" Alias "CreateProcessA" _
-   (ByVal lpApplicationName As String, ByVal lpCommandLine As String, _
-    lpProcessAttributes As SECURITY_ATTRIBUTES, _
-    lpThreadAttributes As SECURITY_ATTRIBUTES, _
-    ByVal bInheritHandles As Long, _
-    ByVal dwCreationFlags As Long, _
-    lpEnvironment As Any, _
-    ByVal lpCurrentDriectory As String, _
-    lpStartupInfo As STARTUPINFO, _
-    lpProcessInformation As PROCESS_INFORMATION) As Long
-    
-'指定されたプロセスの終了状態を取得する関数の宣言
-Declare Function GetExitCodeProcess Lib "kernel32" _
-   (ByVal hProcess As Long, _
-    lpExitCode As Long) As Long
-Public Const STATUS_PENDING = &H103&
-Public Const STILL_ACTIVE = STATUS_PENDING
-
-Private Declare Sub Sleep Lib "kernel32" (ByVal DWMILLISECONDS As Long)
-    
-'API用構造体変数
-Private agudtProcessAtt As SECURITY_ATTRIBUTES
-Private agudtThreadAtt As SECURITY_ATTRIBUTES
-Private agudtStartupInfo As STARTUPINFO
-Private agudtProcessInfo As PROCESS_INFORMATION
-
-'セキュリティ属性に関する情報を定義する構造体
-Type SECURITY_ATTRIBUTES
-  nLength              As Long
-  lpSecurityDescriptor As Long
-  bInheritHandle       As Long
-End Type
-
-'新しいプロセスのメインウィンドウの表示状態を定義する構造体
-Type STARTUPINFO
-    cb              As Long
-    lpReserved      As Long
-    lpDesktop       As Long
-    lpTitle         As Long
-    dwX             As Long
-    dwY             As Long
-    dwXSize         As Long
-    dwYSize         As Long
-    dwXCountChars   As Long
-    dwYCountChars   As Long
-    dwFillAttribute As Long
-    dwFlags         As Long
-    wShowWindow     As Integer
-    cbReserved2     As Integer
-    lpReserved2     As Long
-    hStdInput       As Long
-    hStdOutput      As Long
-    hStdError       As Long
-End Type
-
-'新しいプロセスに関する識別情報を定義する構造体
-Type PROCESS_INFORMATION
-    hProcess    As Long
-    hThread     As Long
-    DWPROCESSID As Long
-    dwThreadId  As Long
-End Type
-
 Sub Main()
 '************************************************************************
 '*  関数名　　: Sub Main()
@@ -4728,50 +4664,5 @@ Error_Handler:
     On Error GoTo 0
     Call asErrorSet(dbErrDescription)
     vTry = vTry + 1
-    
-End Function
-
-'************************************************************************
-'*  関数名　　: Private Function afExec
-'*  版数　　　: 001
-'*  機能概要　: プログラム実行(同期)処理
-'*  引数　　　: EXE_NM :実行するファイル名
-'*            : lpCommandLine:コマンドライン引数
-'*  戻り値　　: True:チェックOK False:チェックNG
-'*  備考　　　:
-'*  更新履歴  : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
-'************************************************************************
-Private Function afExec(EXE_NM As String, Optional lpCommandLine As String)
-
-Dim xlngExitCd As Long
-Dim xlngRet As Long
-Dim xMsg As String
-
-    afExec = False
-    
-    'プロセス作成
-    xlngRet = CreateProcess(EXE_NM, lpCommandLine, agudtProcessAtt, agudtThreadAtt, False, 0, ByVal vbNullString, vbNullString, agudtStartupInfo, agudtProcessInfo)
-'    xlngRet = CreateProcess(EXE_NM & " 1", vbNullString, agudtProcessAtt, agudtThreadAtt, False, 0, ByVal vbNullString, vbNullString, agudtStartupInfo, agudtProcessInfo)
-    
-    If xlngRet <> False Then
-        
-        'プロセス終了までループ
-        Do
-            xlngRet = GetExitCodeProcess(agudtProcessInfo.hProcess, xlngExitCd)
-            DoEvents
-            Sleep 10000 'CPU負荷軽減の為10秒待機
-        Loop While xlngExitCd = STILL_ACTIVE
-    Else
-        'Call asTextOut("E", Format(Now(), "yyyy/mm/dd hh:nn:ss") & "　プロセス作成エラー:" & EXE_NM)
-        xMsg = Err.Description
-        If xMsg = "" Then
-            xMsg = "ﾌﾟﾛｾｽ作成ｴﾗｰ:" & EXE_NM
-        End If
-'        Call asErrorLog_gnp080("afExec", xMsg)
-        Call csPutLog("afExec", xMsg, "Err_gnp030")
-        Exit Function
-    End If
-    
-    afExec = True
     
 End Function
