@@ -210,6 +210,8 @@ End Type
 
 Private apSokujiFlg As Boolean              '即時送信フラグ
 
+Private Declare Sub Sleep Lib "kernel32" (ByVal DWMILLISECONDS As Long)
+
 'エラーテキスト用
 Private apFno As Integer
 Private apFlen As Integer
