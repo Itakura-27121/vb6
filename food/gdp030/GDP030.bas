@@ -64,6 +64,7 @@ Option Base 0
 '*                : Rev 19.9.24  No.18_015 軽減税率対応(s-57) by 吉村
 '*                : Rev 23.3.30  V2A9-573【保守対応】請求締め処理でエラーがでる(help-9123) by 松尾
 '*                : Rev 23.5.15  V2A9-617 請求締処理の追加対応（s-1244） by 横尾
+'*                : Rev 23.7.5   V2A9-467 アスピットからの請求書におけるレイアウト変更（s-1211） by 横尾
 '************************************************************************
 
 
@@ -1016,15 +1017,21 @@ On Error GoTo Err_Proc
                     End If
                     
                     If (apZenRireki_lngMoneySaikeisan_Safety > apKakinInfo_lngLimitHigh_Safety) And (apKakinInfo_lngLimitHigh_Safety <> 0) Then
-                        '上限額を上回る場合、請求額を上限額に合わせる(値引)　'値引きは請求額に含めて計算する　値引きの表示は無し 2010/10/21 higasiji
+                        '上限額を上回る場合、請求額を上限額に合わせる(値引)　'値引きは請求額に含めて計算する
                         aptypeKakinSum.lngKakin_Safety = aptypeKakinSum.lngKakin_Safety - (apZenRireki_lngMoneySaikeisan_Safety - apKakinInfo_lngLimitHigh_Safety) '追加項目課金小計から値引き金を引く　2010/10/20
-                        aptypeKakinSum.lngNebiki_Safety = 0                                                                                             '追加項目　2010/10/20
-                      
-                        'aptypeKakinSum.lngNebiki_Safety = aptypeKakinSum.lngNebiki_Safety - (apZenRireki_lngMoneySaikeisan_Safety - apKakinInfo_lngLimitHigh_Safety) 'コメントアウト 2010/10/21
+                        aptypeKakinSum.lngNebiki_Safety = apKakinInfo_lngLimitHigh_Safety - apZenRireki_lngMoneySaikeisan_Safety
                         '========== ログ出力 ==========
                         Call asPutLog("afExecSeikyu", "【調整】食の安心情報課金額が上限額を上回っています")
-                        Call asPutLog("afExecSeikyu", "　　　　値引額　　　　　　　　　：" & (apZenRireki_lngMoneySaikeisan_Safety - apKakinInfo_lngLimitHigh_Safety))
+                        Call asPutLog("afExecSeikyu", "　　　　値引額　　　　　　　　　：" & aptypeKakinSum.lngNebiki_Safety)
                         Call asPutLog("afExecSeikyu", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
+                        
+                    'データ出力用変数に集計値をセット
+                    apMeisai_strMeisaiNm = "食の安心情報値引"
+                    apKakinInfo_intKakinKbn = 5
+                    
+                    '明細行作成
+                    Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
+                    
                     End If
                     
                 End If
@@ -1124,13 +1131,21 @@ On Error GoTo Err_Proc
                     '上限額を上回る場合、値引額を設定する aa
                     
                     aptypeKakinSum.lngKakin_Safety = aptypeKakinSum.lngKakin_Safety - (xlngTyouseiTaishou_Safety - apKakinInfo_lngLimitHigh_Safety) '追加項目課金小計から値引き金を引く　2010/10/20
-                    aptypeKakinSum.lngNebiki_Safety = 0                                                                                             '追加項目　2010/10/20
-                    'aptypeKakinSum.lngNebiki_Safety = aptypeKakinSum.lngNebiki_Safety - (xlngTyouseiTaishou_Safety - apKakinInfo_lngLimitHigh_Safety)  'コメントアウト　　2010/10/20
+
+                    aptypeKakinSum.lngNebiki_Safety = apKakinInfo_lngLimitHigh_Safety - xlngTyouseiTaishou_Safety
                     xlngTyouseiTaishou_Safety = apKakinInfo_lngLimitHigh_Safety
                     '========== ログ出力 ==========
                     Call asPutLog("afExecSeikyu", "【調整A】食の安心情報課金額が上限額を上回っています")
-                    Call asPutLog("afExecSeikyu", "　　　　値引額　　　　　　　　　：" & (xlngTyouseiTaishou_Safety - apKakinInfo_lngLimitHigh_Safety))
+                    Call asPutLog("afExecSeikyu", "　　　　値引額　　　　　　　　　：" & aptypeKakinSum.lngNebiki_Safety)
                     Call asPutLog("afExecSeikyu", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
+                    
+                    'データ出力用変数に集計値をセット
+                    apMeisai_strMeisaiNm = "食の安心情報値引"
+                    apKakinInfo_intKakinKbn = 5
+                    
+                    '明細行作成
+                    Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
+            
                 End If
                 
             End If
@@ -2542,12 +2557,16 @@ On Error GoTo Err_Proc
                 dbSQL = dbSQL & "     , 更新日付"
                 dbSQL = dbSQL & ") VALUES ("
                 dbSQL = dbSQL & "       '" & apstrSeikyuMeisai(P_CON_MEISAI_SEIKYU_NO, xLoopIdx) & "'"  '請求番号
-                If xLoopIdx <> (xLineNo - 1) Then
-                    dbSQL = dbSQL & "     ,  " & xCurLine   '行番号
-                Else
+                If xLoopIdx = (xLineNo - 1) Then
                     '課金小計は行番号固定
                     dbSQL = dbSQL & "     ,  " & CON_KAKINKEI  '行番号＝9972
                     xCurLine = xCurLine - 1
+                ElseIf xLoopIdx = (xLineNo - 2) Then
+                    '食の安心情報値引は行番号固定
+                     dbSQL = dbSQL & "     ,  " & CON_NEBIKI_SAFETY  '行番号＝9971
+                    xCurLine = xCurLine - 1
+                Else
+                    dbSQL = dbSQL & "     ,  " & xCurLine   '行番号
                 End If
                 dbSQL = dbSQL & "     , '" & apstrSeikyuMeisai(P_CON_MEISAI_KIKAN_FROM, xLoopIdx) & "'"         '請求期間自
                 dbSQL = dbSQL & "     , '" & apstrSeikyuMeisai(P_CON_MEISAI_KIKAN_TO, xLoopIdx) & "'"           '請求期間至
@@ -3845,9 +3864,8 @@ Private Sub asMoveArray_Shiire_LowRank_Maker(ByRef pMstAry() As String _
             '上限額を上回る場合、請求額を上限額に合わせる(値引)　bbapKakinInfo_lngLimitHigh_Safety＝上限金額　　xlngMoneyKakin_Safety=食の安心情報課金金額
             '
             xlngMoneyKakin_Safety = xlngMoneyKakin_Safety - (xlngMoneyKakin_Safety - apKakinInfo_lngLimitHigh_Safety) 'コメントアウト 2010/10/21 higasiji
-            aptypeKakinSum.lngNebiki_Safety = 0 '追加 2010/10/21 higasiji
-           
-            'aptypeKakinSum.lngNebiki_Safety = aptypeKakinSum.lngNebiki_Safety - (xlngMoneyKakin_Safety - apKakinInfo_lngLimitHigh_Safety) 'コメントアウト 2010/10/21 higasiji
+            aptypeKakinSum.lngNebiki_Safety = apKakinInfo_lngLimitHigh_Safety - xlngMoneyKakin_Safety
+            
             
             xblnChosei_Safety = True ''請求額の入替えようﾌﾗｸﾞ
             '上限額を上回る場合、配列の食の安心情報課金をNull化
@@ -3857,8 +3875,16 @@ Private Sub asMoveArray_Shiire_LowRank_Maker(ByRef pMstAry() As String _
             Next
             '========== ログ出力 ==========
             Call asPutLog("asMoveArray_Shiire_LowRank_Maker", "【調整B】食の安心情報課金額が上限額を上回っています")
-            Call asPutLog("asMoveArray_Shiire_LowRank_Maker", "　　　　値引額　　　　　　　　　：" & (xlngMoneyKakin_Safety - apKakinInfo_lngLimitHigh_Safety))
+            Call asPutLog("asMoveArray_Shiire_LowRank_Maker", "　　　　値引額　　　　　　　　　：" & aptypeKakinSum.lngNebiki_Safety)
             Call asPutLog("asMoveArray_Shiire_LowRank_Maker", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
+            
+            'データ出力用変数に集計値をセット
+            apMeisai_strMeisaiNm = "食の安心情報値引"
+            apKakinInfo_intKakinKbn = 5
+
+            '明細行作
+            Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
+        
         End If
         
     End If
@@ -4066,12 +4092,20 @@ Private Sub asMoveArray_Shiire_LowRank(ByRef pMstAry() As String _
         If (xlngMoneyKakin_Safety > apKakinInfo_lngLimitHigh_Safety) And (apKakinInfo_lngLimitHigh_Safety <> 0) Then
             '上限額を上回る場合、請求額を上限額に合わせる(値引) bb
             
-            aptypeKakinSum.lngNebiki_Safety = aptypeKakinSum.lngNebiki_Safety - (xlngMoneyKakin_Safety - apKakinInfo_lngLimitHigh_Safety)
+            aptypeKakinSum.lngNebiki_Safety = apKakinInfo_lngLimitHigh_Safety - xlngMoneyKakin_Safety
             
             '========== ログ出力 ==========
             Call asPutLog("asMoveArray_Shiire_LowRank", "【調整】食の安心情報課金額が上限額を上回っています")
-            Call asPutLog("asMoveArray_Shiire_LowRank", "　　　　値引額　　　　　　　　　：" & (xlngMoneyKakin_Safety - apKakinInfo_lngLimitHigh_Safety))
+            Call asPutLog("asMoveArray_Shiire_LowRank", "　　　　値引額　　　　　　　　　：" & aptypeKakinSum.lngNebiki_Safety)
             Call asPutLog("asMoveArray_Shiire_LowRank", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
+            
+            'データ出力用変数に集計値をセット
+            apMeisai_strMeisaiNm = "食の安心情報値引"
+            apKakinInfo_intKakinKbn = 5
+                    
+            '明細行作成
+            Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
+                      
         End If
         
     End If
