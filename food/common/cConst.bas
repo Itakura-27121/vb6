@@ -110,6 +110,7 @@ Public Const conMaster          As Integer = 9997   'マスタ登録料
 Public Const conSousa           As Integer = 9998   '操作指導料
 Public Const conSyohizei        As Integer = 9999   '消費税
 
+Public Const CON_NEBIKI_SAFETY  As Integer = 9971   '食の安心情報値引き
 Public Const CON_KAKINKEI       As Integer = 9972   '今回課金額計
 Public Const CON_NULL           As Integer = 9973   '空行
 
