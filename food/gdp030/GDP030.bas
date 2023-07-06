@@ -1026,7 +1026,7 @@ On Error GoTo Err_Proc
                         Call asPutLog("afExecSeikyu", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
                         
                     'データ出力用変数に集計値をセット
-                    apMeisai_strMeisaiNm = "食の安心情報値引"
+                    apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
                     apKakinInfo_intKakinKbn = 5
                     
                     '明細行作成
@@ -1140,7 +1140,7 @@ On Error GoTo Err_Proc
                     Call asPutLog("afExecSeikyu", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
                     
                     'データ出力用変数に集計値をセット
-                    apMeisai_strMeisaiNm = "食の安心情報値引"
+                    apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
                     apKakinInfo_intKakinKbn = 5
                     
                     '明細行作成
@@ -2557,16 +2557,16 @@ On Error GoTo Err_Proc
                 dbSQL = dbSQL & "     , 更新日付"
                 dbSQL = dbSQL & ") VALUES ("
                 dbSQL = dbSQL & "       '" & apstrSeikyuMeisai(P_CON_MEISAI_SEIKYU_NO, xLoopIdx) & "'"  '請求番号
-                If xLoopIdx = (xLineNo - 1) Then
-                    '課金小計は行番号固定
-                    dbSQL = dbSQL & "     ,  " & CON_KAKINKEI  '行番号＝9972
-                    xCurLine = xCurLine - 1
-                ElseIf xLoopIdx = (xLineNo - 2) Then
+                If apstrSeikyuMeisai(P_CON_MEISAI_P_CON_MEISAI_NM, xLoopIdx) = G_CON_MEISAI_NAME_NEBIKI_SAFETY And aptypeKakinSum.lngNebiki_Safety <> 0 Then
                     '食の安心情報値引は行番号固定
                      dbSQL = dbSQL & "     ,  " & CON_NEBIKI_SAFETY  '行番号＝9971
                     xCurLine = xCurLine - 1
-                Else
+                ElseIf xLoopIdx <> (xLineNo - 1) Then
                     dbSQL = dbSQL & "     ,  " & xCurLine   '行番号
+                Else
+                    '課金小計は行番号固定
+                    dbSQL = dbSQL & "     ,  " & CON_KAKINKEI  '行番号＝9972
+                    xCurLine = xCurLine - 1
                 End If
                 dbSQL = dbSQL & "     , '" & apstrSeikyuMeisai(P_CON_MEISAI_KIKAN_FROM, xLoopIdx) & "'"         '請求期間自
                 dbSQL = dbSQL & "     , '" & apstrSeikyuMeisai(P_CON_MEISAI_KIKAN_TO, xLoopIdx) & "'"           '請求期間至
@@ -3879,10 +3879,10 @@ Private Sub asMoveArray_Shiire_LowRank_Maker(ByRef pMstAry() As String _
             Call asPutLog("asMoveArray_Shiire_LowRank_Maker", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
             
             'データ出力用変数に集計値をセット
-            apMeisai_strMeisaiNm = "食の安心情報値引"
+            apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
             apKakinInfo_intKakinKbn = 5
 
-            '明細行作
+            '明細行作成
             Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
         
         End If
@@ -4100,7 +4100,7 @@ Private Sub asMoveArray_Shiire_LowRank(ByRef pMstAry() As String _
             Call asPutLog("asMoveArray_Shiire_LowRank", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
             
             'データ出力用変数に集計値をセット
-            apMeisai_strMeisaiNm = "食の安心情報値引"
+            apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
             apKakinInfo_intKakinKbn = 5
                     
             '明細行作成
