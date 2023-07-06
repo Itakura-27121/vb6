@@ -2557,16 +2557,16 @@ On Error GoTo Err_Proc
                 dbSQL = dbSQL & "     , 更新日付"
                 dbSQL = dbSQL & ") VALUES ("
                 dbSQL = dbSQL & "       '" & apstrSeikyuMeisai(P_CON_MEISAI_SEIKYU_NO, xLoopIdx) & "'"  '請求番号
-                If apstrSeikyuMeisai(P_CON_MEISAI_P_CON_MEISAI_NM, xLoopIdx) = G_CON_MEISAI_NAME_NEBIKI_SAFETY And aptypeKakinSum.lngNebiki_Safety <> 0 Then
-                    '食の安心情報値引は行番号固定
-                     dbSQL = dbSQL & "     ,  " & CON_NEBIKI_SAFETY  '行番号＝9971
-                    xCurLine = xCurLine - 1
-                ElseIf xLoopIdx <> (xLineNo - 1) Then
-                    dbSQL = dbSQL & "     ,  " & xCurLine   '行番号
-                Else
+                If xLoopIdx = (xLineNo - 1) Then
                     '課金小計は行番号固定
                     dbSQL = dbSQL & "     ,  " & CON_KAKINKEI  '行番号＝9972
                     xCurLine = xCurLine - 1
+                ElseIf apstrSeikyuMeisai(P_CON_MEISAI_P_CON_MEISAI_NM, xLoopIdx) = G_CON_MEISAI_NAME_NEBIKI_SAFETY And aptypeKakinSum.lngNebiki_Safety <> 0 Then
+                    '食の安心情報値引は行番号固定
+                    dbSQL = dbSQL & "     ,  " & CON_NEBIKI_SAFETY  '行番号＝9971
+                    xCurLine = xCurLine - 1
+                Else
+                    dbSQL = dbSQL & "     ,  " & xCurLine   '行番号
                 End If
                 dbSQL = dbSQL & "     , '" & apstrSeikyuMeisai(P_CON_MEISAI_KIKAN_FROM, xLoopIdx) & "'"         '請求期間自
                 dbSQL = dbSQL & "     , '" & apstrSeikyuMeisai(P_CON_MEISAI_KIKAN_TO, xLoopIdx) & "'"           '請求期間至
