@@ -8,7 +8,6 @@ Option Base 0
 '*  備考　　　　　:
 '*  更新履歴　　　: 2009/08/10 Rev 9.8.11 新規作成 By 鈴木
 '*                : Rev 23.5.15  V2A9-617 請求締処理の追加対応（s-1244） by 横尾
-'*                : Rev 23.7.5   V2A9-467 アスピットからの請求書におけるレイアウト変更（s-1211） by 横尾
 '************************************************************************
 
 '■定数
@@ -77,7 +76,4 @@ End Type
 '調整金額10、調整金額項目名10
 Public Const G_CON_CHOSEI_MONEY10 As Integer = 100
 Public Const G_CON_CHOSEI_NAME10  As String = "ＷＥＢ発行値引き"
-
-'食の安心情報値引
-Public Const G_CON_MEISAI_NAME_NEBIKI_SAFETY  As String = "食の安心情報値引"
 
