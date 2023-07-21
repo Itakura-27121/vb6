@@ -1027,7 +1027,7 @@ On Error GoTo Err_Proc
                         
                     'データ出力用変数に集計値をセット
                     apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
-                    apKakinInfo_intKakinKbn = 5
+                    apKakinInfo_intKakinKbn = 0
                     
                     '明細行作成
                     Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
@@ -1061,7 +1061,7 @@ On Error GoTo Err_Proc
                 End If
                 
                 apZenRireki_lngMoneySaikeisan = apZenRireki_lngMoneySaikeisan_Safety + apZenRireki_lngMoneySaikeisan_Aspit
-                apMeisai_lngMoneyNebiki = aptypeKakinSum.lngNebiki_Safety + aptypeKakinSum.lngNebiki_Aspit
+                apMeisai_lngMoneyNebiki = aptypeKakinSum.lngNebiki_Aspit
             End If
             
             apMeisai_strMeisaiNm = "請求差額計"
@@ -1141,7 +1141,7 @@ On Error GoTo Err_Proc
                     
                     'データ出力用変数に集計値をセット
                     apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
-                    apKakinInfo_intKakinKbn = 5
+                    apKakinInfo_intKakinKbn = 0
                     
                     '明細行作成
                     Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
@@ -1183,7 +1183,7 @@ On Error GoTo Err_Proc
             apMeisai_strMeisaiNm = "課金額小計"
             apKakinInfo_intKakinKbn = 0
             apRireki_lngMoneyKakin = (aptypeKakinSum.lngKakin_Safety + aptypeKakinSum.lngKakin_Aspit) - (apKobetsu_lngMoney_Nebiki_Sum)
-            apMeisai_lngMoneyNebiki = (aptypeKakinSum.lngNebiki_Safety + aptypeKakinSum.lngNebiki_Aspit) + (apKobetsu_lngMoney_Nebiki_Sum)
+            apMeisai_lngMoneyNebiki = (aptypeKakinSum.lngNebiki_Aspit) + (apKobetsu_lngMoney_Nebiki_Sum)
             xlngMoneySeikyu = apRireki_lngMoneyKakin
             
             '========== ログ出力 ==========
@@ -2601,20 +2601,15 @@ On Error GoTo Err_Proc
 
     '値引き額・下限調整額を挿入
     '0:値引き(ASPIT)
-    '1;値引き(食の安心情報)
-    '2:下限調整(ASPIT)
-    '3:下限調整(食の安心情報)
-    For xLoopIdx = 0 To 3
+    '1:下限調整(ASPIT)
+    '2:下限調整(食の安心情報)
+    For xLoopIdx = 0 To 2
         '値引き(ASPIT)が0円の場合、次データへ
         If (xLoopIdx = 0) And (aptypeKakinSum.lngNebiki_Aspit = 0) Then xLoopIdx = xLoopIdx + 1
-        
-        '値引き(食の安心情報)が0円の場合、次データへ 　2010/10/16 条件変更 higasiji
-        If (xLoopIdx = 1) And (aptypeKakinSum.lngNebiki_Safety = 0) Then xLoopIdx = xLoopIdx + 1
-        'If (xLoopIdx = 1) Then xLoopIdx = xLoopIdx + 1
         '下限調整(ASPIT)が0円の場合、次データへ
-        If (xLoopIdx = 2) And (apMeisai_lngLimitLow_Aspit = 0) Then xLoopIdx = xLoopIdx + 1
+        If (xLoopIdx = 1) And (apMeisai_lngLimitLow_Aspit = 0) Then xLoopIdx = xLoopIdx + 1
         '下限調整(食の安心情報)が0円の場合、処理を抜ける
-        If (xLoopIdx = 3) And (apMeisai_lngLimitLow_Safety = 0) Then Exit For
+        If (xLoopIdx = 2) And (apMeisai_lngLimitLow_Safety = 0) Then Exit For
         
         '登録SQL作成
         xCurLine = xCurLine + 1
@@ -2654,17 +2649,12 @@ On Error GoTo Err_Proc
                 dbSQL = dbSQL & "     ,  " & aptypeKakinSum.lngNebiki_Aspit                 '請求金額
                 dbSQL = dbSQL & "     ,  " & aptypeKakinSum.lngNebiki_Aspit                 '元請求金額
                 dbSQL = dbSQL & "     , 1"                                                  '課金区分
-            Case 1                  '*** ⑤ higasi
-                dbSQL = dbSQL & "     , '値引き(食の安心情報)'"
-                dbSQL = dbSQL & "     ,  " & aptypeKakinSum.lngNebiki_Safety
-                dbSQL = dbSQL & "     ,  " & aptypeKakinSum.lngNebiki_Safety
-                dbSQL = dbSQL & "     , 5"
-            Case 2
+            Case 1
                 dbSQL = dbSQL & "     , '課金調整額(ASPIT)'"
                 dbSQL = dbSQL & "     ,  " & apMeisai_lngLimitLow_Aspit
                 dbSQL = dbSQL & "     ,  " & apMeisai_lngLimitLow_Aspit
                 dbSQL = dbSQL & "     , 1"
-            Case 3
+            Case 2
                 dbSQL = dbSQL & "     , '課金調整額(食の安心情報)'"
                 dbSQL = dbSQL & "     ,  " & apMeisai_lngLimitLow_Safety
                 dbSQL = dbSQL & "     ,  " & apMeisai_lngLimitLow_Safety

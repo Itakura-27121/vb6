@@ -79,5 +79,5 @@ Public Const G_CON_CHOSEI_MONEY10 As Integer = 100
 Public Const G_CON_CHOSEI_NAME10  As String = "ＷＥＢ発行値引き"
 
 '食の安心情報値引
-Public Const G_CON_MEISAI_NAME_NEBIKI_SAFETY  As String = "食の安心情報値引"
+Public Const G_CON_MEISAI_NAME_NEBIKI_SAFETY  As String = "食の安心情報値引き"
 
