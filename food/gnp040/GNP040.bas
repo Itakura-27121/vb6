@@ -2981,7 +2981,7 @@ On Error GoTo Err_Handler
             dbSQL = dbSQL & " USING (SELECT " & agstrDenpyoHF(0, 0) & " AS 企業CD"
             dbSQL = dbSQL & "             , " & agstrDenpyoHF(1, 0) & " AS 企業伝票番号"
             dbSQL = dbSQL & "             , " & agstrDenpyoMF(2, apintIdx) & " AS 行番号"
-            dbSQL = dbSQL & "             , " & agstrDenpyoMFagstrDenpyoMF(20, apIdx) & " AS 発注単位数"
+            dbSQL = dbSQL & "             , " & agstrDenpyoMF(20, apIdx) & " AS 発注単位数"
             dbSQL = dbSQL & "             , " & agstrDenpyoMF(21, apIdx) & " AS 発注単位"
             dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
             dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]"
