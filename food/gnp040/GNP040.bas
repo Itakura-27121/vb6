@@ -2059,7 +2059,7 @@ Dim xTSKingaku As Currency
 Dim xHSKingaku As Currency
 
     afSetDataMF = True
-    ReDim Preserve agstrDenpyoMF(11, apMGyoNo - 1)
+    ReDim Preserve agstrDenpyoMF(13, apMGyoNo - 1)
     
     apIdx = apMGyoNo - 1
     
@@ -2089,6 +2089,9 @@ Dim xHSKingaku As Currency
     agstrDenpyoMF(10, apIdx) = apMGentanka                                      'd“ü’P‰¿
     agstrDenpyoMF(11, apIdx) = apMGenkaKin                                      'd“ü‹àŠz
     
+    agstrDenpyoMF(12, apIdx) = apMTaniSu                                         '”­’’PˆÊ”
+    agstrDenpyoMF(13, apIdx) = apMHattyuTani                                     '”­’’PˆÊ
+    
     'ƒwƒbƒ_î•ñ‰ÁZ
     agstrDenpyoHF(15, 0) = CCur(agstrDenpyoHF(15, 0)) + xTSKingaku              '“X•Ü“`•[‡Œv‹àŠz
 '    agstrDenpyoHF(15, 0) = CCur(agstrDenpyoHF(15, 0)) + apMGenkaKin             '“X•Ü“`•[‡Œv‹àŠz
@@ -2099,8 +2102,7 @@ Dim xHSKingaku As Currency
         agstrDenpyoHF(19, 0) = CCur(agstrDenpyoHF(19, 0)) + apMGenkaKin         '“`•[ŠOÅ‘ÎÛ‹àŠz
     End If
     
-    agstrDenpyoMF(20, apIdx) = apMTaniSu                                         '”­’’PˆÊ”
-    agstrDenpyoMF(21, apIdx) = apMHattyuTani                                     '”­’’PˆÊ
+    
     
 End Function
 
@@ -2981,8 +2983,8 @@ On Error GoTo Err_Handler
             dbSQL = dbSQL & " USING (SELECT " & agstrDenpyoHF(0, 0) & " AS Šé‹ÆCD"
             dbSQL = dbSQL & "             , " & agstrDenpyoHF(1, 0) & " AS Šé‹Æ“`•[”Ô†"
             dbSQL = dbSQL & "             , " & agstrDenpyoMF(2, apintIdx) & " AS s”Ô†"
-            dbSQL = dbSQL & "             , " & agstrDenpyoMF(20, apintIdx) & " AS ”­’’PˆÊ”"
-            dbSQL = dbSQL & "             , " & agstrDenpyoMF(21, apintIdx) & " AS ”­’’PˆÊ"
+            dbSQL = dbSQL & "             , " & agstrDenpyoMF(12, apintIdx) & " AS ”­’’PˆÊ”"
+            dbSQL = dbSQL & "             , " & agstrDenpyoMF(13, apintIdx) & " AS ”­’’PˆÊ"
             dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
             dbSQL = dbSQL & "    ON TOHOHACHUNO.[Šé‹ÆCD]      = [S_Ä°Î°”­’“`•[•t‰Áî•ñMF].[Šé‹ÆCD]"
             dbSQL = dbSQL & "   AND TOHOHACHUNO.[Šé‹Æ“`•[”Ô†] = [S_Ä°Î°”­’“`•[•t‰Áî•ñMF].[Šé‹Æ“`•[”Ô†]"
