@@ -3785,7 +3785,7 @@ On Error GoTo Error_Handler
         For xIdx = 1 To 6
             If apDenpyoNoM(xIdx) <> "" Then
             
-                '発注単位数・発注単位
+                '行番号・発注単位数・発注単位
                 xTanisu = apTanisu(xIdx)
                 xTani = apTani(xIdx)
                 
@@ -3799,7 +3799,7 @@ On Error GoTo Error_Handler
                 dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
                 dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]"
                 dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]"
-                dbSQL = dbSQL & "   AND TOHOHACHUNO.[行番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[行番号]"
+                dbSQL = dbSQL & "   AND TOHOHACHUNO.[行番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[行番号]"
                 dbSQL = dbSQL & "  WHEN MATCHED THEN "
                 dbSQL = dbSQL & "UPDATE "
                 dbSQL = dbSQL & "   SET 発注単位数       = TOHOHACHUNO.[発注単位数]"
