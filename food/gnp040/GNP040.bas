@@ -2099,6 +2099,9 @@ Dim xHSKingaku As Currency
         agstrDenpyoHF(19, 0) = CCur(agstrDenpyoHF(19, 0)) + apMGenkaKin         'ì`ï[äOê≈ëŒè€ã‡äz
     End If
     
+    agstrDenpyoMF(20, apIdx) = apMTaniSu                                         'î≠íçíPà êî
+    agstrDenpyoMF(21, apIdx) = apMHattyuTani                                     'î≠íçíPà 
+    
 End Function
 
 Private Function afCompMF() As Boolean
@@ -2923,23 +2926,33 @@ On Error GoTo Err_Handler
     ''S_ƒ∞Œ∞î≠íçNOì`ï[ä÷òAÅ@ìoò^Å^çXêVÅ^çÌèú
     '--------------------------------------------------------------
     
-    'S_ƒ∞Œ∞î≠íçNOì`ï[ä÷òA çÌèúèàóù
+    
     If IsNull(agHattyuNo) Then
+        'çÌèúèàóù
+        'S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒHF
         dbSQL = ""
-        dbSQL = dbSQL & " DELETE FROM [S_ƒ∞Œ∞î≠íçNOì`ï[ä÷òA]"
+        dbSQL = dbSQL & " DELETE FROM [S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒHF]"
+        dbSQL = dbSQL & " WHERE [äÈã∆CD]   = " & agstrDenpyoHF(0, 0)
+        dbSQL = dbSQL & "   AND [äÈã∆ì`ï[î‘çÜ] = " & agstrDenpyoHF(1, 0)
+        adoConn.Execute dbSQL
+        
+        'S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒMF
+        dbSQL = ""
+        dbSQL = dbSQL & " DELETE FROM [S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒMF]"
         dbSQL = dbSQL & " WHERE [äÈã∆CD]   = " & agstrDenpyoHF(0, 0)
         dbSQL = dbSQL & "   AND [äÈã∆ì`ï[î‘çÜ] = " & agstrDenpyoHF(1, 0)
         adoConn.Execute dbSQL
     Else
-        'S_ƒ∞Œ∞î≠íçNOì`ï[ä÷òA ìoò^Å^çXêVèàóù
+        'ìoò^Å^çXêVèàóù
+        'S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒHF
         dbSQL = ""
-        dbSQL = dbSQL & " MERGE [S_ƒ∞Œ∞î≠íçNOì`ï[ä÷òA] "
+        dbSQL = dbSQL & " MERGE [S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒHF] "
         dbSQL = dbSQL & " USING (SELECT " & agstrDenpyoHF(0, 0) & " AS äÈã∆CD"
         dbSQL = dbSQL & "             , " & agstrDenpyoHF(1, 0) & " AS äÈã∆ì`ï[î‘çÜ"
         dbSQL = dbSQL & "             , " & agHattyuNo & " AS î≠íçNO"
         dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-        dbSQL = dbSQL & "    ON TOHOHACHUNO.[äÈã∆CD]      = [S_ƒ∞Œ∞î≠íçNOì`ï[ä÷òA].[äÈã∆CD]"
-        dbSQL = dbSQL & "   AND TOHOHACHUNO.[äÈã∆ì`ï[î‘çÜ] = [S_ƒ∞Œ∞î≠íçNOì`ï[ä÷òA].[äÈã∆ì`ï[î‘çÜ]"
+        dbSQL = dbSQL & "    ON TOHOHACHUNO.[äÈã∆CD]      = [S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒHF].[äÈã∆CD]"
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[äÈã∆ì`ï[î‘çÜ] = [S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒHF].[äÈã∆ì`ï[î‘çÜ]"
         dbSQL = dbSQL & "  WHEN MATCHED THEN "
         dbSQL = dbSQL & "UPDATE "
         dbSQL = dbSQL & "   SET î≠íçNO       = TOHOHACHUNO.[î≠íçNO]"
@@ -2956,6 +2969,47 @@ On Error GoTo Err_Handler
         
         'SQLé¿çs
         adoConn.Execute dbSQL
+        
+        'S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒMF
+        
+        'ñæç◊åèêîï™åJÇËï‘Çµ
+        apintIdx = 0
+        Do Until apintIdx > UBound(agstrDenpyoMF, 2)
+            
+            dbSQL = ""
+            dbSQL = dbSQL & " MERGE [S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒMF] "
+            dbSQL = dbSQL & " USING (SELECT " & agstrDenpyoHF(0, 0) & " AS äÈã∆CD"
+            dbSQL = dbSQL & "             , " & agstrDenpyoHF(1, 0) & " AS äÈã∆ì`ï[î‘çÜ"
+            dbSQL = dbSQL & "             , " & agstrDenpyoMF(2, apintIdx) & " AS çsî‘çÜ"
+            dbSQL = dbSQL & "             , " & agstrDenpyoMFagstrDenpyoMF(20, apIdx) & " AS î≠íçíPà êî"
+            dbSQL = dbSQL & "             , " & agstrDenpyoMF(21, apIdx) & " AS î≠íçíPà "
+            dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
+            dbSQL = dbSQL & "    ON TOHOHACHUNO.[äÈã∆CD]      = [S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒMF].[äÈã∆CD]"
+            dbSQL = dbSQL & "   AND TOHOHACHUNO.[äÈã∆ì`ï[î‘çÜ] = [S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒMF].[äÈã∆ì`ï[î‘çÜ]"
+            dbSQL = dbSQL & "   AND TOHOHACHUNO.[çsî‘çÜ] = [S_ƒ∞Œ∞î≠íçì`ï[ïtâ¡èÓïÒHF].[çsî‘çÜ]"
+            dbSQL = dbSQL & "  WHEN MATCHED THEN "
+            dbSQL = dbSQL & "UPDATE "
+            dbSQL = dbSQL & "   SET î≠íçíPà êî       = TOHOHACHUNO.[î≠íçíPà êî]"
+            dbSQL = dbSQL & "     , î≠íçíPà        = TOHOHACHUNO.[î≠íçíPà ]"
+            dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
+            dbSQL = dbSQL & "INSERT "
+            dbSQL = dbSQL & "     ( äÈã∆CD"
+            dbSQL = dbSQL & "     , äÈã∆ì`ï[î‘çÜ"
+            dbSQL = dbSQL & "     , î≠íçNO"
+            dbSQL = dbSQL & "     , î≠íçíPà êî"
+            dbSQL = dbSQL & "     , î≠íçíPà "
+            dbSQL = dbSQL & ") VALUES"
+            dbSQL = dbSQL & "     (TOHOHACHUNO.[äÈã∆CD]"
+            dbSQL = dbSQL & "     ,TOHOHACHUNO.[äÈã∆ì`ï[î‘çÜ]"
+            dbSQL = dbSQL & "     ,TOHOHACHUNO.[çsî‘çÜ]"
+            dbSQL = dbSQL & "     ,TOHOHACHUNO.[î≠íçíPà êî]"
+            dbSQL = dbSQL & "     ,TOHOHACHUNO.[î≠íçíPà ]"
+            dbSQL = dbSQL & ");"
+            'SQLé¿çs
+            adoConn.Execute dbSQL
+            
+        Next xIdx
+        
     End If
     
     'ÉRÉ~ÉbÉg
