@@ -1025,12 +1025,14 @@ On Error GoTo Err_Proc
                         Call asPutLog("afExecSeikyu", "　　　　値引額　　　　　　　　　：" & aptypeKakinSum.lngNebiki_Safety)
                         Call asPutLog("afExecSeikyu", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
                         
-                    'データ出力用変数に集計値をセット
-                    apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
-                    apKakinInfo_intKakinKbn = 0
-                    
-                    '明細行作成
-                    Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
+                        If apMainKigyoCd = apMeisai_lngJKigyoCd Then
+                            '自社課金分のみデータ出力用変数に集計値をセット
+                            apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
+                            apKakinInfo_intKakinKbn = 0
+                            
+                            '明細行作成
+                            Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
+                        End If
                     
                     End If
                     
@@ -1139,12 +1141,14 @@ On Error GoTo Err_Proc
                     Call asPutLog("afExecSeikyu", "　　　　値引額　　　　　　　　　：" & aptypeKakinSum.lngNebiki_Safety)
                     Call asPutLog("afExecSeikyu", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
                     
-                    'データ出力用変数に集計値をセット
-                    apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
-                    apKakinInfo_intKakinKbn = 0
-                    
-                    '明細行作成
-                    Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
+                    If apMainKigyoCd = apMeisai_lngJKigyoCd Then
+                        '自社課金分のみデータ出力用変数に集計値をセット
+                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
+                        apKakinInfo_intKakinKbn = 0
+                        
+                        '明細行作成
+                        Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
+                   End If
             
                 End If
                 
@@ -3868,13 +3872,15 @@ Private Sub asMoveArray_Shiire_LowRank_Maker(ByRef pMstAry() As String _
             Call asPutLog("asMoveArray_Shiire_LowRank_Maker", "　　　　値引額　　　　　　　　　：" & aptypeKakinSum.lngNebiki_Safety)
             Call asPutLog("asMoveArray_Shiire_LowRank_Maker", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
             
-            'データ出力用変数に集計値をセット
-            apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
-            apKakinInfo_intKakinKbn = 5
-
-            '明細行作成
-            Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
-        
+            If apMainKigyoCd = apMeisai_lngJKigyoCd Then          
+                '自社課金分のみデータ出力用変数に集計値をセット
+                apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
+                apKakinInfo_intKakinKbn = 5
+    
+                '明細行作成
+                Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
+            End If
+            
         End If
         
     End If
@@ -4089,13 +4095,15 @@ Private Sub asMoveArray_Shiire_LowRank(ByRef pMstAry() As String _
             Call asPutLog("asMoveArray_Shiire_LowRank", "　　　　値引額　　　　　　　　　：" & aptypeKakinSum.lngNebiki_Safety)
             Call asPutLog("asMoveArray_Shiire_LowRank", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
             
-            'データ出力用変数に集計値をセット
-            apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
-            apKakinInfo_intKakinKbn = 5
-                    
-            '明細行作成
-            Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
-                      
+            If apMainKigyoCd = apMeisai_lngJKigyoCd Then
+                '自社課金分のみデータ出力用変数に集計値をセット
+                apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
+                apKakinInfo_intKakinKbn = 5
+                        
+                '明細行作成
+                Call asSetMeisaiLine(apstrSeikyuMeisai, "0", CStr(aptypeKakinSum.lngNebiki_Safety))
+          End If
+           
         End If
         
     End If
