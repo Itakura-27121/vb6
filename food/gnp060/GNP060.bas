@@ -4,6 +4,7 @@ Attribute VB_Name = "gnp060"
 '   更新履歴 ： 2003/05/06 rev 3.5.6 仕入金額をセットするように修正 by 山村
 '*  更新履歴　: 2003/06/27 Ver 3.6.27 複数企業対応  by 藤田
 '*            : Rev 19.6.12 No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
+'*            : Rev 23.7.24 V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 山下
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -55,6 +56,7 @@ Sub Main()
 '*  備考　　  :
 '*  更新履歴  : 2002/11/18 Ver 001 版数を001とする  by 不老
 '*            : Rev 19.6.12 No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
+'*            : Rev 23.7.24 M_FTP企業管理_新の企業を追加取得 by 山下
 '************************************************************************
 Dim xIdx As Long
 Dim xIdx2 As Long
@@ -84,9 +86,12 @@ Dim apstrTempSiiresaki As Currency      'ﾌｫﾙﾀﾞﾁｪｯｸ用
 
     Call asErrorLog_text(0, "企業CD:" & agIniApriceComcd, "Err_Gnp060")
 
-    'M_FTP企業管理情報取得
+    'M_FTP企業管理、M_FTP企業管理_新情報取得
     dbSQL = "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ " & _
-            "FROM M_FTP企業管理 "
+            "FROM M_FTP企業管理 " & _
+            "UNION " & _
+            "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ " & _
+            "FROM M_FTP企業管理_新 "
     xResult = cDaoSel2Mem(dbSQL, xTemp())      'ﾃﾞｰﾀ取得（戻り値ｾｯﾄ）
     xRow = cGetArrayCount(xTemp)
         
