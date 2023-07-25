@@ -1245,15 +1245,16 @@ On Error GoTo Error_Handler
     apKigyoSCd(apGyoNo) = Trim(Mid(agstrDataStrAry(apintIdx), 14, 13))            '企業商品CD
     apShiireSCd(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 27, 13)                 '仕入先商品CD
     apTanisu(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 40, 10)                    '発注単位数
+    apLotsu(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 50, 8)                      '発注ロット数
     apTani(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 58, 8)
     xMojiCnt = ZenCnt(CStr(apTani(apGyoNo)))                                      '全角を考慮
     apTani(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 58, 8 - xMojiCnt)            '発注単位
     apFugou(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 66 - xMojiCnt, 1)           '数量符号
-    apSuryo(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 67 - xMojiCnt, 10)          '数量
+    apSuryo(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 50, 8)                      '数量
     apGentanka(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 77 - xMojiCnt, 9)        '原単価
     apGenkaFugou(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 86 - xMojiCnt, 1)      '原価金額符号
     apGenkaKin(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 87 - xMojiCnt, 10)       '原価金額
-    apLotsu(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 67 - xMojiCnt, 10)          '発注ロット数
+   
     
     '伝票番号チェック
     If IsNumeric(apDenpyoNoM(apGyoNo)) = False Then
@@ -3910,7 +3911,7 @@ On Error GoTo Error_Handler
             xFMT_M.KigyoSCd = apKigyoSCd(xIdx)
             xFMT_M.ShiireSCd = apShiireSCd(xIdx)
             xFMT_M.Tanisu = Format(CCur(apTanisu(xIdx)) * 1000, "0000000000")
-            xFMT_M.Lotsu = Format(CCur(apSuryo(xIdx)) * 10, "00000000")
+            xFMT_M.Lotsu = Format(CCur(apLotsu(xIdx)) * 10, "00000000")
             xFMT_M.Tani = apHTaniNM(xIdx)
             xFMT_M.Fugou = Format(apFugou(xIdx), "@")
             xFMT_M.Suryo = Format(CCur(apSuryo(xIdx)) * 1000, "0000000000")
