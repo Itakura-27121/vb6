@@ -1193,6 +1193,7 @@ Private Function afChkMD(apintIdx As Integer) As Boolean
 '*  更新履歴　: 2003/04/09 Ver 002 エラーメールに店舗CDを追加 by toho大森
 '*  更新履歴　: 2003/04/16 Ver 003 店舗CDの取得不具合対応 by toho大森
 '             : Rev 19.9.3 No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 by 藤本
+
 '********************************************************************************
 Dim xRet  As String
 Dim xTbl() As String
@@ -1244,7 +1245,6 @@ On Error GoTo Error_Handler
     apKigyoSCd(apGyoNo) = Trim(Mid(agstrDataStrAry(apintIdx), 14, 13))            '企業商品CD
     apShiireSCd(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 27, 13)                 '仕入先商品CD
     apTanisu(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 40, 10)                    '発注単位数
-    apLotsu(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 50, 8)                      '発注ロット数
     apTani(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 58, 8)
     xMojiCnt = ZenCnt(CStr(apTani(apGyoNo)))                                      '全角を考慮
     apTani(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 58, 8 - xMojiCnt)            '発注単位
@@ -1253,6 +1253,7 @@ On Error GoTo Error_Handler
     apGentanka(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 77 - xMojiCnt, 9)        '原単価
     apGenkaFugou(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 86 - xMojiCnt, 1)      '原価金額符号
     apGenkaKin(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 87 - xMojiCnt, 10)       '原価金額
+    apLotsu(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 67 - xMojiCnt, 10)          '発注ロット数
     
     '伝票番号チェック
     If IsNumeric(apDenpyoNoM(apGyoNo)) = False Then
@@ -3595,6 +3596,8 @@ Dim xTbl() As String
 Dim xIdx As Long
 Dim xStr As String
 Dim xSuryo As Currency
+Dim xTanisu As String
+Dim xTani As String
 Dim xGentanka As Currency
 Dim xGenkaKin As Currency
 Dim xGoukeiKin As Currency
@@ -3731,26 +3734,35 @@ On Error GoTo Error_Handler
     adoConn.Execute dbSQL
     
     '--------------------------------------------------------------
-    'S_ﾄｰﾎｰ発注NO伝票関連　登録／更新／削除
+    'S_ﾄｰﾎｰ発注伝票付加情報HF　登録／更新／削除
     '--------------------------------------------------------------
     
-    'S_ﾄｰﾎｰ発注NO伝票関連 削除処理
+    
     If IsNull(apHattyuNo) Then
+        '削除処理
+        'S_ﾄｰﾎｰ発注伝票付加情報HF
         dbSQL = ""
-        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連]"
+        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注伝票付加情報HF]"
+        dbSQL = dbSQL & " WHERE [企業CD]   = " & apHKigyoCd
+        dbSQL = dbSQL & "   AND [企業伝票番号] = " & apDenpyoNo
+        adoConn.Execute dbSQL
+        'S_ﾄｰﾎｰ発注伝票付加情報MF
+        dbSQL = ""
+        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注伝票付加情報MF]"
         dbSQL = dbSQL & " WHERE [企業CD]   = " & apHKigyoCd
         dbSQL = dbSQL & "   AND [企業伝票番号] = " & apDenpyoNo
         adoConn.Execute dbSQL
     Else
-        'S_ﾄｰﾎｰ発注NO伝票関連 登録／更新処理
+        '登録／更新処理
+        'S_ﾄｰﾎｰ発注伝票付加情報HF
         dbSQL = ""
-        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注NO伝票関連] "
+        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注伝票付加情報HF] "
         dbSQL = dbSQL & " USING (SELECT " & apHKigyoCd & " AS 企業CD"
         dbSQL = dbSQL & "             , " & apDenpyoNo & " AS 企業伝票番号"
         dbSQL = dbSQL & "             , " & apHattyuNo & " AS 発注NO"
         dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注NO伝票関連].[企業CD]"
-        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注NO伝票関連].[企業伝票番号]"
+        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]"
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]"
         dbSQL = dbSQL & "  WHEN MATCHED THEN "
         dbSQL = dbSQL & "UPDATE "
         dbSQL = dbSQL & "   SET 発注NO       = TOHOHACHUNO.[発注NO]"
@@ -3764,9 +3776,54 @@ On Error GoTo Error_Handler
         dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
         dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注NO]"
         dbSQL = dbSQL & ");"
-        
         'SQL実行
         adoConn.Execute dbSQL
+        
+        'S_ﾄｰﾎｰ発注伝票付加情報MF
+        
+        '明細件数分繰り返し
+        For xIdx = 1 To 6
+            If apDenpyoNoM(xIdx) <> "" Then
+            
+                '発注単位数・発注単位
+                xTanisu = apTanisu(xIdx)
+                xTani = apTani(xIdx)
+                
+                dbSQL = ""
+                dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注伝票付加情報MF] "
+                dbSQL = dbSQL & " USING (SELECT " & apHKigyoCd & " AS 企業CD"
+                dbSQL = dbSQL & "             , " & apDenpyoNo & " AS 企業伝票番号"
+                dbSQL = dbSQL & "             , " & xIdx & " AS 行番号"
+                dbSQL = dbSQL & "             , " & xTanisu & " AS 発注単位数"
+                dbSQL = dbSQL & "             , " & xTani & " AS 発注単位"
+                dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
+                dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]"
+                dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]"
+                dbSQL = dbSQL & "   AND TOHOHACHUNO.[行番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[行番号]"
+                dbSQL = dbSQL & "  WHEN MATCHED THEN "
+                dbSQL = dbSQL & "UPDATE "
+                dbSQL = dbSQL & "   SET 発注単位数       = TOHOHACHUNO.[発注単位数]"
+                dbSQL = dbSQL & "     , 発注単位       = TOHOHACHUNO.[発注単位]"
+                dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
+                dbSQL = dbSQL & "INSERT "
+                dbSQL = dbSQL & "     ( 企業CD"
+                dbSQL = dbSQL & "     , 企業伝票番号"
+                dbSQL = dbSQL & "     , 発注NO"
+                dbSQL = dbSQL & "     , 発注単位数"
+                dbSQL = dbSQL & "     , 発注単位"
+                dbSQL = dbSQL & ") VALUES"
+                dbSQL = dbSQL & "     (TOHOHACHUNO.[企業CD]"
+                dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
+                dbSQL = dbSQL & "     ,TOHOHACHUNO.[行番号]"
+                dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注単位数]"
+                dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注単位]"
+                dbSQL = dbSQL & ");"
+                'SQL実行
+                adoConn.Execute dbSQL
+            
+            End If
+        Next xIdx
+        
     End If
 
     adoConn.CommitTrans
@@ -3799,6 +3856,7 @@ Private Function afJyutyu_Dat() As Boolean
 '*  戻り値　　: True:成功        false:失敗
 '*  備考　　　:
 '*  更新履歴　: 2002/11/21 Ver 001 版数を001とする  by 不老
+'*  更新履歴  : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
 '************************************************************************
 Dim xFLength As Long
 Dim xFMT_H As Txt_Head
@@ -3852,7 +3910,7 @@ On Error GoTo Error_Handler
             xFMT_M.KigyoSCd = apKigyoSCd(xIdx)
             xFMT_M.ShiireSCd = apShiireSCd(xIdx)
             xFMT_M.Tanisu = Format(CCur(apTanisu(xIdx)) * 1000, "0000000000")
-            xFMT_M.Lotsu = Format(CCur(apLotsu(xIdx)) * 10, "00000000")
+            xFMT_M.Lotsu = Format(CCur(apSuryo(xIdx)) * 10, "00000000")
             xFMT_M.Tani = apHTaniNM(xIdx)
             xFMT_M.Fugou = Format(apFugou(xIdx), "@")
             xFMT_M.Suryo = Format(CCur(apSuryo(xIdx)) * 1000, "0000000000")
