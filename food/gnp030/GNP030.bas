@@ -3121,13 +3121,20 @@ On Error GoTo Error_Handler
         xSql = xSql & "     ( Šé‹ÆCD"
         xSql = xSql & "     , Šé‹Æ“`•[”Ô†"
         xSql = xSql & "     , ”­’NO"
+        xSql = xSql & "     , Õ°»ŞID"
+        xSql = xSql & "     , XV“ú"
         xSql = xSql & "     ) "
         xSql = xSql & "SELECT WS_“üo‰×—\’è“`•[HF.Šé‹ÆCD"
         xSql = xSql & "     , WS_“üo‰×—\’è“`•[HF.Šé‹Æ“`•[”Ô†"
         xSql = xSql & "     , WS_“üo‰×—\’è“`•[HF.”­’NO"
+        xSql = xSql & "@@ ,'" & xCreateDate & "'"
+        xSql = xSql & "     ,'" & xAspitID & "'"
         xSql = xSql & "  FROM WS_“üo‰×—\’è“`•[HF WITH(NOLOCK)"
         xSql = xSql & " WHERE WS_“üo‰×—\’è“`•[HF.Šé‹ÆCD = " & xTbl(0, xIdx)
         xSql = xSql & "   AND WS_“üo‰×—\’è“`•[HF.Šé‹Æ“`•[”Ô† = " & xTbl(1, xIdx)
+        
+            xSql = xSql & "SELECT '" & xCreateDate & "'"
+    xSql = xSql & "     , '" & xAspitID & "'"
         
         'SQLÀs
         adoConn.Execute xSql
@@ -3142,12 +3149,16 @@ On Error GoTo Error_Handler
         xSql = xSql & "     , s”Ô†"
         xSql = xSql & "     , ”­’’PˆÊ”"
         xSql = xSql & "     , ”­’’PˆÊ"
+        xSql = xSql & "     , Õ°»ŞID"
+        xSql = xSql & "     , XV“ú"
         xSql = xSql & "     ) "
         xSql = xSql & "SELECT WS_“üo‰×—\’è“`•[MF.Šé‹ÆCD"
         xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.Šé‹Æ“`•[”Ô†"
         xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.s”Ô†"
         xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.”­’’PˆÊ”"
         xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.”­’’PˆÊ"
+        xSql = xSql & "@@ ,'" & xCreateDate & "'"
+        xSql = xSql & "     ,'" & xAspitID & "'"
         xSql = xSql & "  FROM WS_“üo‰×—\’è“`•[MF WITH(NOLOCK)"
         xSql = xSql & " WHERE WS_“üo‰×—\’è“`•[MF.Šé‹ÆCD = " & xTbl(0, xIdx)
         xSql = xSql & "   AND WS_“üo‰×—\’è“`•[MF.Šé‹Æ“`•[”Ô† = " & xTbl(1, xIdx)
@@ -3867,7 +3878,7 @@ On Error GoTo Error_Handler
             xFMT_M.ShiireSCd = apShiireSCd(xIdx)
             xFMT_M.Tanisu = Format(CCur(apTanisu(xIdx)) * 1000, "0000000000")
             xFMT_M.Lotsu = Format(CCur(apLotsu(xIdx)) * 10, "00000000")
-            xFMT_M.Tani = apTani(xIdx)
+            xFMT_M.Tani = Format(CCur(apTani(xIdx)) * 10, "00000000")
             xFMT_M.Fugou = Format(apFugou(xIdx), "@")
             xFMT_M.Suryo = Format(CCur(apSuryo(xIdx)) * 1000, "0000000000")
             xFMT_M.Gentanka = Format(CCur(apGentanka(xIdx)) * 100, "000000000")
@@ -3966,7 +3977,7 @@ On Error GoTo Error_Handler
             xMeisai = xMeisai & RTrim(apKigyoSCd(xIdx)) & ","
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apHIrisu(xIdx)), 7, 3) & Chr(34) & ","
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apLotsu(xIdx)), 7, 1) & Chr(34) & ","
-            xMeisai = xMeisai & apHTaniNM(xIdx) & ","
+            xMeisai = xMeisai & apTani(xIdx) & ","
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apSuryo(xIdx)), 7, 3) & Chr(34) & ","
             xMeisai = xMeisai & apTTaniNM(xIdx) & ","
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apGentanka(xIdx)), 6, 2) & Chr(34) & ","
