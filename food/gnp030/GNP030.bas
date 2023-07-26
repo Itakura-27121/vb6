@@ -3878,7 +3878,13 @@ On Error GoTo Error_Handler
             xFMT_M.ShiireSCd = apShiireSCd(xIdx)
             xFMT_M.Tanisu = Format(CCur(apTanisu(xIdx)) * 1000, "0000000000")
             xFMT_M.Lotsu = Format(CCur(apLotsu(xIdx)) * 10, "00000000")
-            xFMT_M.Tani = apTani(xIdx)
+            
+            If apTani(xIdx) = "        " Then
+                xFMT_M.Tani = apHTaniNM(xIdx)
+            Else
+                xFMT_M.Tani = apTani(xIdx)
+            End If
+            
             xFMT_M.Fugou = Format(apFugou(xIdx), "@")
             xFMT_M.Suryo = Format(CCur(apSuryo(xIdx)) * 1000, "0000000000")
             xFMT_M.Gentanka = Format(CCur(apGentanka(xIdx)) * 100, "000000000")
@@ -3977,7 +3983,13 @@ On Error GoTo Error_Handler
             xMeisai = xMeisai & RTrim(apKigyoSCd(xIdx)) & ","
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apHIrisu(xIdx)), 7, 3) & Chr(34) & ","
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apLotsu(xIdx)), 7, 1) & Chr(34) & ","
-            xMeisai = xMeisai & apTani(xIdx) & ","
+            
+            If apTani(xIdx) = "        " Then
+                xMeisai = xMeisai & apHTaniNM(xIdx) & ","
+            Else
+                xMeisai = xMeisai & apTani(xIdx) & ","
+            End If
+            
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apSuryo(xIdx)), 7, 3) & Chr(34) & ","
             xMeisai = xMeisai & apTTaniNM(xIdx) & ","
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apGentanka(xIdx)), 6, 2) & Chr(34) & ","
