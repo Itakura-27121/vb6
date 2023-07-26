@@ -85,7 +85,7 @@ Private apNouhinDay As String               '”[•i“ú
 Private apJKigyoCd As String                'ó’Šé‹ÆCD
 Private apHacchuKubun As String             '”­’‹æ•ª
 Private apKamokuCd As String                '‰È–ÚCD
-Private apHattyuNo As Variant                '”­’CD
+Private apHattyuNo As Variant               '”­’CD
 
 '”­’ƒf[ƒ^(ftphacyu.dat)ƒwƒbƒ_•t‰Áî•ñ
 Private apKigyoNm As String                 'Šé‹Æ–¼
@@ -1193,7 +1193,6 @@ Private Function afChkMD(apintIdx As Integer) As Boolean
 '*  XV—š—ğ@: 2003/04/09 Ver 002 ƒGƒ‰[ƒ[ƒ‹‚É“X•ÜCD‚ğ’Ç‰Á by toho‘åX
 '*  XV—š—ğ@: 2003/04/16 Ver 003 “X•ÜCD‚Ìæ“¾•s‹ï‡‘Î‰ by toho‘åX
 '             : Rev 19.9.3 No.18_015 ŒyŒ¸Å—¦‘Î‰(s-57) - ‡Aó”­’F“ü—Í‹@”\ by “¡–{
-
 '********************************************************************************
 Dim xRet  As String
 Dim xTbl() As String
@@ -1254,7 +1253,6 @@ On Error GoTo Error_Handler
     apGentanka(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 77 - xMojiCnt, 9)        'Œ´’P‰¿
     apGenkaFugou(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 86 - xMojiCnt, 1)      'Œ´‰¿‹àŠz•„†
     apGenkaKin(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 87 - xMojiCnt, 10)       'Œ´‰¿‹àŠz
-   
     
     '“`•[”Ô†ƒ`ƒFƒbƒN
     If IsNumeric(apDenpyoNoM(apGyoNo)) = False Then
@@ -3115,7 +3113,47 @@ On Error GoTo Error_Handler
         xSql = xSql & "   AND WS_“üo‰×—\’è“`•[MF.Šé‹Æ“`•[”Ô† = " & xTbl(1, xIdx)
         adoConn.Execute xSql, xSyoriLine
         
+        '--------------------------------------------------------------
+        'S_Ä°Î°”­’“`•[•t‰Áî•ñHF@“o˜^^XV
+        '-------------------------------------------------------------
+        xSql = ""
+        xSql = xSql & "INSERT INTO S_Ä°Î°”­’“`•[•t‰Áî•ñHF"
+        xSql = xSql & "     ( Šé‹ÆCD"
+        xSql = xSql & "     , Šé‹Æ“`•[”Ô†"
+        xSql = xSql & "     , ”­’NO"
+        xSql = xSql & "     ) "
+        xSql = xSql & "SELECT WS_“üo‰×—\’è“`•[HF.Šé‹ÆCD"
+        xSql = xSql & "     , WS_“üo‰×—\’è“`•[HF.Šé‹Æ“`•[”Ô†"
+        xSql = xSql & "     , WS_“üo‰×—\’è“`•[HF.”­’NO"
+        xSql = xSql & "  FROM WS_“üo‰×—\’è“`•[HF WITH(NOLOCK)"
+        xSql = xSql & " WHERE WS_“üo‰×—\’è“`•[HF.Šé‹ÆCD = " & xTbl(0, xIdx)
+        xSql = xSql & "   AND WS_“üo‰×—\’è“`•[HF.Šé‹Æ“`•[”Ô† = " & xTbl(1, xIdx)
         
+        'SQLÀs
+        adoConn.Execute xSql
+        
+        '--------------------------------------------------------------
+        'S_Ä°Î°”­’“`•[•t‰Áî•ñMF@“o˜^^XV
+        '--------------------------------------------------------------
+        xSql = ""
+        xSql = xSql & "INSERT INTO S_Ä°Î°”­’“`•[•t‰Áî•ñMF"
+        xSql = xSql & "     ( Šé‹ÆCD"
+        xSql = xSql & "     , Šé‹Æ“`•[”Ô†"
+        xSql = xSql & "     , s”Ô†"
+        xSql = xSql & "     , ”­’’PˆÊ”"
+        xSql = xSql & "     , ”­’’PˆÊ"
+        xSql = xSql & "     ) "
+        xSql = xSql & "SELECT WS_“üo‰×—\’è“`•[MF.Šé‹ÆCD"
+        xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.Šé‹Æ“`•[”Ô†"
+        xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.s”Ô†"
+        xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.”­’’PˆÊ”"
+        xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.”­’’PˆÊ"
+        xSql = xSql & "  FROM WS_“üo‰×—\’è“`•[MF WITH(NOLOCK)"
+        xSql = xSql & " WHERE WS_“üo‰×—\’è“`•[MF.Šé‹ÆCD = " & xTbl(0, xIdx)
+        xSql = xSql & "   AND WS_“üo‰×—\’è“`•[MF.Šé‹Æ“`•[”Ô† = " & xTbl(1, xIdx)
+        
+        'SQLÀs
+        adoConn.Execute xSql
         
         '-----------------------------------------
         ' TMP_“üo‰×—\’è“`•[_FTP˜AŒg“o˜^
@@ -3451,70 +3489,6 @@ On Error GoTo Error_Handler
         
         End Select
         
-        '--------------------------------------------------------------
-        'S_Ä°Î°”­’“`•[•t‰Áî•ñHF@“o˜^^XV
-        '--------------------------------------------------------------
-        dbSQL = ""
-        dbSQL = dbSQL & " MERGE [S_Ä°Î°”­’“`•[•t‰Áî•ñHF] "
-        dbSQL = dbSQL & " USING (SELECT [WS_“üo‰×—\’è“`•[HF].[Šé‹ÆCD] AS Šé‹ÆCD"
-        dbSQL = dbSQL & "             , [WS_“üo‰×—\’è“`•[HF].[Šé‹Æ“`•[”Ô†] AS Šé‹Æ“`•[”Ô†"
-        dbSQL = dbSQL & "             , [WS_“üo‰×—\’è“`•[HF].[”­’NO] AS ”­’NO"
-        dbSQL = dbSQL & "   FROM [WS_“üo‰×—\’è“`•[HF]"
-        dbSQL = dbSQL & " ) AS TOHOHACHUNO"
-        dbSQL = dbSQL & "    ON TOHOHACHUNO.[Šé‹ÆCD]      = [S_Ä°Î°”­’“`•[•t‰Áî•ñHF].[Šé‹ÆCD]"
-        dbSQL = dbSQL & "   AND TOHOHACHUNO.[Šé‹Æ“`•[”Ô†] = [S_Ä°Î°”­’“`•[•t‰Áî•ñHF].[Šé‹Æ“`•[”Ô†]"
-        dbSQL = dbSQL & "  WHEN MATCHED THEN "
-        dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & "   SET ”­’NO       = TOHOHACHUNO.[”­’NO]"
-        dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
-        dbSQL = dbSQL & "INSERT "
-        dbSQL = dbSQL & "     ( Šé‹ÆCD"
-        dbSQL = dbSQL & "     , Šé‹Æ“`•[”Ô†"
-        dbSQL = dbSQL & "     , ”­’NO"
-        dbSQL = dbSQL & ") VALUES"
-        dbSQL = dbSQL & "     (TOHOHACHUNO.[Šé‹ÆCD]"
-        dbSQL = dbSQL & "     ,TOHOHACHUNO.[Šé‹Æ“`•[”Ô†]"
-        dbSQL = dbSQL & "     ,TOHOHACHUNO.[”­’NO]"
-        dbSQL = dbSQL & ");"
-        'SQLÀs
-        adoConn.Execute dbSQL
-        
-        '--------------------------------------------------------------
-        'S_Ä°Î°”­’“`•[•t‰Áî•ñMF@“o˜^^XV
-        '--------------------------------------------------------------
-        dbSQL = ""
-        dbSQL = dbSQL & " MERGE [S_Ä°Î°”­’“`•[•t‰Áî•ñMF] "
-        dbSQL = dbSQL & " USING (SELECT [WS_“üo‰×—\’è“`•[MF].[Šé‹ÆCD] AS Šé‹ÆCD"
-        dbSQL = dbSQL & "             , [WS_“üo‰×—\’è“`•[MF].[Šé‹Æ“`•[”Ô†] AS Šé‹Æ“`•[”Ô†"
-        dbSQL = dbSQL & "             , [WS_“üo‰×—\’è“`•[MF].[s”Ô†] AS s”Ô†"
-        dbSQL = dbSQL & "             , [WS_“üo‰×—\’è“`•[MF].[”­’’PˆÊ”] AS ”­’’PˆÊ”"
-        dbSQL = dbSQL & "             , [WS_“üo‰×—\’è“`•[MF].[”­’’PˆÊ] AS ”­’’PˆÊ"
-        dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-        dbSQL = dbSQL & "    ON TOHOHACHUNO.[Šé‹ÆCD]      = [S_Ä°Î°”­’“`•[•t‰Áî•ñMF].[Šé‹ÆCD]"
-        dbSQL = dbSQL & "   AND TOHOHACHUNO.[Šé‹Æ“`•[”Ô†] = [S_Ä°Î°”­’“`•[•t‰Áî•ñMF].[Šé‹Æ“`•[”Ô†]"
-        dbSQL = dbSQL & "   AND TOHOHACHUNO.[s”Ô†] = [S_Ä°Î°”­’“`•[•t‰Áî•ñMF].[s”Ô†]"
-        dbSQL = dbSQL & "  WHEN MATCHED THEN "
-        dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & "   SET ”­’’PˆÊ”       = TOHOHACHUNO.[”­’’PˆÊ”]"
-        dbSQL = dbSQL & "     , ”­’’PˆÊ       = TOHOHACHUNO.[”­’’PˆÊ]"
-        dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
-        dbSQL = dbSQL & "INSERT "
-        dbSQL = dbSQL & "     ( Šé‹ÆCD"
-        dbSQL = dbSQL & "     , Šé‹Æ“`•[”Ô†"
-        dbSQL = dbSQL & "     , ”­’NO"
-        dbSQL = dbSQL & "     , ”­’’PˆÊ”"
-        dbSQL = dbSQL & "     , ”­’’PˆÊ"
-        dbSQL = dbSQL & ") VALUES"
-        dbSQL = dbSQL & "     (TOHOHACHUNO.[Šé‹ÆCD]"
-        dbSQL = dbSQL & "     ,TOHOHACHUNO.[Šé‹Æ“`•[”Ô†]"
-        dbSQL = dbSQL & "     ,TOHOHACHUNO.[s”Ô†]"
-        dbSQL = dbSQL & "     ,TOHOHACHUNO.[”­’’PˆÊ”]"
-        dbSQL = dbSQL & "     ,TOHOHACHUNO.[”­’’PˆÊ]"
-        dbSQL = dbSQL & ");"
-        'SQLÀs
-        adoConn.Execute dbSQL
-    
-    
          'SQL”­s
         xSql = " DELETE FROM WS_“üo‰×—\’è“`•[HF " & _
                " WHERE Šé‹ÆCD = " & xTbl(0, xIdx) & _
@@ -3662,7 +3636,6 @@ Dim xTbl() As String
 Dim xIdx As Long
 Dim xStr As String
 Dim xSuryo As Currency
-Dim xGyoNo As Integer
 Dim xTanisu As String
 Dim xTani As String
 Dim xGentanka As Currency
@@ -3799,8 +3772,14 @@ On Error GoTo Error_Handler
             "'" & Mid(apNouhinDay, 1, 4) & "/" & Mid(apNouhinDay, 5, 2) & "/" & Mid(apNouhinDay, 7, 2) & "'," & _
             apJidouKenpin & ",0,0,0,0,0," & apMSu & "," & _
             xTenGoukeiKin & "," & xTenTaisyoKin & ", " & xTenZeikin & "," & _
-            xGoukeiKin & "," & xTaisyoKin & ", " & xZeikin & "," & _
-            "'', " & apHattyuNo & ",0,'GNP030','" & xStr & "')"
+            xGoukeiKin & "," & xTaisyoKin & ", " & xZeikin & ","
+            
+    If IsNull(apHattyuNo) Then
+        dbSQL = dbSQL & "'',NULL,0,'GNP030','" & xStr & "')"
+    Else
+        dbSQL = dbSQL & "'', " & apHattyuNo & ",0,'GNP030','" & xStr & "')"
+    End If
+       
     adoConn.Execute dbSQL
     
     adoConn.CommitTrans
@@ -3888,7 +3867,7 @@ On Error GoTo Error_Handler
             xFMT_M.ShiireSCd = apShiireSCd(xIdx)
             xFMT_M.Tanisu = Format(CCur(apTanisu(xIdx)) * 1000, "0000000000")
             xFMT_M.Lotsu = Format(CCur(apLotsu(xIdx)) * 10, "00000000")
-            xFMT_M.Tani = apHTaniNM(xIdx)
+            xFMT_M.Tani = apTani(xIdx)
             xFMT_M.Fugou = Format(apFugou(xIdx), "@")
             xFMT_M.Suryo = Format(CCur(apSuryo(xIdx)) * 1000, "0000000000")
             xFMT_M.Gentanka = Format(CCur(apGentanka(xIdx)) * 100, "000000000")
