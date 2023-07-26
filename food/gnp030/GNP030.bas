@@ -3878,7 +3878,7 @@ On Error GoTo Error_Handler
             xFMT_M.ShiireSCd = apShiireSCd(xIdx)
             xFMT_M.Tanisu = Format(CCur(apTanisu(xIdx)) * 1000, "0000000000")
             xFMT_M.Lotsu = Format(CCur(apLotsu(xIdx)) * 10, "00000000")
-            xFMT_M.Tani = Format((apTani(xIdx)) * 10, "00000000")
+            xFMT_M.Tani = apTani(xIdx)
             xFMT_M.Fugou = Format(apFugou(xIdx), "@")
             xFMT_M.Suryo = Format(CCur(apSuryo(xIdx)) * 1000, "0000000000")
             xFMT_M.Gentanka = Format(CCur(apGentanka(xIdx)) * 100, "000000000")
