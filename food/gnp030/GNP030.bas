@@ -106,7 +106,6 @@ Private apZeiHasuSyori As Integer           '消費税端数処理区分
 
 '発注データ(ftphacyu.dat)明細情報
 Private apGyoNo As Integer                  '行番号
-Private apGyoNoArray(1 To 6) As Integer      '行番号（配列）
 Private apDenpyoNoM(1 To 6) As String       '伝票番号
 Private apKigyoSCd(1 To 6) As String        '企業商品CD
 Private apShiireSCd(1 To 6) As String       '仕入先商品CD
@@ -1242,7 +1241,6 @@ On Error GoTo Error_Handler
     End If
 
     '項目値取得
-    apGyoNoArray(apGyoNo) = CInt(Mid(agstrDataStrAry(apintIdx), 12, 2))           '行番号（配列）
     apDenpyoNoM(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 4, 8)                   '伝票番号
     apKigyoSCd(apGyoNo) = Trim(Mid(agstrDataStrAry(apintIdx), 14, 13))            '企業商品CD
     apShiireSCd(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 27, 13)                 '仕入先商品CD
@@ -1252,7 +1250,7 @@ On Error GoTo Error_Handler
     xMojiCnt = ZenCnt(CStr(apTani(apGyoNo)))                                      '全角を考慮
     apTani(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 58, 8 - xMojiCnt)            '発注単位
     apFugou(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 66 - xMojiCnt, 1)           '数量符号
-    apSuryo(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 50, 8)                      '数量
+    apSuryo(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 67 - xMojiCnt, 10)          '数量
     apGentanka(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 77 - xMojiCnt, 9)        '原単価
     apGenkaFugou(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 86 - xMojiCnt, 1)      '原価金額符号
     apGenkaKin(apGyoNo) = Mid(agstrDataStrAry(apintIdx), 87 - xMojiCnt, 10)       '原価金額
@@ -2681,6 +2679,7 @@ Private Function afWkToDB() As Boolean
 '*  更新履歴　: 2003/06/26 Ver 001 版数を001とする  by 山村
 '*            : Rev 15.6.18 No.14_037 各種メール受信設定対応 by 安田
 '*            : Rev 19.9.3 No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 by 鈴木
+'*            : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
 '************************************************************************
 Dim xSql As String
 Dim xResult As Integer
@@ -3452,6 +3451,70 @@ On Error GoTo Error_Handler
         
         End Select
         
+        '--------------------------------------------------------------
+        'S_ﾄｰﾎｰ発注伝票付加情報HF　登録／更新
+        '--------------------------------------------------------------
+        dbSQL = ""
+        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注伝票付加情報HF] "
+        dbSQL = dbSQL & " USING (SELECT [WS_入出荷予定伝票HF].[企業CD] AS 企業CD"
+        dbSQL = dbSQL & "             , [WS_入出荷予定伝票HF].[企業伝票番号] AS 企業伝票番号"
+        dbSQL = dbSQL & "             , [WS_入出荷予定伝票HF].[発注NO] AS 発注NO"
+        dbSQL = dbSQL & "   FROM [WS_入出荷予定伝票HF]"
+        dbSQL = dbSQL & " ) AS TOHOHACHUNO"
+        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]"
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]"
+        dbSQL = dbSQL & "  WHEN MATCHED THEN "
+        dbSQL = dbSQL & "UPDATE "
+        dbSQL = dbSQL & "   SET 発注NO       = TOHOHACHUNO.[発注NO]"
+        dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
+        dbSQL = dbSQL & "INSERT "
+        dbSQL = dbSQL & "     ( 企業CD"
+        dbSQL = dbSQL & "     , 企業伝票番号"
+        dbSQL = dbSQL & "     , 発注NO"
+        dbSQL = dbSQL & ") VALUES"
+        dbSQL = dbSQL & "     (TOHOHACHUNO.[企業CD]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注NO]"
+        dbSQL = dbSQL & ");"
+        'SQL実行
+        adoConn.Execute dbSQL
+        
+        '--------------------------------------------------------------
+        'S_ﾄｰﾎｰ発注伝票付加情報MF　登録／更新
+        '--------------------------------------------------------------
+        dbSQL = ""
+        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注伝票付加情報MF] "
+        dbSQL = dbSQL & " USING (SELECT [WS_入出荷予定伝票MF].[企業CD] AS 企業CD"
+        dbSQL = dbSQL & "             , [WS_入出荷予定伝票MF].[企業伝票番号] AS 企業伝票番号"
+        dbSQL = dbSQL & "             , [WS_入出荷予定伝票MF].[行番号] AS 行番号"
+        dbSQL = dbSQL & "             , [WS_入出荷予定伝票MF].[発注単位数] AS 発注単位数"
+        dbSQL = dbSQL & "             , [WS_入出荷予定伝票MF].[発注単位] AS 発注単位"
+        dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
+        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]"
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]"
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[行番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[行番号]"
+        dbSQL = dbSQL & "  WHEN MATCHED THEN "
+        dbSQL = dbSQL & "UPDATE "
+        dbSQL = dbSQL & "   SET 発注単位数       = TOHOHACHUNO.[発注単位数]"
+        dbSQL = dbSQL & "     , 発注単位       = TOHOHACHUNO.[発注単位]"
+        dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
+        dbSQL = dbSQL & "INSERT "
+        dbSQL = dbSQL & "     ( 企業CD"
+        dbSQL = dbSQL & "     , 企業伝票番号"
+        dbSQL = dbSQL & "     , 発注NO"
+        dbSQL = dbSQL & "     , 発注単位数"
+        dbSQL = dbSQL & "     , 発注単位"
+        dbSQL = dbSQL & ") VALUES"
+        dbSQL = dbSQL & "     (TOHOHACHUNO.[企業CD]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[行番号]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注単位数]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注単位]"
+        dbSQL = dbSQL & ");"
+        'SQL実行
+        adoConn.Execute dbSQL
+    
+    
          'SQL発行
         xSql = " DELETE FROM WS_入出荷予定伝票HF " & _
                " WHERE 企業CD = " & xTbl(0, xIdx) & _
@@ -3660,10 +3723,13 @@ On Error GoTo Error_Handler
     For xIdx = 1 To 6
         If apDenpyoNoM(xIdx) <> "" Then
             
-            '発注数量・出荷数量・仕入数量・仕入単価・仕入金額 編集
+            '発注数量・出荷数量・仕入数量・仕入単価・仕入金額・発注ロット数・発注単位数・発注単位 編集
             xSuryo = apSuryo(xIdx)
             xGentanka = apGentanka(xIdx)
             xGenkaKin = apGenkaKin(xIdx)
+            xLotsu = apLotsu(xIdx)
+            xTanisu = apTanisu(xIdx)
+            xTani = apTani(xIdx)
             If apFugou(xIdx) = "-" Then
                 xSuryo = xSuryo * -1
             End If
@@ -3678,11 +3744,11 @@ On Error GoTo Error_Handler
             'WS_入出荷予定伝票MF追加
             dbSQL = "Insert Into WS_入出荷予定伝票MF " & _
                     "(企業CD, 企業伝票番号, 行番号, 企業食材CD, 業者食材CD, " & _
-                    " 発注数量, 出荷数量, 仕入数量, 店舗仕入単価, 店舗仕入金額, 仕入単価, 仕入金額, " & _
+                    " 発注数量, 出荷数量, 仕入数量, 店舗仕入単価, 店舗仕入金額, 仕入単価, 仕入金額, 発注単位数, 発注単位" & _
                     " ﾕｰｻﾞID, 更新日付) " & _
                     "Values(" & _
                     apHKigyoCd & "," & apDenpyoNo & "," & xIdx & ",'" & apKigyoSCd(xIdx) & "','" & Trim(apShiireSCd(xIdx)) & "'," & _
-                    xSuryo & "," & xSuryo & ", " & xSuryo & "," & xTenTan & "," & xTenKin & "," & xGentanka & "," & xGenkaKin & "," & _
+                    xLotsu & "," & xSuryo & ", " & xSuryo & "," & xTenTan & "," & xTenKin & "," & xGentanka & "," & xGenkaKin & "," & xTanisu & "," & xTani & "," & _
                     "'GNP030','" & xStr & "')"
             adoConn.Execute dbSQL
             apMSu = apMSu + 1
@@ -3724,7 +3790,7 @@ On Error GoTo Error_Handler
             " 検品区分, 伝票区分, 支払区分, 出荷確定ﾌﾗｸﾞ, 出荷修正ﾌﾗｸﾞ, 検品ﾌﾗｸﾞ, 明細件数, " & _
             " 店舗伝票合計金額, 店舗伝票外税対象金額, 店舗伝票外税消費税金額, " & _
             " 伝票合計金額, 伝票外税対象金額, 伝票外税消費税金額, " & _
-            " 検品日時, 更新ﾌﾗｸﾞ, ﾕｰｻﾞID, 更新日付) " & _
+            " 検品日時, 発注NO, 更新ﾌﾗｸﾞ, ﾕｰｻﾞID, 更新日付) " & _
             "Values(" & _
             apHKigyoCd & "," & apDenpyoNo & ",0,0," & apTenpoCd & "," & apBumonCd & "," & _
             apJKigyoCd & "," & apJEigyoCd & ", " & apKamoku(1) & "," & _
@@ -3734,86 +3800,9 @@ On Error GoTo Error_Handler
             apJidouKenpin & ",0,0,0,0,0," & apMSu & "," & _
             xTenGoukeiKin & "," & xTenTaisyoKin & ", " & xTenZeikin & "," & _
             xGoukeiKin & "," & xTaisyoKin & ", " & xZeikin & "," & _
-            "'',0,'GNP030','" & xStr & "')"
+            "'', " & apHattyuNo & ",0,'GNP030','" & xStr & "')"
     adoConn.Execute dbSQL
     
-    '--------------------------------------------------------------
-    'S_ﾄｰﾎｰ発注伝票付加情報HF　登録／更新／削除
-    '--------------------------------------------------------------
-    '登録／更新処理
-    'S_ﾄｰﾎｰ発注伝票付加情報HF
-    dbSQL = ""
-    dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注伝票付加情報HF] "
-    dbSQL = dbSQL & " USING (SELECT " & apHKigyoCd & " AS 企業CD"
-    dbSQL = dbSQL & "             , " & apDenpyoNo & " AS 企業伝票番号"
-    dbSQL = dbSQL & "             , " & apHattyuNo & " AS 発注NO"
-    dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-    dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]"
-    dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]"
-    dbSQL = dbSQL & "  WHEN MATCHED THEN "
-    dbSQL = dbSQL & "UPDATE "
-    dbSQL = dbSQL & "   SET 発注NO       = TOHOHACHUNO.[発注NO]"
-    dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
-    dbSQL = dbSQL & "INSERT "
-    dbSQL = dbSQL & "     ( 企業CD"
-    dbSQL = dbSQL & "     , 企業伝票番号"
-    dbSQL = dbSQL & "     , 発注NO"
-    dbSQL = dbSQL & ") VALUES"
-    dbSQL = dbSQL & "     (TOHOHACHUNO.[企業CD]"
-    dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
-    dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注NO]"
-    dbSQL = dbSQL & ");"
-    'SQL実行
-    adoConn.Execute dbSQL
-    
-    'S_ﾄｰﾎｰ発注伝票付加情報MF
-    
-    '明細件数分繰り返し
-    For xIdx = 1 To 6
-        If apDenpyoNoM(xIdx) <> "" Then
-        
-            '行番号・発注単位数・発注単位
-            xGyoNo = apGyoNoArray(xIdx)
-            xTanisu = apTanisu(xIdx)
-            xTani = apTani(xIdx)
-            
-            dbSQL = ""
-            dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注伝票付加情報MF] "
-            dbSQL = dbSQL & " USING (SELECT " & apHKigyoCd & " AS 企業CD"
-            dbSQL = dbSQL & "             , " & apDenpyoNo & " AS 企業伝票番号"
-            dbSQL = dbSQL & "             , " & xGyoNo & " AS 行番号"
-            dbSQL = dbSQL & "             , " & xTanisu & " AS 発注単位数"
-            dbSQL = dbSQL & "             , " & xTani & " AS 発注単位"
-            dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-            dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]"
-            dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]"
-            dbSQL = dbSQL & "   AND TOHOHACHUNO.[行番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[行番号]"
-            dbSQL = dbSQL & "  WHEN MATCHED THEN "
-            dbSQL = dbSQL & "UPDATE "
-            dbSQL = dbSQL & "   SET 発注単位数       = TOHOHACHUNO.[発注単位数]"
-            dbSQL = dbSQL & "     , 発注単位       = TOHOHACHUNO.[発注単位]"
-            dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
-            dbSQL = dbSQL & "INSERT "
-            dbSQL = dbSQL & "     ( 企業CD"
-            dbSQL = dbSQL & "     , 企業伝票番号"
-            dbSQL = dbSQL & "     , 発注NO"
-            dbSQL = dbSQL & "     , 発注単位数"
-            dbSQL = dbSQL & "     , 発注単位"
-            dbSQL = dbSQL & ") VALUES"
-            dbSQL = dbSQL & "     (TOHOHACHUNO.[企業CD]"
-            dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
-            dbSQL = dbSQL & "     ,TOHOHACHUNO.[行番号]"
-            dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注単位数]"
-            dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注単位]"
-            dbSQL = dbSQL & ");"
-            'SQL実行
-            adoConn.Execute dbSQL
-        
-        End If
-    Next xIdx
-
-        
-
     adoConn.CommitTrans
     
     '戻り値設定
