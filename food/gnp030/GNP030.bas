@@ -3127,14 +3127,11 @@ On Error GoTo Error_Handler
         xSql = xSql & "SELECT WS_“üo‰×—\’è“`•[HF.Šé‹ÆCD"
         xSql = xSql & "     , WS_“üo‰×—\’è“`•[HF.Šé‹Æ“`•[”Ô†"
         xSql = xSql & "     , WS_“üo‰×—\’è“`•[HF.”­’NO"
-        xSql = xSql & "@@ ,'" & xCreateDate & "'"
-        xSql = xSql & "     ,'" & xAspitID & "'"
+        xSql = xSql & "     , WS_“üo‰×—\’è“`•[HF.Õ°»ŞID"
+        xSql = xSql & "     , WS_“üo‰×—\’è“`•[HF.XV“ú•t"
         xSql = xSql & "  FROM WS_“üo‰×—\’è“`•[HF WITH(NOLOCK)"
         xSql = xSql & " WHERE WS_“üo‰×—\’è“`•[HF.Šé‹ÆCD = " & xTbl(0, xIdx)
         xSql = xSql & "   AND WS_“üo‰×—\’è“`•[HF.Šé‹Æ“`•[”Ô† = " & xTbl(1, xIdx)
-        
-            xSql = xSql & "SELECT '" & xCreateDate & "'"
-    xSql = xSql & "     , '" & xAspitID & "'"
         
         'SQLÀs
         adoConn.Execute xSql
@@ -3157,8 +3154,8 @@ On Error GoTo Error_Handler
         xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.s”Ô†"
         xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.”­’’PˆÊ”"
         xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.”­’’PˆÊ"
-        xSql = xSql & "@@ ,'" & xCreateDate & "'"
-        xSql = xSql & "     ,'" & xAspitID & "'"
+        xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.Õ°»ŞID"
+        xSql = xSql & "     , WS_“üo‰×—\’è“`•[MF.XV“ú•t "
         xSql = xSql & "  FROM WS_“üo‰×—\’è“`•[MF WITH(NOLOCK)"
         xSql = xSql & " WHERE WS_“üo‰×—\’è“`•[MF.Šé‹ÆCD = " & xTbl(0, xIdx)
         xSql = xSql & "   AND WS_“üo‰×—\’è“`•[MF.Šé‹Æ“`•[”Ô† = " & xTbl(1, xIdx)
@@ -3879,7 +3876,7 @@ On Error GoTo Error_Handler
             xFMT_M.Tanisu = Format(CCur(apTanisu(xIdx)) * 1000, "0000000000")
             xFMT_M.Lotsu = Format(CCur(apLotsu(xIdx)) * 10, "00000000")
             
-            If apTani(xIdx) = "        " Then
+            If Trim(apTani(xIdx)) = "" Then
                 xFMT_M.Tani = apHTaniNM(xIdx)
             Else
                 xFMT_M.Tani = apTani(xIdx)
@@ -3984,7 +3981,7 @@ On Error GoTo Error_Handler
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apHIrisu(xIdx)), 7, 3) & Chr(34) & ","
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apLotsu(xIdx)), 7, 1) & Chr(34) & ","
             
-            If apTani(xIdx) = "        " Then
+            If Trim(apTani(xIdx)) = "" Then
                 xMeisai = xMeisai & apHTaniNM(xIdx) & ","
             Else
                 xMeisai = xMeisai & apTani(xIdx) & ","
