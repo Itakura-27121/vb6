@@ -3730,7 +3730,7 @@ On Error GoTo Error_Handler
                     " ’∞ªﬁID, çXêVì˙ït) " & _
                     "Values(" & _
                     apHKigyoCd & "," & apDenpyoNo & "," & xIdx & ",'" & apKigyoSCd(xIdx) & "','" & Trim(apShiireSCd(xIdx)) & "'," & _
-                    xLotsu & "," & xSuryo & "," & xSuryo & "," & xTenTan & "," & xTenKin & "," & xGentanka & "," & xGenkaKin & ",'" & xTanisu & "','" & xTani & "'," & _
+                    xLotsu & "," & xSuryo & "," & xSuryo & "," & xTenTan & "," & xTenKin & "," & xGentanka & "," & xGenkaKin & "," & xTanisu & ",'" & xTani & "'," & _
                     "'GNP030','" & xStr & "')"
             adoConn.Execute dbSQL
             apMSu = apMSu + 1
