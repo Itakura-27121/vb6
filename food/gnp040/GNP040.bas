@@ -2933,6 +2933,8 @@ On Error GoTo Err_Handler
     dbSQL = dbSQL & " USING (SELECT " & agstrDenpyoHF(0, 0) & " AS 企業CD"
     dbSQL = dbSQL & "             , " & agstrDenpyoHF(1, 0) & " AS 企業伝票番号"
     dbSQL = dbSQL & "             , " & agHattyuNo & " AS 発注NO"
+    dbSQL = dbSQL & "             , 'GNP040' AS ﾕｰｻﾞID"
+    dbSQL = dbSQL & "             , " & Format(Now, "yyyy/mm/dd hh:nn:ss") & " AS 更新日付"
     dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
     dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]"
     dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]"
@@ -2944,17 +2946,21 @@ On Error GoTo Err_Handler
     dbSQL = dbSQL & "     ( 企業CD"
     dbSQL = dbSQL & "     , 企業伝票番号"
     dbSQL = dbSQL & "     , 発注NO"
+    dbSQL = dbSQL & "     , ﾕｰｻﾞID"
+    dbSQL = dbSQL & "     , 更新日付"
     dbSQL = dbSQL & ") VALUES"
     dbSQL = dbSQL & "     (TOHOHACHUNO.[企業CD]"
     dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
     dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注NO]"
+    dbSQL = dbSQL & "     ,TOHOHACHUNO.[ﾕｰｻﾞID]"
+    dbSQL = dbSQL & "     ,TOHOHACHUNO.[更新日付]"
     dbSQL = dbSQL & ");"
     
     'SQL実行
     adoConn.Execute dbSQL
     
     '--------------------------------------------------------------
-    ''S_ﾄｰﾎｰ発注伝票付加情報MF　登録／更新
+    'S_ﾄｰﾎｰ発注伝票付加情報MF　登録／更新
     '--------------------------------------------------------------
     
     '明細件数分繰り返し
@@ -2968,14 +2974,18 @@ On Error GoTo Err_Handler
         dbSQL = dbSQL & "             , " & agstrDenpyoMF(2, apintIdx) & " AS 行番号"
         dbSQL = dbSQL & "             , " & agstrDenpyoMF(12, apintIdx) & " AS 発注単位数"
         dbSQL = dbSQL & "             , " & agstrDenpyoMF(13, apintIdx) & " AS 発注単位"
+        dbSQL = dbSQL & "             , 'GNP040' AS ﾕｰｻﾞID"
+        dbSQL = dbSQL & "             , " & Format(Now, "yyyy/mm/dd hh:nn:ss") & " AS 更新日付"
         dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
         dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]"
         dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]"
         dbSQL = dbSQL & "   AND TOHOHACHUNO.[行番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[行番号]"
         dbSQL = dbSQL & "  WHEN MATCHED THEN "
         dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & "   SET 発注単位数       = TOHOHACHUNO.[発注単位数]"
+        dbSQL = dbSQL & "   SET 発注単位数     = TOHOHACHUNO.[発注単位数]"
         dbSQL = dbSQL & "     , 発注単位       = TOHOHACHUNO.[発注単位]"
+        dbSQL = dbSQL & "   　, ﾕｰｻﾞID       　= TOHOHACHUNO.[ﾕｰｻﾞID]"
+        dbSQL = dbSQL & "     , 更新日付       = TOHOHACHUNO.[更新日付]"
         dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
         dbSQL = dbSQL & "INSERT "
         dbSQL = dbSQL & "     ( 企業CD"
@@ -2983,19 +2993,22 @@ On Error GoTo Err_Handler
         dbSQL = dbSQL & "     , 発注NO"
         dbSQL = dbSQL & "     , 発注単位数"
         dbSQL = dbSQL & "     , 発注単位"
+        dbSQL = dbSQL & "     , ﾕｰｻﾞID"
+        dbSQL = dbSQL & "     , 更新日付"
         dbSQL = dbSQL & ") VALUES"
         dbSQL = dbSQL & "     (TOHOHACHUNO.[企業CD]"
         dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
         dbSQL = dbSQL & "     ,TOHOHACHUNO.[行番号]"
         dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注単位数]"
         dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注単位]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[ﾕｰｻﾞID]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[更新日付]"
         dbSQL = dbSQL & ");"
         'SQL実行
         adoConn.Execute dbSQL
         
     Next xIdx
         
-    
     'コミット
     adoConn.CommitTrans
     
