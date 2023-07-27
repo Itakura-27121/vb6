@@ -3272,7 +3272,7 @@ On Error GoTo Error_Handler
         xSql = xSql & "     , MF.企業食材CD"
         xSql = xSql & "     , MF.業者食材CD"
         xSql = xSql & "     , MF.発注数量"
-        xSql = xSql & "     , M_業者企業食材.発注単位"
+        xSql = xSql & "     , ISNULL(M_単位.単位CD , M_業者企業食材.発注単位)"
         xSql = xSql & "     , MF.出荷数量"
         xSql = xSql & "     , MF.仕入数量"
         xSql = xSql & "     , MF.店舗仕入単価"
@@ -3300,6 +3300,8 @@ On Error GoTo Error_Handler
         xSql = xSql & "   AND W_消費税計算_伝票単位MF.IN_企業CD       = MF.企業CD"
         xSql = xSql & "   AND W_消費税計算_伝票単位MF.IN_企業伝票番号 = MF.企業伝票番号"
         xSql = xSql & "   AND W_消費税計算_伝票単位MF.IN_行番号       = MF.行番号"
+        xSql = xSql & "　LEFT JOIN M_単位 "
+        xSql = xSql & "    ON M_単位.単位名称 = MF.発注単位 "
         xSql = xSql & " WHERE MF.企業CD = " & xTbl(0, xIdx)
         xSql = xSql & "   AND MF.企業伝票番号 = " & xTbl(1, xIdx)
 
