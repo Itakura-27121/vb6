@@ -3122,7 +3122,7 @@ On Error GoTo Error_Handler
         xSql = xSql & "     , 企業伝票番号"
         xSql = xSql & "     , 発注NO"
         xSql = xSql & "     , ﾕｰｻﾞID"
-        xSql = xSql & "     , 更新日時"
+        xSql = xSql & "     , 更新日付"
         xSql = xSql & "     ) "
         xSql = xSql & "SELECT WS_入出荷予定伝票HF.企業CD"
         xSql = xSql & "     , WS_入出荷予定伝票HF.企業伝票番号"
@@ -3147,7 +3147,7 @@ On Error GoTo Error_Handler
         xSql = xSql & "     , 発注単位数"
         xSql = xSql & "     , 発注単位"
         xSql = xSql & "     , ﾕｰｻﾞID"
-        xSql = xSql & "     , 更新日時"
+        xSql = xSql & "     , 更新日付"
         xSql = xSql & "     ) "
         xSql = xSql & "SELECT WS_入出荷予定伝票MF.企業CD"
         xSql = xSql & "     , WS_入出荷予定伝票MF.企業伝票番号"
@@ -3648,6 +3648,7 @@ Dim xTanisu As String
 Dim xTani As String
 Dim xGentanka As Currency
 Dim xGenkaKin As Currency
+Dim xLotsu As Currency
 Dim xGoukeiKin As Currency
 Dim xTaisyoKin As Currency
 Dim xZeikin As Currency
@@ -3725,11 +3726,11 @@ On Error GoTo Error_Handler
             'WS_入出荷予定伝票MF追加
             dbSQL = "Insert Into WS_入出荷予定伝票MF " & _
                     "(企業CD, 企業伝票番号, 行番号, 企業食材CD, 業者食材CD, " & _
-                    " 発注数量, 出荷数量, 仕入数量, 店舗仕入単価, 店舗仕入金額, 仕入単価, 仕入金額, 発注単位数, 発注単位" & _
+                    " 発注数量, 出荷数量, 仕入数量, 店舗仕入単価, 店舗仕入金額, 仕入単価, 仕入金額, 発注単位数, 発注単位," & _
                     " ﾕｰｻﾞID, 更新日付) " & _
                     "Values(" & _
                     apHKigyoCd & "," & apDenpyoNo & "," & xIdx & ",'" & apKigyoSCd(xIdx) & "','" & Trim(apShiireSCd(xIdx)) & "'," & _
-                    xLotsu & "," & xSuryo & ", " & xSuryo & "," & xTenTan & "," & xTenKin & "," & xGentanka & "," & xGenkaKin & "," & xTanisu & "," & xTani & "," & _
+                    xLotsu & "," & xSuryo & "," & xSuryo & "," & xTenTan & "," & xTenKin & "," & xGentanka & "," & xGenkaKin & "," & xTanisu & ",'" & xTani & "'," & _
                     "'GNP030','" & xStr & "')"
             adoConn.Execute dbSQL
             apMSu = apMSu + 1
