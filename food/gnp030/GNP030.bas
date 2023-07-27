@@ -85,7 +85,7 @@ Private apNouhinDay As String               '納品日
 Private apJKigyoCd As String                '受注企業CD
 Private apHacchuKubun As String             '発注区分
 Private apKamokuCd As String                '科目CD
-Private apHattyuNo As Variant                '発注CD
+Private apHattyuNo As Variant               '発注CD
 
 '発注データ(ftphacyu.dat)ヘッダ付加情報
 Private apKigyoNm As String                 '企業名
@@ -2677,6 +2677,7 @@ Private Function afWkToDB() As Boolean
 '*  更新履歴　: 2003/06/26 Ver 001 版数を001とする  by 山村
 '*            : Rev 15.6.18 No.14_037 各種メール受信設定対応 by 安田
 '*            : Rev 19.9.3 No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 by 鈴木
+'*            : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
 '************************************************************************
 Dim xSql As String
 Dim xResult As Integer
@@ -3112,7 +3113,55 @@ On Error GoTo Error_Handler
         xSql = xSql & "   AND WS_入出荷予定伝票MF.企業伝票番号 = " & xTbl(1, xIdx)
         adoConn.Execute xSql, xSyoriLine
         
+        '--------------------------------------------------------------
+        'S_ﾄｰﾎｰ発注伝票付加情報HF　登録／更新
+        '-------------------------------------------------------------
+        xSql = ""
+        xSql = xSql & "INSERT INTO S_ﾄｰﾎｰ発注伝票付加情報HF"
+        xSql = xSql & "     ( 企業CD"
+        xSql = xSql & "     , 企業伝票番号"
+        xSql = xSql & "     , 発注NO"
+        xSql = xSql & "     , ﾕｰｻﾞID"
+        xSql = xSql & "     , 更新日時"
+        xSql = xSql & "     ) "
+        xSql = xSql & "SELECT WS_入出荷予定伝票HF.企業CD"
+        xSql = xSql & "     , WS_入出荷予定伝票HF.企業伝票番号"
+        xSql = xSql & "     , WS_入出荷予定伝票HF.発注NO"
+        xSql = xSql & "     , WS_入出荷予定伝票HF.ﾕｰｻﾞID"
+        xSql = xSql & "     , WS_入出荷予定伝票HF.更新日付"
+        xSql = xSql & "  FROM WS_入出荷予定伝票HF WITH(NOLOCK)"
+        xSql = xSql & " WHERE WS_入出荷予定伝票HF.企業CD = " & xTbl(0, xIdx)
+        xSql = xSql & "   AND WS_入出荷予定伝票HF.企業伝票番号 = " & xTbl(1, xIdx)
         
+        'SQL実行
+        adoConn.Execute xSql
+        
+        '--------------------------------------------------------------
+        'S_ﾄｰﾎｰ発注伝票付加情報MF　登録／更新
+        '--------------------------------------------------------------
+        xSql = ""
+        xSql = xSql & "INSERT INTO S_ﾄｰﾎｰ発注伝票付加情報MF"
+        xSql = xSql & "     ( 企業CD"
+        xSql = xSql & "     , 企業伝票番号"
+        xSql = xSql & "     , 行番号"
+        xSql = xSql & "     , 発注単位数"
+        xSql = xSql & "     , 発注単位"
+        xSql = xSql & "     , ﾕｰｻﾞID"
+        xSql = xSql & "     , 更新日時"
+        xSql = xSql & "     ) "
+        xSql = xSql & "SELECT WS_入出荷予定伝票MF.企業CD"
+        xSql = xSql & "     , WS_入出荷予定伝票MF.企業伝票番号"
+        xSql = xSql & "     , WS_入出荷予定伝票MF.行番号"
+        xSql = xSql & "     , WS_入出荷予定伝票MF.発注単位数"
+        xSql = xSql & "     , WS_入出荷予定伝票MF.発注単位"
+        xSql = xSql & "     , WS_入出荷予定伝票MF.ﾕｰｻﾞID"
+        xSql = xSql & "     , WS_入出荷予定伝票MF.更新日付 "
+        xSql = xSql & "  FROM WS_入出荷予定伝票MF WITH(NOLOCK)"
+        xSql = xSql & " WHERE WS_入出荷予定伝票MF.企業CD = " & xTbl(0, xIdx)
+        xSql = xSql & "   AND WS_入出荷予定伝票MF.企業伝票番号 = " & xTbl(1, xIdx)
+        
+        'SQL実行
+        adoConn.Execute xSql
         
         '-----------------------------------------
         ' TMP_入出荷予定伝票_FTP連携登録
@@ -3595,6 +3644,8 @@ Dim xTbl() As String
 Dim xIdx As Long
 Dim xStr As String
 Dim xSuryo As Currency
+Dim xTanisu As String
+Dim xTani As String
 Dim xGentanka As Currency
 Dim xGenkaKin As Currency
 Dim xGoukeiKin As Currency
@@ -3653,10 +3704,13 @@ On Error GoTo Error_Handler
     For xIdx = 1 To 6
         If apDenpyoNoM(xIdx) <> "" Then
             
-            '発注数量・出荷数量・仕入数量・仕入単価・仕入金額 編集
+            '発注数量・出荷数量・仕入数量・仕入単価・仕入金額・発注ロット数・発注単位数・発注単位 編集
             xSuryo = apSuryo(xIdx)
             xGentanka = apGentanka(xIdx)
             xGenkaKin = apGenkaKin(xIdx)
+            xLotsu = apLotsu(xIdx)
+            xTanisu = apTanisu(xIdx)
+            xTani = apTani(xIdx)
             If apFugou(xIdx) = "-" Then
                 xSuryo = xSuryo * -1
             End If
@@ -3671,11 +3725,11 @@ On Error GoTo Error_Handler
             'WS_入出荷予定伝票MF追加
             dbSQL = "Insert Into WS_入出荷予定伝票MF " & _
                     "(企業CD, 企業伝票番号, 行番号, 企業食材CD, 業者食材CD, " & _
-                    " 発注数量, 出荷数量, 仕入数量, 店舗仕入単価, 店舗仕入金額, 仕入単価, 仕入金額, " & _
+                    " 発注数量, 出荷数量, 仕入数量, 店舗仕入単価, 店舗仕入金額, 仕入単価, 仕入金額, 発注単位数, 発注単位" & _
                     " ﾕｰｻﾞID, 更新日付) " & _
                     "Values(" & _
                     apHKigyoCd & "," & apDenpyoNo & "," & xIdx & ",'" & apKigyoSCd(xIdx) & "','" & Trim(apShiireSCd(xIdx)) & "'," & _
-                    xSuryo & "," & xSuryo & ", " & xSuryo & "," & xTenTan & "," & xTenKin & "," & xGentanka & "," & xGenkaKin & "," & _
+                    xLotsu & "," & xSuryo & ", " & xSuryo & "," & xTenTan & "," & xTenKin & "," & xGentanka & "," & xGenkaKin & "," & xTanisu & "," & xTani & "," & _
                     "'GNP030','" & xStr & "')"
             adoConn.Execute dbSQL
             apMSu = apMSu + 1
@@ -3717,7 +3771,7 @@ On Error GoTo Error_Handler
             " 検品区分, 伝票区分, 支払区分, 出荷確定ﾌﾗｸﾞ, 出荷修正ﾌﾗｸﾞ, 検品ﾌﾗｸﾞ, 明細件数, " & _
             " 店舗伝票合計金額, 店舗伝票外税対象金額, 店舗伝票外税消費税金額, " & _
             " 伝票合計金額, 伝票外税対象金額, 伝票外税消費税金額, " & _
-            " 検品日時, 更新ﾌﾗｸﾞ, ﾕｰｻﾞID, 更新日付) " & _
+            " 検品日時, 発注NO, 更新ﾌﾗｸﾞ, ﾕｰｻﾞID, 更新日付) " & _
             "Values(" & _
             apHKigyoCd & "," & apDenpyoNo & ",0,0," & apTenpoCd & "," & apBumonCd & "," & _
             apJKigyoCd & "," & apJEigyoCd & ", " & apKamoku(1) & "," & _
@@ -3726,49 +3780,16 @@ On Error GoTo Error_Handler
             "'" & Mid(apNouhinDay, 1, 4) & "/" & Mid(apNouhinDay, 5, 2) & "/" & Mid(apNouhinDay, 7, 2) & "'," & _
             apJidouKenpin & ",0,0,0,0,0," & apMSu & "," & _
             xTenGoukeiKin & "," & xTenTaisyoKin & ", " & xTenZeikin & "," & _
-            xGoukeiKin & "," & xTaisyoKin & ", " & xZeikin & "," & _
-            "'',0,'GNP030','" & xStr & "')"
+            xGoukeiKin & "," & xTaisyoKin & ", " & xZeikin & ","
+            
+    If IsNull(apHattyuNo) Then
+        dbSQL = dbSQL & "'',NULL,0,'GNP030','" & xStr & "')"
+    Else
+        dbSQL = dbSQL & "'', " & apHattyuNo & ",0,'GNP030','" & xStr & "')"
+    End If
+       
     adoConn.Execute dbSQL
     
-    '--------------------------------------------------------------
-    'S_ﾄｰﾎｰ発注NO伝票関連　登録／更新／削除
-    '--------------------------------------------------------------
-    
-    'S_ﾄｰﾎｰ発注NO伝票関連 削除処理
-    If IsNull(apHattyuNo) Then
-        dbSQL = ""
-        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連]"
-        dbSQL = dbSQL & " WHERE [企業CD]   = " & apHKigyoCd
-        dbSQL = dbSQL & "   AND [企業伝票番号] = " & apDenpyoNo
-        adoConn.Execute dbSQL
-    Else
-        'S_ﾄｰﾎｰ発注NO伝票関連 登録／更新処理
-        dbSQL = ""
-        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注NO伝票関連] "
-        dbSQL = dbSQL & " USING (SELECT " & apHKigyoCd & " AS 企業CD"
-        dbSQL = dbSQL & "             , " & apDenpyoNo & " AS 企業伝票番号"
-        dbSQL = dbSQL & "             , " & apHattyuNo & " AS 発注NO"
-        dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注NO伝票関連].[企業CD]"
-        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注NO伝票関連].[企業伝票番号]"
-        dbSQL = dbSQL & "  WHEN MATCHED THEN "
-        dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & "   SET 発注NO       = TOHOHACHUNO.[発注NO]"
-        dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
-        dbSQL = dbSQL & "INSERT "
-        dbSQL = dbSQL & "     ( 企業CD"
-        dbSQL = dbSQL & "     , 企業伝票番号"
-        dbSQL = dbSQL & "     , 発注NO"
-        dbSQL = dbSQL & ") VALUES"
-        dbSQL = dbSQL & "     (TOHOHACHUNO.[企業CD]"
-        dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
-        dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注NO]"
-        dbSQL = dbSQL & ");"
-        
-        'SQL実行
-        adoConn.Execute dbSQL
-    End If
-
     adoConn.CommitTrans
     
     '戻り値設定
@@ -3799,6 +3820,7 @@ Private Function afJyutyu_Dat() As Boolean
 '*  戻り値　　: True:成功        false:失敗
 '*  備考　　　:
 '*  更新履歴　: 2002/11/21 Ver 001 版数を001とする  by 不老
+'*  更新履歴  : Rev 23.5.16 V2A9-488トーホー様買掛システム（1次フェーズ） by 徳永
 '************************************************************************
 Dim xFLength As Long
 Dim xFMT_H As Txt_Head
@@ -3853,7 +3875,13 @@ On Error GoTo Error_Handler
             xFMT_M.ShiireSCd = apShiireSCd(xIdx)
             xFMT_M.Tanisu = Format(CCur(apTanisu(xIdx)) * 1000, "0000000000")
             xFMT_M.Lotsu = Format(CCur(apLotsu(xIdx)) * 10, "00000000")
-            xFMT_M.Tani = apHTaniNM(xIdx)
+            
+            If Trim(apTani(xIdx)) = "" Then
+                xFMT_M.Tani = apHTaniNM(xIdx)
+            Else
+                xFMT_M.Tani = apTani(xIdx)
+            End If
+            
             xFMT_M.Fugou = Format(apFugou(xIdx), "@")
             xFMT_M.Suryo = Format(CCur(apSuryo(xIdx)) * 1000, "0000000000")
             xFMT_M.Gentanka = Format(CCur(apGentanka(xIdx)) * 100, "000000000")
@@ -3952,7 +3980,13 @@ On Error GoTo Error_Handler
             xMeisai = xMeisai & RTrim(apKigyoSCd(xIdx)) & ","
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apHIrisu(xIdx)), 7, 3) & Chr(34) & ","
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apLotsu(xIdx)), 7, 1) & Chr(34) & ","
-            xMeisai = xMeisai & apHTaniNM(xIdx) & ","
+            
+            If Trim(apTani(xIdx)) = "" Then
+                xMeisai = xMeisai & apHTaniNM(xIdx) & ","
+            Else
+                xMeisai = xMeisai & apTani(xIdx) & ","
+            End If
+            
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apSuryo(xIdx)), 7, 3) & Chr(34) & ","
             xMeisai = xMeisai & apTTaniNM(xIdx) & ","
             xMeisai = xMeisai & Chr(34) & afFormatCSV(CCur(apGentanka(xIdx)), 6, 2) & Chr(34) & ","
