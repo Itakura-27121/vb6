@@ -2940,7 +2940,7 @@ On Error GoTo Err_Handler
     End If
     
     dbSQL = dbSQL & "             , 'GNP040' AS ﾕｰｻﾞID"
-    dbSQL = dbSQL & "             , " & Format(Now, "yyyy/mm/dd hh:nn:ss") & " AS 更新日付"
+    dbSQL = dbSQL & "             , '" & Format(Now, "yyyy/mm/dd hh:nn:ss") & "' AS 更新日付"
     dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
     dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]"
     dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]"
@@ -2981,7 +2981,7 @@ On Error GoTo Err_Handler
         dbSQL = dbSQL & "             , " & agstrDenpyoMF(12, apintIdx) & " AS 発注単位数"
         dbSQL = dbSQL & "             , " & agstrDenpyoMF(13, apintIdx) & " AS 発注単位"
         dbSQL = dbSQL & "             , 'GNP040' AS ﾕｰｻﾞID"
-        dbSQL = dbSQL & "             , " & Format(Now, "yyyy/mm/dd hh:nn:ss") & " AS 更新日付"
+        dbSQL = dbSQL & "             , '" & Format(Now, "yyyy/mm/dd hh:nn:ss") & "' AS 更新日付"
         dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
         dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]"
         dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]"
