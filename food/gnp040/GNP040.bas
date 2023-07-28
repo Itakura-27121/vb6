@@ -2932,7 +2932,13 @@ On Error GoTo Err_Handler
     dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注伝票付加情報HF] "
     dbSQL = dbSQL & " USING (SELECT " & agstrDenpyoHF(0, 0) & " AS 企業CD"
     dbSQL = dbSQL & "             , " & agstrDenpyoHF(1, 0) & " AS 企業伝票番号"
-    dbSQL = dbSQL & "             , " & agHattyuNo & " AS 発注NO"
+    
+    If IsNull(agHattyuNo) Then
+        dbSQL = dbSQL & " , NULL AS 発注NO"
+    Else
+        dbSQL = dbSQL & " , " & agHattyuNo & " AS 発注NO"
+    End If
+    
     dbSQL = dbSQL & "             , 'GNP040' AS ﾕｰｻﾞID"
     dbSQL = dbSQL & "             , " & Format(Now, "yyyy/mm/dd hh:nn:ss") & " AS 更新日付"
     dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
@@ -2990,7 +2996,7 @@ On Error GoTo Err_Handler
         dbSQL = dbSQL & "INSERT "
         dbSQL = dbSQL & "     ( 企業CD"
         dbSQL = dbSQL & "     , 企業伝票番号"
-        dbSQL = dbSQL & "     , 発注NO"
+        dbSQL = dbSQL & "     , 行番号"
         dbSQL = dbSQL & "     , 発注単位数"
         dbSQL = dbSQL & "     , 発注単位"
         dbSQL = dbSQL & "     , ﾕｰｻﾞID"
