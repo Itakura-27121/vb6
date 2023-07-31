@@ -2947,6 +2947,8 @@ On Error GoTo Err_Handler
     dbSQL = dbSQL & "  WHEN MATCHED THEN "
     dbSQL = dbSQL & "UPDATE "
     dbSQL = dbSQL & "   SET 発注NO       = TOHOHACHUNO.[発注NO]"
+    dbSQL = dbSQL & "     , ﾕｰｻﾞID       = TOHOHACHUNO.[ﾕｰｻﾞID]"
+    dbSQL = dbSQL & "     , 更新日付     = TOHOHACHUNO.[更新日付]"
     dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
     dbSQL = dbSQL & "INSERT "
     dbSQL = dbSQL & "     ( 企業CD"
@@ -3012,8 +3014,9 @@ On Error GoTo Err_Handler
         dbSQL = dbSQL & ");"
         'SQL実行
         adoConn.Execute dbSQL
+        apintIdx = apintIdx + 1
         
-    Next xIdx
+    Loop
         
     'コミット
     adoConn.CommitTrans
