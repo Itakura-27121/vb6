@@ -2979,7 +2979,7 @@ On Error GoTo Err_Handler
         dbSQL = dbSQL & "             , " & agstrDenpyoHF(1, 0) & " AS 企業伝票番号"
         dbSQL = dbSQL & "             , " & agstrDenpyoMF(2, apintIdx) & " AS 行番号"
         dbSQL = dbSQL & "             , " & agstrDenpyoMF(12, apintIdx) & " AS 発注単位数"
-        dbSQL = dbSQL & "             , " & agstrDenpyoMF(13, apintIdx) & " AS 発注単位"
+        dbSQL = dbSQL & "             , '" & Trim(agstrDenpyoMF(13, apintIdx)) & "' AS 発注単位"
         dbSQL = dbSQL & "             , 'GNP040' AS ﾕｰｻﾞID"
         dbSQL = dbSQL & "             , '" & Format(Now, "yyyy/mm/dd hh:nn:ss") & "' AS 更新日付"
         dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
