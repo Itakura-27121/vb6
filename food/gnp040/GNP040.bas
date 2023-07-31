@@ -2059,7 +2059,7 @@ Dim xTSKingaku As Currency
 Dim xHSKingaku As Currency
 
     afSetDataMF = True
-    ReDim Preserve agstrDenpyoMF(11, apMGyoNo - 1)
+    ReDim Preserve agstrDenpyoMF(13, apMGyoNo - 1)
     
     apIdx = apMGyoNo - 1
     
@@ -2089,6 +2089,9 @@ Dim xHSKingaku As Currency
     agstrDenpyoMF(10, apIdx) = apMGentanka                                      '仕入単価
     agstrDenpyoMF(11, apIdx) = apMGenkaKin                                      '仕入金額
     
+    agstrDenpyoMF(12, apIdx) = apMTaniSu                                         '発注単位数
+    agstrDenpyoMF(13, apIdx) = apMHattyuTani                                     '発注単位
+    
     'ヘッダ情報加算
     agstrDenpyoHF(15, 0) = CCur(agstrDenpyoHF(15, 0)) + xTSKingaku              '店舗伝票合計金額
 '    agstrDenpyoHF(15, 0) = CCur(agstrDenpyoHF(15, 0)) + apMGenkaKin             '店舗伝票合計金額
@@ -2098,6 +2101,8 @@ Dim xHSKingaku As Currency
 '        agstrDenpyoHF(16, 0) = CCur(agstrDenpyoHF(16, 0)) + apMGenkaKin         '店舗伝票外税対象金額
         agstrDenpyoHF(19, 0) = CCur(agstrDenpyoHF(19, 0)) + apMGenkaKin         '伝票外税対象金額
     End If
+    
+    
     
 End Function
 
@@ -2920,44 +2925,96 @@ On Error GoTo Err_Handler
     adoConn.Execute dbSQL
     
     '--------------------------------------------------------------
-    ''S_ﾄｰﾎｰ発注NO伝票関連　登録／更新／削除
+    ''S_ﾄｰﾎｰ発注伝票付加情報HF　登録／更新
     '--------------------------------------------------------------
     
-    'S_ﾄｰﾎｰ発注NO伝票関連 削除処理
+    dbSQL = ""
+    dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注伝票付加情報HF] "
+    dbSQL = dbSQL & " USING (SELECT " & agstrDenpyoHF(0, 0) & " AS 企業CD"
+    dbSQL = dbSQL & "             , " & agstrDenpyoHF(1, 0) & " AS 企業伝票番号"
+    
     If IsNull(agHattyuNo) Then
-        dbSQL = ""
-        dbSQL = dbSQL & " DELETE FROM [S_ﾄｰﾎｰ発注NO伝票関連]"
-        dbSQL = dbSQL & " WHERE [企業CD]   = " & agstrDenpyoHF(0, 0)
-        dbSQL = dbSQL & "   AND [企業伝票番号] = " & agstrDenpyoHF(1, 0)
-        adoConn.Execute dbSQL
+        dbSQL = dbSQL & " , NULL AS 発注NO"
     Else
-        'S_ﾄｰﾎｰ発注NO伝票関連 登録／更新処理
+        dbSQL = dbSQL & " , " & agHattyuNo & " AS 発注NO"
+    End If
+    
+    dbSQL = dbSQL & "             , 'GNP040' AS ﾕｰｻﾞID"
+    dbSQL = dbSQL & "             , '" & Format(Now, "yyyy/mm/dd hh:nn:ss") & "' AS 更新日付"
+    dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
+    dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]"
+    dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]"
+    dbSQL = dbSQL & "  WHEN MATCHED THEN "
+    dbSQL = dbSQL & "UPDATE "
+    dbSQL = dbSQL & "   SET 発注NO       = TOHOHACHUNO.[発注NO]"
+    dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
+    dbSQL = dbSQL & "INSERT "
+    dbSQL = dbSQL & "     ( 企業CD"
+    dbSQL = dbSQL & "     , 企業伝票番号"
+    dbSQL = dbSQL & "     , 発注NO"
+    dbSQL = dbSQL & "     , ﾕｰｻﾞID"
+    dbSQL = dbSQL & "     , 更新日付"
+    dbSQL = dbSQL & ") VALUES"
+    dbSQL = dbSQL & "     (TOHOHACHUNO.[企業CD]"
+    dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
+    dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注NO]"
+    dbSQL = dbSQL & "     ,TOHOHACHUNO.[ﾕｰｻﾞID]"
+    dbSQL = dbSQL & "     ,TOHOHACHUNO.[更新日付]"
+    dbSQL = dbSQL & ");"
+    
+    'SQL実行
+    adoConn.Execute dbSQL
+    
+    '--------------------------------------------------------------
+    'S_ﾄｰﾎｰ発注伝票付加情報MF　登録／更新
+    '--------------------------------------------------------------
+    
+    '明細件数分繰り返し
+    apintIdx = 0
+    Do Until apintIdx > UBound(agstrDenpyoMF, 2)
+        
         dbSQL = ""
-        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注NO伝票関連] "
+        dbSQL = dbSQL & " MERGE [S_ﾄｰﾎｰ発注伝票付加情報MF] "
         dbSQL = dbSQL & " USING (SELECT " & agstrDenpyoHF(0, 0) & " AS 企業CD"
         dbSQL = dbSQL & "             , " & agstrDenpyoHF(1, 0) & " AS 企業伝票番号"
-        dbSQL = dbSQL & "             , " & agHattyuNo & " AS 発注NO"
+        dbSQL = dbSQL & "             , " & agstrDenpyoMF(2, apintIdx) & " AS 行番号"
+        dbSQL = dbSQL & "             , " & agstrDenpyoMF(12, apintIdx) & " AS 発注単位数"
+        dbSQL = dbSQL & "             , '" & Trim(agstrDenpyoMF(13, apintIdx)) & "' AS 発注単位"
+        dbSQL = dbSQL & "             , 'GNP040' AS ﾕｰｻﾞID"
+        dbSQL = dbSQL & "             , '" & Format(Now, "yyyy/mm/dd hh:nn:ss") & "' AS 更新日付"
         dbSQL = dbSQL & "       ) AS TOHOHACHUNO"
-        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注NO伝票関連].[企業CD]"
-        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注NO伝票関連].[企業伝票番号]"
+        dbSQL = dbSQL & "    ON TOHOHACHUNO.[企業CD]      = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]"
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]"
+        dbSQL = dbSQL & "   AND TOHOHACHUNO.[行番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[行番号]"
         dbSQL = dbSQL & "  WHEN MATCHED THEN "
         dbSQL = dbSQL & "UPDATE "
-        dbSQL = dbSQL & "   SET 発注NO       = TOHOHACHUNO.[発注NO]"
+        dbSQL = dbSQL & "   SET 発注単位数     = TOHOHACHUNO.[発注単位数]"
+        dbSQL = dbSQL & "     , 発注単位       = TOHOHACHUNO.[発注単位]"
+        dbSQL = dbSQL & "   　, ﾕｰｻﾞID       　= TOHOHACHUNO.[ﾕｰｻﾞID]"
+        dbSQL = dbSQL & "     , 更新日付       = TOHOHACHUNO.[更新日付]"
         dbSQL = dbSQL & "  WHEN NOT MATCHED THEN "
         dbSQL = dbSQL & "INSERT "
         dbSQL = dbSQL & "     ( 企業CD"
         dbSQL = dbSQL & "     , 企業伝票番号"
-        dbSQL = dbSQL & "     , 発注NO"
+        dbSQL = dbSQL & "     , 行番号"
+        dbSQL = dbSQL & "     , 発注単位数"
+        dbSQL = dbSQL & "     , 発注単位"
+        dbSQL = dbSQL & "     , ﾕｰｻﾞID"
+        dbSQL = dbSQL & "     , 更新日付"
         dbSQL = dbSQL & ") VALUES"
         dbSQL = dbSQL & "     (TOHOHACHUNO.[企業CD]"
         dbSQL = dbSQL & "     ,TOHOHACHUNO.[企業伝票番号]"
-        dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注NO]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[行番号]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注単位数]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[発注単位]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[ﾕｰｻﾞID]"
+        dbSQL = dbSQL & "     ,TOHOHACHUNO.[更新日付]"
         dbSQL = dbSQL & ");"
-        
         'SQL実行
         adoConn.Execute dbSQL
-    End If
-    
+        
+    Next xIdx
+        
     'コミット
     adoConn.CommitTrans
     
