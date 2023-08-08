@@ -187,7 +187,9 @@ Dim xProgramIdMode As String    'L_ﾊﾞｯﾁ管理F登録用プログラムID (gnp080_引数(引数
 '            Exit Do
 '        End If
         
-        xSql = "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ FROM M_FTP企業管理 "
+        xSql = "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ FROM M_FTP企業管理 " & _
+               "UNION " & _
+               "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ FROM M_FTP企業管理_新 "
         xResult = cDaoSel2Mem(xSql, xKigyoInfo())      'ﾃﾞｰﾀ取得（戻り値ｾｯﾄ）
         Select Case xResult
         Case SQL_SUCCESS
@@ -202,7 +204,7 @@ Dim xProgramIdMode As String    'L_ﾊﾞｯﾁ管理F登録用プログラムID (gnp080_引数(引数
         Case SQL_DATA_NONE
         Case SQL_NG
             If dbErrDescription = "" Then
-                dbErrDescription = "M_FTP企業管理 取得ｴﾗｰ"
+                dbErrDescription = "M_FTP企業管理・M_FTP企業管理_新 取得ｴﾗｰ"
             End If
 '            Call asErrorLog_gnp080("Main", dbErrDescription)
             Call csPutLog("Main", dbErrDescription & " 【SQL】" & xSql, "Err_gnp080")
