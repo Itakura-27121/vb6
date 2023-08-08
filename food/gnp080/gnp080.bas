@@ -22,6 +22,7 @@ Option Explicit
 '*  更新履歴　: 2015/05/19 Ver 15.5.19 PermissionDenied発生時の対応(保守) by 樋野
 '*            : 2020/01/12 Ver 20.1.12 フォルダ有無判定の修正 by 鈴木
 '*            : Rev 20.3.2 No.100 日配品発注データ障害対応(s-1049) L_ﾊﾞｯﾁ管理F登録追加 by tamura
+'*            : Rev 23.8.8 V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190）by 山下
 '************************************************************************
 
 Const cPGID As String = "gnp080"   'ﾌﾟﾛｸﾞﾗﾑID
@@ -187,7 +188,9 @@ Dim xProgramIdMode As String    'L_ﾊﾞｯﾁ管理F登録用プログラムID (gnp080_引数(引数
 '            Exit Do
 '        End If
         
-        xSql = "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ FROM M_FTP企業管理 "
+        xSql = "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ FROM M_FTP企業管理 " & _
+               "UNION " & _
+               "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ FROM M_FTP企業管理_新 "
         xResult = cDaoSel2Mem(xSql, xKigyoInfo())      'ﾃﾞｰﾀ取得（戻り値ｾｯﾄ）
         Select Case xResult
         Case SQL_SUCCESS
@@ -202,7 +205,7 @@ Dim xProgramIdMode As String    'L_ﾊﾞｯﾁ管理F登録用プログラムID (gnp080_引数(引数
         Case SQL_DATA_NONE
         Case SQL_NG
             If dbErrDescription = "" Then
-                dbErrDescription = "M_FTP企業管理 取得ｴﾗｰ"
+                dbErrDescription = "M_FTP企業管理・M_FTP企業管理_新 取得ｴﾗｰ"
             End If
 '            Call asErrorLog_gnp080("Main", dbErrDescription)
             Call csPutLog("Main", dbErrDescription & " 【SQL】" & xSql, "Err_gnp080")
