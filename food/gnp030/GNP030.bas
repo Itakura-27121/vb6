@@ -521,7 +521,7 @@ On Error Resume Next
     '即時メール送信：発注データ更新(GNP030) →　受注お知らせメール(TWP140)
     If apSokujiFlg = True Then
         Call csPutLog("Main", "即時送信【" & apKigyoCd & "】", "gnp030", CInt(agLogFlg))
-        Shell "../BATCH_net/TWP140/TWP140.exe 99:99"
+        Shell "../BATCH_ORDER/TWP140/TWP140.exe 99:99"
     End If
     
     dbErrDescription = "正常終了"
