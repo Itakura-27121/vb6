@@ -309,7 +309,7 @@ On Error Resume Next
                 'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
                 Call csPutLog("afSearch", "食材更新(gnp010)起動:企業【" & agStrKcd & "】", "gnp080", CInt(agLogFlg))
                 xRet = afExec("GNP010.exe", agStrKcd)
-                If agFtpFlag = "0" And agFtpFlag <> "1" Then
+                If agFtpFlag = "0" Then
                     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
                     Call csPutLog("afSearch", "食材未承認ﾃﾞｰﾀ抽出(gnp020)起動:企業【" & agStrKcd & "】", "gnp080", CInt(agLogFlg))
                     xRet = afExec("GNP020.exe", agStrKcd)
@@ -383,7 +383,7 @@ On Error Resume Next
                 'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
                 Call csPutLog("afSearch", "発注ﾃﾞｰﾀ更新(gnp030)起動:企業【" & agStrKcd & "】", "gnp080", CInt(agLogFlg))
                 xRet = afExec("GNP030.exe", agStrKcd)
-                If agFtpFlag = "0" And agFtpFlag <> "1" Then
+                If agFtpFlag = "0" Then
                     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
                     Call csPutLog("afSearch", "店舗仕分ﾃﾞｰﾀ更新(gjp150)起動:企業【" & agStrKcd & "】", "gnp080", CInt(agLogFlg))
                     xRet = afExec("GJP150.exe", agStrKcd)
