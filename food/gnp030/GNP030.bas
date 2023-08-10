@@ -521,7 +521,7 @@ On Error Resume Next
     '即時メール送信：発注データ更新(GNP030) →　受注お知らせメール(TWP140)
     If apSokujiFlg = True Then
         Call csPutLog("Main", "即時送信【" & apKigyoCd & "】", "gnp030", CInt(agLogFlg))
-        Shell "../BATCH_net/TWP140/TWP140.exe 99:99"
+        Shell "../BATCH_ORDER/TWP140/TWP140.exe 99:99"
     End If
     
     dbErrDescription = "正常終了"
@@ -920,8 +920,8 @@ On Error GoTo Error_Handler
     apHacchuDay = Mid(agstrDataStrAry(apintIdx), 29, 8)                  '発注日
     apNouhinDay = Mid(agstrDataStrAry(apintIdx), 37, 8)                  '納品日
     apJKigyoCd = Mid(agstrDataStrAry(apintIdx), 45, 8)                   '受注企業CD
-    apKamokuCd = Mid(agstrDataStrAry(apintIdx), 53, 4)                   '科目CD
-    apHattyuNo = Mid(agstrDataStrAry(apintIdx), 57, 6)                   '発注NO
+    apKamokuCd = Mid(agstrDataStrAry(apintIdx), 54, 4)                   '科目CD
+    apHattyuNo = Mid(agstrDataStrAry(apintIdx), 58, 6)                   '発注NO
     
     '伝票番号チェック
     If IsNumeric(apDenpyoNo) = False Then
