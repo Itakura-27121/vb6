@@ -34,7 +34,7 @@ Private agFtpPath As String         '受信パス
 Private agStrKcd As String          '受信パス(企業CD)
 Private agMsg As String             'メッセージ
 Private agLogFlg As String          'ﾛｸﾞ出力ﾌﾗｸﾞ
-
+Private agFtpNewFlag As String      'M_FTP企業管理,M_FTP企業管理_新の切り替えフラグ
 Private apMode As Integer           'ﾓｰﾄﾞ(0:全件、1:発注系、2:マスタ系、3:検品系)
 Private apstrStartTime As String    '起動時間
 Private apstrEndTime As String      '終了時間
@@ -110,6 +110,7 @@ Private Sub Main()
 
 Dim xSql As String          'SQL文
 Dim xRow As Integer         'ﾚｺｰﾄﾞ件数
+Dim xRowOld As Integer      'M_FTP企業管理のレコード数
 Dim xIdx As Integer         'ｶｳﾝﾀ
 Dim xResult As Integer      '検索結果
 Dim xKigyoInfo() As String  '企業情報
@@ -188,24 +189,42 @@ Dim xProgramIdMode As String    'L_ﾊﾞｯﾁ管理F登録用プログラムID (gnp080_引数(引数
 '            Exit Do
 '        End If
         
-        xSql = "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ FROM M_FTP企業管理 " & _
-               "UNION " & _
-               "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ FROM M_FTP企業管理_新 "
+        xSql = "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ FROM M_FTP企業管理 "
         xResult = cDaoSel2Mem(xSql, xKigyoInfo())      'ﾃﾞｰﾀ取得（戻り値ｾｯﾄ）
         Select Case xResult
         Case SQL_SUCCESS
-            xRow = cGetArrayCount(xKigyoInfo)
+            'M_FTP企業管理のレコード数取得
+            xRowOld = cGetArrayCount(xKigyoInfo)
             
-            For xIdx = 0 To xRow - 1
-                agStrKcd = " " & xKigyoInfo(0, xIdx)
-                agFtpPath = xTbl(0, 0) & xKigyoInfo(1, xIdx) & "\"
-                'ファイル検索処理
-                xRet = afSearch
-            Next
+            xSql = "SELECT 企業CD,FTPﾊﾟｽ,ﾒｰﾙｱﾄﾞﾚｽ FROM M_FTP企業管理_新 "
+            xResult = cDaoSel2Mem(xSql, xKigyoInfo(), , , True)      'ﾃﾞｰﾀ取得（戻り値ｾｯﾄ）
+            Select Case xResult
+            Case SQL_SUCCESS
+                'M_FTP企業管理とM_FTP企業管理_新のレコード数取得
+                xRow = cGetArrayCount(xKigyoInfo)
+            
+                For xIdx = 0 To xRow - 1
+                    agStrKcd = " " & xKigyoInfo(0, xIdx)
+                    agFtpPath = xTbl(0, 0) & xKigyoInfo(1, xIdx) & "\"
+                    If xRowOld <= 0 Then
+                        agFtpNewFlag = 1
+                    End If
+                    'ファイル検索処理
+                    xRet = afSearch
+                    xRowOld = xRowOld - 1
+                Next
+            Case SQL_DATA_NONE
+            Case SQL_NG
+                If dbErrDescription = "" Then
+                    dbErrDescription = "M_FTP企業管理_新 取得ｴﾗｰ"
+                End If
+'               Call asErrorLog_gnp080("Main", dbErrDescription)
+                Call csPutLog("Main", dbErrDescription & " 【SQL】" & xSql, "Err_gnp080")
+            End Select
         Case SQL_DATA_NONE
         Case SQL_NG
             If dbErrDescription = "" Then
-                dbErrDescription = "M_FTP企業管理・M_FTP企業管理_新 取得ｴﾗｰ"
+                dbErrDescription = "M_FTP企業管理 取得ｴﾗｰ"
             End If
 '            Call asErrorLog_gnp080("Main", dbErrDescription)
             Call csPutLog("Main", dbErrDescription & " 【SQL】" & xSql, "Err_gnp080")
@@ -307,10 +326,12 @@ On Error Resume Next
                 'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
                 Call csPutLog("afSearch", "食材更新(gnp010)起動:企業【" & agStrKcd & "】", "gnp080", CInt(agLogFlg))
                 xRet = afExec("GNP010.exe", agStrKcd)
-                'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-                Call csPutLog("afSearch", "食材未承認ﾃﾞｰﾀ抽出(gnp020)起動:企業【" & agStrKcd & "】", "gnp080", CInt(agLogFlg))
-                xRet = afExec("GNP020.exe", agStrKcd)
-        '        Call asTextOut("E", "E:" & Format(Now(), "yyyy/mm/dd hh:nn:ss"))
+                If agFtpNewFlag = "" And agFtpNewFlag <> "1" Then
+                    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+                     Call csPutLog("afSearch", "食材未承認ﾃﾞｰﾀ抽出(gnp020)起動:企業【" & agStrKcd & "】", "gnp080", CInt(agLogFlg))
+                     xRet = afExec("GNP020.exe", agStrKcd)
+        '            Call asTextOut("E", "E:" & Format(Now(), "yyyy/mm/dd hh:nn:ss"))
+                End If
             End If
         End If
     End If
@@ -379,9 +400,11 @@ On Error Resume Next
                 'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
                 Call csPutLog("afSearch", "発注ﾃﾞｰﾀ更新(gnp030)起動:企業【" & agStrKcd & "】", "gnp080", CInt(agLogFlg))
                 xRet = afExec("GNP030.exe", agStrKcd)
-                'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
-                Call csPutLog("afSearch", "店舗仕分ﾃﾞｰﾀ更新(gjp150)起動:企業【" & agStrKcd & "】", "gnp080", CInt(agLogFlg))
-                xRet = afExec("GJP150.exe", agStrKcd)
+                If agFtpNewFlag = "" And agFtpNewFlag <> "1" Then
+                    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+                    Call csPutLog("afSearch", "店舗仕分ﾃﾞｰﾀ更新(gjp150)起動:企業【" & agStrKcd & "】", "gnp080", CInt(agLogFlg))
+                    xRet = afExec("GJP150.exe", agStrKcd)
+                End If
                 xEndTime = Format(Now(), "yyyy/mm/dd hh:nn:ss")
                         
                 '発注締監視用
