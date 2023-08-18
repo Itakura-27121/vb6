@@ -392,9 +392,9 @@ SQLRetry:
     dbSQL = dbSQL & " OR M_業者企業食材.企業反映日付 IS NULL"
     dbSQL = dbSQL & " OR EXISTS ( SELECT * FROM M_業者企業食材_店舗毎"
     dbSQL = dbSQL & " WHERE M_業者企業食材_店舗毎.食材ID = M_業者企業食材.食材ID"
-    dbSQL = dbSQL & " AND M_業者企業食材_店舗毎.企業反映日付 < ISNULL(M_業者企業食材_店舗毎.修正日付, M_業者企業食材_店舗毎.登録日付) "
+    dbSQL = dbSQL & " AND ( M_業者企業食材_店舗毎.企業反映日付 < ISNULL(M_業者企業食材_店舗毎.修正日付, M_業者企業食材_店舗毎.登録日付) "
     dbSQL = dbSQL & " OR M_業者企業食材_店舗毎.企業反映日付 IS NULL"
-    dbSQL = dbSQL & " ) )"
+    dbSQL = dbSQL & " ) ) )"
     dbSQL = dbSQL & " ORDER BY M_業者企業食材.業者CD, M_業者企業食材.業者食材CD"
     Select Case cDaoSel2Mem(dbSQL, agSyoriData())
     Case SQL_SUCCESS
