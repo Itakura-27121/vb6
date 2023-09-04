@@ -2034,6 +2034,10 @@ Dim xHenko As Boolean
         If xHenko = True Then       '業者＊＊と企業情報、規格、取扱日付に変更がある場合
             dbSQL = dbSQL & " 企業更新ﾌﾗｸﾞ= 1,"
         End If
+        If xInsYMD = "" And xUpdYMD = "" Then
+            dbSQL = dbSQL & " 業者取扱開始日 = " & xToriSYMD & ","
+            dbSQL = dbSQL & " 業者取扱終了日 = " & M01ToriTo & ","
+        End If
         dbSQL = dbSQL & " SESSIONID = '',"
         dbSQL = dbSQL & " 新規作成日時 = '',"
         dbSQL = dbSQL & " 消費税率区分 = " & M01SzeiRateKbn
@@ -2054,7 +2058,7 @@ Dim xHenko As Boolean
         '業者店舗単価適用区分新旧・店舗単価適用区分新旧・配送パターンCD → 追加
         dbSQL = dbSQL & "業者店舗旧単価適用区分, 業者店舗新単価適用区分, 店舗旧単価適用区分, 店舗新単価適用区分, 配送ﾊﾟﾀｰﾝCD, "
         dbSQL = dbSQL & "諸口区分, 登録ﾕｰｻﾞID, 登録日付, 修正ﾕｰｻﾞID, 修正日付, "
-        dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付, 企業更新ﾌﾗｸﾞ, SESSIONID, 新規作成日時, 消費税率区分) "
+        dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付, 企業更新ﾌﾗｸﾞ, 業者取扱開始日, 業者取扱終了日, SESSIONID, 新規作成日時, 消費税率区分) "
         dbSQL = dbSQL & "Values("
         dbSQL = dbSQL & M01GyosyaCd & ",'" & M01GyosyaSCd & "'," & M01KigyoCd & ",'" & M01KigyoSCd & "',"
         dbSQL = dbSQL & "'" & M02GyosyaSNm & "','" & M02GyosyaSNmk & "','" & M03KigyoSNm & "','" & M03KigyoSNmK & "','" & M02Kikaku & "','" & M02KikakuNmk & "'," & M03Daibunrui & "," & M03Chubunrui & ","
@@ -2066,7 +2070,7 @@ Dim xHenko As Boolean
         dbSQL = dbSQL & M01TTani & "," & M01HIrisu & "," & M01HTani & "," & M01SzeiKbn & "," & M01HacyuKbn & "," & M01ButuryuKbn & "," & M01SoubahinKbn & ",'9999/99/99',0,0,"
         '業者店舗単価適用区分新旧・店舗単価適用区分新旧・配送パターンCD → 追加
         dbSQL = dbSQL & M03TenKTanKbn & "," & M03TenSTanKbn & "," & M03TenKTanKbn & "," & M03TenSTanKbn & "," & M03HaisoPtnCd & ","
-        dbSQL = dbSQL & M01SyokutiKbn & ",null,null,null,null,'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "','1','',''," & M01SzeiRateKbn & ")"
+        dbSQL = dbSQL & M01SyokutiKbn & ",null,null,null,null,'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "','1','" & xToriSYMD & "','" & M01ToriTo & "','',''," & M01SzeiRateKbn & ")"
         adoConn.Execute dbSQL
         
         'M_業者企業食材.食材ID取得
