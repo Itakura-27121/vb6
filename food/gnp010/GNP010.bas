@@ -1980,6 +1980,8 @@ Dim xHenko As Boolean
             dbSQL = dbSQL & " 業者食材CD = '" & M01GyosyaSCd & "',"
             dbSQL = dbSQL & " 業者食材名称 = '" & M02GyosyaSNm & "',"
             dbSQL = dbSQL & " 業者食材ｶﾅ名称 = '" & M02GyosyaSNmk & "',"
+            dbSQL = dbSQL & " 業者取扱開始日 = " & xToriSYMD & ","
+            dbSQL = dbSQL & " 業者取扱終了日 = " & M01ToriTo & ","
         End If
         dbSQL = dbSQL & " 企業食材名称 = '" & M03KigyoSNm & "',"
         dbSQL = dbSQL & " 企業食材ｶﾅ名称 = '" & M03KigyoSNmK & "',"
@@ -2034,10 +2036,6 @@ Dim xHenko As Boolean
         If xHenko = True Then       '業者＊＊と企業情報、規格、取扱日付に変更がある場合
             dbSQL = dbSQL & " 企業更新ﾌﾗｸﾞ= 1,"
         End If
-        If xInsYMD = "" And xUpdYMD = "" Then
-            dbSQL = dbSQL & " 業者取扱開始日 = " & xToriSYMD & ","
-            dbSQL = dbSQL & " 業者取扱終了日 = " & M01ToriTo & ","
-        End If
         dbSQL = dbSQL & " SESSIONID = '',"
         dbSQL = dbSQL & " 新規作成日時 = '',"
         dbSQL = dbSQL & " 消費税率区分 = " & M01SzeiRateKbn
@@ -2049,7 +2047,7 @@ Dim xHenko As Boolean
         dbSQL = "Insert Into M_業者企業食材 "
         dbSQL = dbSQL & "(業者CD, 業者食材CD, 企業CD, 企業食材CD, "
         dbSQL = dbSQL & "業者食材名称, 業者食材ｶﾅ名称, 企業食材名称, 企業食材ｶﾅ名称, 規格, 規格ｶﾅ名称, 大分類CD, 中分類CD, "
-        dbSQL = dbSQL & "取扱開始日, 取扱終了日, 業者新単価開始日, 業者本部旧売価, 業者本部新売価, 業者店舗旧売価, 業者店舗新売価, "
+        dbSQL = dbSQL & " 業者取扱開始日, 業者取扱終了日, 取扱開始日, 取扱終了日, 業者新単価開始日, 業者本部旧売価, 業者本部新売価, 業者店舗旧売価, 業者店舗新売価, "
         dbSQL = dbSQL & "業者前回新単価開始日, 業者前回本部旧売価, 業者前回本部新売価, 業者前回店舗旧売価, 業者前回店舗新売価, "
         dbSQL = dbSQL & "新単価開始日, 本部旧売価, 本部新売価, 店舗旧売価, 店舗新売価, "
         dbSQL = dbSQL & "前回新単価開始日, 前回本部旧売価, 前回本部新売価, 前回店舗旧売価, 前回店舗新売価, "
@@ -2058,11 +2056,11 @@ Dim xHenko As Boolean
         '業者店舗単価適用区分新旧・店舗単価適用区分新旧・配送パターンCD → 追加
         dbSQL = dbSQL & "業者店舗旧単価適用区分, 業者店舗新単価適用区分, 店舗旧単価適用区分, 店舗新単価適用区分, 配送ﾊﾟﾀｰﾝCD, "
         dbSQL = dbSQL & "諸口区分, 登録ﾕｰｻﾞID, 登録日付, 修正ﾕｰｻﾞID, 修正日付, "
-        dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付, 企業更新ﾌﾗｸﾞ, 業者取扱開始日, 業者取扱終了日, SESSIONID, 新規作成日時, 消費税率区分) "
+        dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付, 企業更新ﾌﾗｸﾞ, SESSIONID, 新規作成日時, 消費税率区分) "
         dbSQL = dbSQL & "Values("
         dbSQL = dbSQL & M01GyosyaCd & ",'" & M01GyosyaSCd & "'," & M01KigyoCd & ",'" & M01KigyoSCd & "',"
         dbSQL = dbSQL & "'" & M02GyosyaSNm & "','" & M02GyosyaSNmk & "','" & M03KigyoSNm & "','" & M03KigyoSNmK & "','" & M02Kikaku & "','" & M02KikakuNmk & "'," & M03Daibunrui & "," & M03Chubunrui & ","
-        dbSQL = dbSQL & "'" & xToriSYMD & "','" & M01ToriTo & "','" & M01TankaFrom & "'," & M01HOBaika & "," & M01HNBaika & "," & M01TOBaika & "," & M01TNBaika & ","
+        dbSQL = dbSQL & "'" & xToriSYMD & "','" & M01ToriTo & "','" & xToriSYMD & "','" & M01ToriTo & "','" & M01TankaFrom & "'," & M01HOBaika & "," & M01HNBaika & "," & M01TOBaika & "," & M01TNBaika & ","
         dbSQL = dbSQL & "'',0,0,0,0,"
         dbSQL = dbSQL & "'" & M01TankaFrom & "'," & M01HOBaika & "," & M01HNBaika & "," & M01TOBaika & "," & M01TNBaika & ","
         dbSQL = dbSQL & "'',0,0,0,0,"
@@ -2070,7 +2068,7 @@ Dim xHenko As Boolean
         dbSQL = dbSQL & M01TTani & "," & M01HIrisu & "," & M01HTani & "," & M01SzeiKbn & "," & M01HacyuKbn & "," & M01ButuryuKbn & "," & M01SoubahinKbn & ",'9999/99/99',0,0,"
         '業者店舗単価適用区分新旧・店舗単価適用区分新旧・配送パターンCD → 追加
         dbSQL = dbSQL & M03TenKTanKbn & "," & M03TenSTanKbn & "," & M03TenKTanKbn & "," & M03TenSTanKbn & "," & M03HaisoPtnCd & ","
-        dbSQL = dbSQL & M01SyokutiKbn & ",null,null,null,null,'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "','1','" & xToriSYMD & "','" & M01ToriTo & "','',''," & M01SzeiRateKbn & ")"
+        dbSQL = dbSQL & M01SyokutiKbn & ",null,null,null,null,'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "','1','',''," & M01SzeiRateKbn & ")"
         adoConn.Execute dbSQL
         
         'M_業者企業食材.食材ID取得
