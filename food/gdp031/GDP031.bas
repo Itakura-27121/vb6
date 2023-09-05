@@ -1027,6 +1027,8 @@ On Error GoTo Err_Proc
                         
                         If apMainKigyoCd = apMeisai_lngJKigyoCd Then
                             '自社課金分のみデータ出力用変数に集計値をセット
+                            apMeisai_strSeikyuKikan_From = apMeisai_strSeikyuKikan_From_Temp
+                            apMeisai_strSeikyuKikan_To = apMeisai_strSeikyuKikan_To_Temp
                             apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
                             apKakinInfo_intKakinKbn = 0
                             
@@ -1143,6 +1145,8 @@ On Error GoTo Err_Proc
                     
                     If apMainKigyoCd = apMeisai_lngJKigyoCd Then
                         '自社課金分のみデータ出力用変数に集計値をセット
+                        apMeisai_strSeikyuKikan_From = apMeisai_strSeikyuKikan_From_Temp
+                        apMeisai_strSeikyuKikan_To = apMeisai_strSeikyuKikan_To_Temp
                         apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
                         apKakinInfo_intKakinKbn = 0
                         
@@ -1184,6 +1188,8 @@ On Error GoTo Err_Proc
             End If
             
             'データ出力用変数に集計値をセット aaw
+            apMeisai_strSeikyuKikan_From = ""
+            apMeisai_strSeikyuKikan_To = ""
             apMeisai_strMeisaiNm = "課金額小計"
             apKakinInfo_intKakinKbn = 0
             apRireki_lngMoneyKakin = (aptypeKakinSum.lngKakin_Safety + aptypeKakinSum.lngKakin_Aspit) - (apKobetsu_lngMoney_Nebiki_Sum)
@@ -3872,8 +3878,10 @@ Private Sub asMoveArray_Shiire_LowRank_Maker(ByRef pMstAry() As String _
             Call asPutLog("asMoveArray_Shiire_LowRank_Maker", "　　　　値引額　　　　　　　　　：" & aptypeKakinSum.lngNebiki_Safety)
             Call asPutLog("asMoveArray_Shiire_LowRank_Maker", "　　　　値引後食の安心情報課金額：" & apKakinInfo_lngLimitHigh_Safety)
             
-            If apMainKigyoCd = apMeisai_lngJKigyoCd Then          
+            If apMainKigyoCd = apMeisai_lngJKigyoCd Then
                 '自社課金分のみデータ出力用変数に集計値をセット
+                apMeisai_strSeikyuKikan_From = apMeisai_strSeikyuKikan_From_Temp
+                apMeisai_strSeikyuKikan_To = apMeisai_strSeikyuKikan_To_Temp
                 apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
                 apKakinInfo_intKakinKbn = 5
     
@@ -4097,6 +4105,8 @@ Private Sub asMoveArray_Shiire_LowRank(ByRef pMstAry() As String _
             
             If apMainKigyoCd = apMeisai_lngJKigyoCd Then
                 '自社課金分のみデータ出力用変数に集計値をセット
+                apMeisai_strSeikyuKikan_From = apMeisai_strSeikyuKikan_From_Temp
+                apMeisai_strSeikyuKikan_To = apMeisai_strSeikyuKikan_To_Temp
                 apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_NEBIKI_SAFETY
                 apKakinInfo_intKakinKbn = 5
                         
