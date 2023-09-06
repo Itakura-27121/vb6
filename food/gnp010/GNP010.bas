@@ -1980,8 +1980,8 @@ Dim xHenko As Boolean
             dbSQL = dbSQL & " 業者食材CD = '" & M01GyosyaSCd & "',"
             dbSQL = dbSQL & " 業者食材名称 = '" & M02GyosyaSNm & "',"
             dbSQL = dbSQL & " 業者食材ｶﾅ名称 = '" & M02GyosyaSNmk & "',"
-            dbSQL = dbSQL & " 業者取扱開始日 = " & xToriSYMD & ","
-            dbSQL = dbSQL & " 業者取扱終了日 = " & M01ToriTo & ","
+            dbSQL = dbSQL & " 業者取扱開始日 = '" & xToriSYMD & "',"
+            dbSQL = dbSQL & " 業者取扱終了日 = '" & M01ToriTo & "',"
         End If
         dbSQL = dbSQL & " 企業食材名称 = '" & M03KigyoSNm & "',"
         dbSQL = dbSQL & " 企業食材ｶﾅ名称 = '" & M03KigyoSNmK & "',"
