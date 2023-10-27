@@ -6,6 +6,7 @@ Attribute VB_Name = "gjp290mdl"
 '*  更新履歴    : Rev 12.8.1   [バックアップセンター] gjp180からの複製
 '*              :              H_発注F、H_発注予定Fを参照するように修正 by 吉村
 '*              : Rev 13.1.22  条件誤りを修正
+'*              : Rev 23.10.27 ルート別ピッキングリストタイムアウトエラー改善 by 廣瀬
 '************************************************************************
 Option Explicit
 
@@ -229,6 +230,7 @@ Function afCreateData()
 '*  戻り値      : True:成功, False:失敗
 '*  更新履歴    : Rev 12.8.1 [バックアップセンター] gjp180からの複製
 '*              :            H_発注F、H_発注予定Fからもデータを取得 by 吉村
+'*              : Rev 23.10.27 ルート別ピッキングリストタイムアウトエラー改善 by 廣瀬
 '************************************************************************
     Dim xValue As Integer
     Dim xSql As String
@@ -578,8 +580,11 @@ Function afCreateData()
     xSql = xSql & "     , M_業者企業食材.発注入数"
     xSql = xSql & "     , M_業者企業食材.単価単位"
     xSql = xSql & "     , M_単位.単位名称"
-    xSql = xSql & "     , M_企業食材.大分類CD"
-    xSql = xSql & "     , M_大分類.大分類名称"
+    '大分類ごと出力がON または 企業指定あり の場合、大分類でグルーピング
+    If apstrDispParamFood <> "" Or apstrKigyouCd <> C_KIGYOU_NOSELECT Then
+        xSql = xSql & "     , M_企業食材.大分類CD"
+        xSql = xSql & "     , M_大分類.大分類名称"
+    End If
     '表示条件が食材単位の場合、企業・店舗も纏める
     If apintDispParam <> C_DISP_PARAM_FOOD_UNIT Then
         xSql = xSql & " , 入出荷予定.企業CD"
