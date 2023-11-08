@@ -4,6 +4,7 @@ Attribute VB_Name = "gdp040"
 '*  更新履歴　  : 2005/11/24 Ver 5.11.24 新規作成  by toho大森
 '*  更新履歴　  : 2006/04/06 Ver 6.4.6 今月請求額、繰越算の計算部バグ修正  by 山村
 '*  更新履歴　  : 2006/06/28 Ver 6.6.28 請求差額の金額の持ち方が変わった為、変更  by 山村
+'*  更新履歴　  : 2023/11/07 Ver 23.11.07 V2A9-972 urikake.dat適格請求書対応（s-1297）by 山下
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -20,6 +21,7 @@ Private agComCd         As String   'APRICE:CD(INI)
 Private agPath          As String   'APRICE:PATH(INI)
 Private agFreefile      As Integer  'ファイル番号
 Private agSendPath      As String   'パス名(送信用)
+Private agInvoiceDay    As String   '適格請求書開始日
 Private agTempFile      As String   'ﾌｧｲﾙ名(作業用)
 Private agFileError     As String   'DATファイルエラーメッセージ
 Private agRetryCnt      As Integer  'エラー時は5回までリトライ
@@ -185,6 +187,7 @@ Private Sub gdp040_Main()
 '* 戻り値　　:
 '* 備考　　　:
 '* 更新履歴　: 2005/11/24 Ver 001 版数を001とする  by toho大森
+'* 更新履歴　: 2023/11/07 Ver 002 V2A9-972 urikake.dat適格請求書対応（s-1297）by 山下
 '************************************************************************
 'Dim xTemp() As String         'データ格納配列
 
@@ -193,14 +196,9 @@ Private Sub gdp040_Main()
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("gdp040_Main", "ﾒｲﾝ処理 企業【" & agComCd & "】", "gdp040", CInt(agLogFlg))
     
-    '請求金額データ取得
-    If Not (afGetData) Then Exit Sub
-    
-    '一時作業ファイル出力
-    If Not (afMakeDat) Then Exit Sub
-
-    'データ送信パス取得
+    'データ送信パス・適格請求書開始日取得
     dbSQL = "SELECT ﾃﾞｰﾀ送信ﾌｧｲﾙﾊﾟｽ " & _
+            "       ,適格請求書開始日 " & _
             "FROM M_ｺﾝﾄﾛｰﾙ WHERE ID = 1"
     If cDaoSel2Mem(dbSQL, agCtrlData()) <> SQL_SUCCESS Then Exit Sub
     cSetYenMark (agCtrlData(0, 0))
@@ -208,6 +206,14 @@ Private Sub gdp040_Main()
     If Right(agSendPath, 1) <> "\" Then
         agSendPath = agSendPath & "\"
     End If
+    agInvoiceDay = agCtrlData(1, 0) 
+    
+    '請求金額データ取得
+    If Not (afGetData) Then Exit Sub
+    
+    '一時作業ファイル出力
+    If Not (afMakeDat) Then Exit Sub
+
     
     '請求金額データファイルの移動と名前の変更
     If Not (afRenameFile) Then Exit Sub
@@ -261,7 +267,10 @@ Dim xIdx        As Long
     dbSQL = dbSQL & " ISNULL(D_請求書履歴.前月課金税差額,0),"
     dbSQL = dbSQL & " ISNULL(WD_請求書履歴.請求金額,0),"
     dbSQL = dbSQL & " ISNULL(D_入金.入金金額,0),"
-    dbSQL = dbSQL & " LEFT(D_請求書履歴.締日,4)+SUBSTRING(D_請求書履歴.締日,6,2) AS 売掛年月"
+    dbSQL = dbSQL & " LEFT(D_請求書履歴.締日,4)+SUBSTRING(D_請求書履歴.締日,6,2) AS 売掛年月,"
+    dbSQL = dbSQL & " ISNULL(D_請求書履歴.計算列_標準税率対象合計,0),"
+    dbSQL = dbSQL & " ISNULL(D_請求書履歴.計算列_標準税率消費税,0), "
+    dbSQL = dbSQL & " D_請求書履歴.締日 "
 
     dbSQL = dbSQL & " FROM D_請求書履歴 "
 
@@ -274,7 +283,11 @@ Dim xIdx        As Long
     dbSQL = dbSQL & " ON  D_請求書履歴.請求書番号 = D_請求書履歴明細.請求書番号 "
     dbSQL = dbSQL & " LEFT JOIN ("
     dbSQL = dbSQL & "   SELECT 企業区分,企業CD,店舗CD,"
-    dbSQL = dbSQL & "   SUM(当月請求金額)+SUM(当月消費税)+SUM(前月課金差額)+SUM(前月課金税差額) AS 請求金額 "
+    dbSQL = dbSQL & "   SUM( CASE WHEN D_請求書履歴.締日 >= '" & agInvoiceDay & "' Then "
+    dbSQL = dbSQL & "            計算列_標準税率対象合計 + 計算列_標準税率消費税"
+    dbSQL = dbSQL & "        ELSE "
+    dbSQL = dbSQL & "            当月請求金額 + 当月消費税 + 前月課金差額 + 前月課金税差額 "
+    dbSQL = dbSQL & "        END ) AS 請求金額 "
     dbSQL = dbSQL & "   FROM D_請求書履歴 "
     dbSQL = dbSQL & "   WHERE LEFT(締日,7) <= '" & agstrSeikyuYM & "'"
     dbSQL = dbSQL & "   GROUP BY 企業区分,企業CD,店舗CD "
@@ -499,8 +512,13 @@ On Error GoTo ErrorHandler
     xCur = IIf(agSyoriData(6, agIdx) < 0, Mid(agSyoriData(6, agIdx), 2), agSyoriData(6, agIdx))
 ''    '今回売上金額：当月請求金額＋前月課金差額－前月課金税差額＋値引額(符号なし)
 ''    xCur = CCur(agSyoriData(4, agIdx)) + CCur(agSyoriData(7, agIdx)) - CCur(agSyoriData(8, agIdx)) + xCur
-    '今回売上金額：当月請求金額＋前月課金差額－前月課金税差額＋値引額(符号なし)
-    xCur = CCur(agSyoriData(4, agIdx)) + CCur(agSyoriData(7, agIdx)) + xCur
+    If (agSyoriData(14, agIdx)) >= agInvoiceDay Then
+        '今回売上金額：計算列_標準税率対象合計＋値引額(符号なし)
+        xCur = CCur(agSyoriData(12, agIdx)) + xCur
+    Else
+        '今回売上金額：当月請求金額＋前月課金差額－前月課金税差額＋値引額(符号なし)
+        xCur = CCur(agSyoriData(4, agIdx)) + CCur(agSyoriData(7, agIdx)) + xCur
+    End If
     TxtMeisai1.KUriageFg = IIf(xCur < 0, "-", " ")
     xCur = IIf(xCur < 0, xCur * -1, xCur)
     TxtMeisai1.KUriage = Format(xCur, "000000000")
@@ -509,13 +527,23 @@ On Error GoTo ErrorHandler
     TxtMeisai1.KNebikiFg = IIf(xCur < 0, "-", " ")
     xCur = IIf(xCur < 0, xCur * -1, xCur)
     TxtMeisai1.KNebiki = Format(xCur, "000000000")
-    '今回請求額：当月請求金額＋前月課金差額－前月課金税差額
-    xCur = CCur(agSyoriData(4, agIdx)) + CCur(agSyoriData(7, agIdx)) '- CCur(agSyoriData(8, agIdx))
+    If (agSyoriData(14, agIdx)) >= agInvoiceDay Then
+        '今回請求額：計算列_標準税率対象合計
+        xCur = CCur(agSyoriData(12, agIdx)) 
+    Else
+        '今回請求額：当月請求金額＋前月課金差額－前月課金税差額
+        xCur = CCur(agSyoriData(4, agIdx)) + CCur(agSyoriData(7, agIdx)) '- CCur(agSyoriData(8, agIdx))
+    End If
     TxtMeisai1.KSeikyuFg = IIf(xCur < 0, "-", " ")
     xCur = IIf(xCur < 0, xCur * -1, xCur)
     TxtMeisai1.KSeikyu = Format(xCur, "000000000")
-    '今回請求消費税額：当月消費税＋前月課金税差額
-    xCur = CCur(agSyoriData(5, agIdx)) + CCur(agSyoriData(8, agIdx))
+    If (agSyoriData(14, agIdx)) >= agInvoiceDay Then
+        '今回請求消費税額：計算列_標準税率消費税
+        xCur = CCur(agSyoriData(13, agIdx)) 
+    Else
+        '今回請求消費税額：当月消費税＋前月課金税差額
+        xCur = CCur(agSyoriData(5, agIdx)) + CCur(agSyoriData(8, agIdx))
+    End If
     TxtMeisai1.KSeikyuZFg = IIf(xCur < 0, "-", " ")
     xCur = IIf(xCur < 0, xCur * -1, xCur)
     TxtMeisai1.KSeikyuZ = Format(xCur, "000000000")
