@@ -13,6 +13,7 @@ Option Base 0
 '*                : Rev 19.9.24  No.18_015 軽減税率対応(s-57) by 吉村
 '*                : Rev 23.3.30  V2A9-573【保守対応】請求締め処理でエラーがでる(help-9123) by 松尾
 '*                : Rev 23.5.15  V2A9-617 請求締処理の追加対応（s-1244） by 横尾
+'*                : Rev 23.12.7  V2A9-98  食の安心情報サービス　リニューアル（s-1162） by 松尾
 '************************************************************************
 
 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
@@ -794,7 +795,7 @@ On Error GoTo Err_Proc
             xSql = xSql & "             , メーカーコード"
             xSql = xSql & "             , メーカープライベートコード"
             xSql = xSql & "             , 共通商品コード"
-            xSql = xSql & "          FROM M_FDBﾒｰｶｰ登録商品"
+            xSql = xSql & "          FROM VM_FDBﾒｰｶｰ登録商品"
             xSql = xSql & "       ) TBL_ﾒｰｶｰ登録商品"
             xSql = xSql & "  LEFT JOIN"
             xSql = xSql & "       M_FDBASPIT使用期間"
@@ -1861,7 +1862,7 @@ On Error GoTo Err_Proc
     dbSQL = dbSQL & "                     , メーカーコード"
     dbSQL = dbSQL & "                     , メーカープライベートコード"
     dbSQL = dbSQL & "                     , 共通商品コード"
-    dbSQL = dbSQL & "                  FROM M_FDBﾒｰｶｰ登録商品"
+    dbSQL = dbSQL & "                  FROM VM_FDBﾒｰｶｰ登録商品"
     dbSQL = dbSQL & "               ) TBL_ﾒｰｶｰ登録商品"
     dbSQL = dbSQL & "            ON TBL_請求.企業CD = TBL_ﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD"
     dbSQL = dbSQL & "          LEFT JOIN"
@@ -1914,7 +1915,7 @@ On Error GoTo Err_Proc
     dbSQL = dbSQL & "                     , メーカーコード"
     dbSQL = dbSQL & "                     , メーカープライベートコード"
     dbSQL = dbSQL & "                     , 共通商品コード"
-    dbSQL = dbSQL & "                  FROM M_FDBﾒｰｶｰ登録商品"
+    dbSQL = dbSQL & "                  FROM VM_FDBﾒｰｶｰ登録商品"
     dbSQL = dbSQL & "               ) TBL_ﾒｰｶｰ登録商品"
     dbSQL = dbSQL & "            ON TBL_請求.企業CD = TBL_ﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD"
     dbSQL = dbSQL & "          LEFT JOIN"
