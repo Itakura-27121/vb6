@@ -1861,8 +1861,6 @@ On Error GoTo Error_Handler
     
     '店舗コード 項目値取得・チェック
     For xIdx = 0 To 27
-        ReDim Preserve M06ChouaisakiCd(agM06TenpoCnt)
-        ReDim Preserve M06TenpoCd(agM06TenpoCnt)
         ReDim Preserve agstrM06DataStrAry(1, agM06TenpoCnt)
         xTenpoCd = "" & Trim(Mid(agstrDataStrAry(Idx), 12 + (xIdx * 4), 4))
         
