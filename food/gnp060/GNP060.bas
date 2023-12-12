@@ -3,8 +3,9 @@ Attribute VB_Name = "gnp060"
 '   プログラム名 ：買掛締処理(GNP060)
 '   更新履歴 ： 2003/05/06 rev 3.5.6 仕入金額をセットするように修正 by 山村
 '*  更新履歴　: 2003/06/27 Ver 3.6.27 複数企業対応  by 藤田
-'*            : Rev 19.6.12 No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
-'*            : Rev 23.7.24 V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 山下
+'*            : Rev 19.6.12  No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
+'*            : Rev 23.7.24  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 山下
+'*            : Rev.23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 鈴木
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -591,8 +592,9 @@ Private Function afChkDat(apintIdx As Integer) As Boolean
 '*  引数　　　: apintIdx:配列添え字
 '*  戻り値　　: True:成功        false:失敗
 '*  備考　　　:
-'*  更新履歴　: 2002/11/18 Ver 001 版数を001とする  by 不老
-'*            : Rev 19.6.12 No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
+'*  更新履歴  : 2002/11/18   Ver 001 版数を001とする  by 不老
+'*            : Rev 19.6.12  No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
+'*            : Rev.23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 鈴木
 '********************************************************************************
 Dim xRet As Integer
 Dim xTbl() As String
@@ -609,8 +611,14 @@ On Error GoTo ErrorHandler
     apKaikakeYMD = Mid(agstrDataStrAry(apintIdx), 12, 6)        '買掛年月
     
     'M_企業仕入先情報取得
-    dbSQL = "SELECT  仕入先CD, 締日, 0, 0 ,消費税計算区分 " & _
-            "FROM M_企業仕入先 WHERE 企業CD = " & CLng(agIniApriceComcd)
+    dbSQL = ""
+    dbSQL = dbSQL & "SELECT 仕入先CD, 締日, 0, 0"
+    dbSQL = dbSQL & "     , CASE WHEN 消費税計算区分 = 0 AND EXISTS (SELECT * FROM M_FTP企業管理_新 WHERE M_FTP企業管理_新.企業CD = M_企業仕入先.企業CD)"
+    dbSQL = dbSQL & "            THEN 9" '新連携企業かつ、0：企業請求単位 の場合は 9：帳合仕入先請求単位 に置き換える 
+    dbSQL = dbSQL & "            ELSE 消費税計算区分"
+    dbSQL = dbSQL & "        END AS 消費税計算区分"
+    dbSQL = dbSQL & "  FROM M_企業仕入先"
+    dbSQL = dbSQL & " WHERE 企業CD = " & CLng(agIniApriceComcd)
     If cDaoSel2Mem(dbSQL, agShiireData()) <> SQL_SUCCESS Then
         agstrEndTime = Format(Now, "yyyy/mm/dd hh:nn:ss")
         dbErrDescription = "企業仕入先マスタが設定されていません"
