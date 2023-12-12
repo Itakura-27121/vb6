@@ -10,8 +10,9 @@ Option Base 0
 '*  　　　　　: 2005/09/22            確認後は配送ﾊﾟﾀｰﾝCDを更新しない  by toho大森
 '*  　　　　　: 2005/09/22            文字項目のSQL禁止文字チェック追加  by toho大森
 '*  　　　　　: 2008/11/18 Rev 8.11.18 errログ出力および新食材IDのNULL対応  by 山村
-'*            : Rev 19.5.31 No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
-'*            : Rev 23.4.19 V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 山下
+'*            : Rev 19.5.31  No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
+'*            : Rev 23.4.19  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 山下
+'*            : Rev 23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 森口
 '************************************************************************
 '変数定義
 Private agAryFileNm() As String             'ファイル名格納配列
@@ -133,7 +134,7 @@ Sub Main()
 '*  　　　　  : 2005/09/22 Ver 002 エラーログ出力変更  by toho大森
 '************************************************************************
 Dim xIdx As Long
-Dim xRet As integer
+Dim xRet As Integer
 Dim xTemp() As String         'データ格納配列
 
 On Error GoTo Main_End
@@ -2445,7 +2446,7 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
                 dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付 )"
                 dbSQL = dbSQL & "Values("
                 dbSQL = dbSQL & agGyosyaSID & "," & M05TenpoCd & ","
-                dbSQL = dbSQL & "'" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" & M05TekiyoFrom & "','" & M05TekiyoTo & "'," 
+                dbSQL = dbSQL & "'" & M05TekiyoFrom & "','" & M05TekiyoTo & "','" & M05TekiyoFrom & "','" & M05TekiyoTo & "',"
                 dbSQL = dbSQL & "'" & M05TankaFrom & "'," & M05HOBaika & "," & M05HNBaika & "," & M05TOBaika & "," & M05TNBaika & ","
                 dbSQL = dbSQL & "'',0,0,0,0,"
                 dbSQL = dbSQL & M03TenKTanKbn & "," & M03TenSTanKbn & ","
