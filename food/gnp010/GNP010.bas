@@ -44,6 +44,8 @@ Private agKigyoSID As Long                  '企業食材ID(旧)
 Private agNSFrom As String                  '新仕入先開始日
 Private agOSID As Long                      '旧食材ID
 Private agNSID As Long                      '新食材ID
+Private agM06TenpoCnt As Long               '店舗コード配列件数
+Private agstrM06DataStrAry() As String      'M06のデータ格納配列
 
 'ＦＴＰファイル（明細１）レイアウト
 Private M01GyosyaCd    As String            '業者CD
@@ -516,6 +518,15 @@ On Error GoTo Err_Handler
                     If xFlg = False Then
                         agErrCnt = agErrCnt + 1
                         xFlg = True  'レコード(M05)にエラーがあっても、処理続行
+                    End If
+                End If
+            Case "M06"
+                'レコード(M06)チェック
+                If xFlg = True Then
+                    xFlg = afChkM06(xIdx)
+                    If xFlg = False Then
+                        agErrCnt = agErrCnt + 1
+                        xFlg = True  'レコード(M06)にエラーがあっても、処理続行
                     End If
                 End If
             Case Else
@@ -1804,6 +1815,92 @@ Error_Handler:
     
     Call csPutLog("afChkM05", Err.Description, "Err_gnp010")
     Call apSetErrForArray("M05チェックエラー " & Err.Description)
+
+End Function
+
+Private Function afChkM06(Idx As Integer) As Boolean
+'********************************************************************************
+'*  関数名　　: Private Function afChkM06(Idx As Long) As Boolean
+'*  版数　　　: 001
+'*  機能概要　: 食材マスタ情報のチェック(M06)
+'*  引数　　　: Idx:配列添え字
+'*  戻り値　　: True:成功        false:失敗
+'*  備考　　　:
+'*  更新履歴　: 2023/12/12 Ver 001 版数を001とする  by 森口
+'********************************************************************************
+Dim xErr As Boolean
+Dim xIdx As Long
+Dim xStr As String
+Dim xChouaisakiCd As String '帳合先CD
+Dim xTenpoCd As String      '店舗コード
+Dim xDataStrAry() As String
+
+On Error GoTo Error_Handler
+    
+    '初期化
+    afChkM06 = False
+    xErr = False
+    
+    '帳合先業者CD チェック
+    xChouaisakiCd = Mid(agstrDataStrAry(Idx), 4, 8)
+    If IsNumeric(xChouaisakiCd) = False Then
+        Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & "),帳合先業者CD(" & xChouaisakiCd & ")『帳合先業者CD』" & FieldErr2)
+        xErr = True
+        If agErrCnt > 99 Then
+            Exit Function
+        End If
+    Else
+        If Not (cDaoGetData("M_仕入先", "仕入先CD", "仕入先CD = " & xChouaisakiCd, xStr)) Then
+            Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & "),帳合先業者CD(" & xChouaisakiCd & ")『帳合先業者CD』" & FieldErr4)
+            xErr = True
+            If agErrCnt > 99 Then
+                Exit Function
+            End If
+        End If
+    End If
+    
+    '店舗コード 項目値取得・チェック
+    For xIdx = 0 To 27
+        ReDim Preserve M06ChouaisakiCd(agM06TenpoCnt)
+        ReDim Preserve M06TenpoCd(agM06TenpoCnt)
+        ReDim Preserve agstrM06DataStrAry(1, agM06TenpoCnt)
+        xTenpoCd = "" & Trim(Mid(agstrDataStrAry(Idx), 12 + (xIdx * 4), 4))
+        
+        '店舗CD = NULL, "0000"は処理対象外
+        If xTenpoCd <> "" And xTenpoCd <> "0000" Then
+            If IsNumeric(xTenpoCd) = False Then
+                Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & "),店舗CD(" & xTenpoCd & ")『店舗CD』" & FieldErr2)
+                xErr = True
+                If agErrCnt > 99 Then
+                    Exit Function
+                End If
+            Else
+                If Not (cDaoGetData("M_店舗", "店舗CD", "企業CD = " & M01KigyoCd & " AND 店舗CD = " & xTenpoCd, xStr)) Then
+                    Call apSetErrForArray("業者CD(" & M01GyosyaCd & "),業者食材CD(" & M01GyosyaSCd & "),企業食材CD(" & M01KigyoSCd & "),店舗CD(" & xTenpoCd & ")『店舗CD』" & FieldErr4)
+                    xErr = True
+                    If agErrCnt > 99 Then
+                        Exit Function
+                    End If
+                Else
+                    agstrM06DataStrAry(0, agM06TenpoCnt) = xChouaisakiCd
+                    agstrM06DataStrAry(1, agM06TenpoCnt) = xTenpoCd
+                    agM06TenpoCnt = agM06TenpoCnt + 1
+                End If
+            End If
+        End If
+    Next xIdx
+
+    '戻り値(正常)設定
+    If xErr = False Then
+        afChkM06 = True
+    End If
+
+    Exit Function
+
+Error_Handler:
+    
+    Call csPutLog("afChkM06", Err.Description, "Err_gnp010")
+    Call apSetErrForArray("M06チェックエラー " & Err.Description)
 
 End Function
 
