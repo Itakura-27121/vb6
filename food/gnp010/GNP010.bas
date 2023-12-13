@@ -2757,6 +2757,55 @@ Dim xRet As Integer
 
 End Function
 
+Private Function afDeleteInsertData() As Boolean
+'********************************************************************************
+'*  関数名　　: Private Function afDeleteInsertData() As Boolean
+'*  版数　　　: 001
+'*  機能概要　: データ更新/追加
+'*  引数　　　:
+'*  戻り値　　:
+'*  備考　　　:
+'*  更新履歴　: 2023/12/12 Ver 001 版数を001とする by 森口
+'********************************************************************************
+Dim xRet As Integer
+
+On Error GoTo Error_Handler
+
+    '初期化
+    afDeleteInsertData = False
+
+    'トランザクション開始
+    adoConn.BeginTrans
+    
+    'ﾄｰﾎｰ食材店舗帳合先関連削除
+    dbSQL = "DELETE " & _
+            "  FROM M_ﾄｰﾎｰ食材店舗帳合先関連 " & _
+            " WHERE 削除日_受注仕入先 < " & Format(Now, "yyyymmdd") & _
+            "   AND 削除日_帳合仕入先 < " & Format(Now, "yyyymmdd")
+    'SQL実行
+    adoConn.Execute dbSQL
+    
+    'コミット
+    adoConn.CommitTrans
+    
+    '戻り値(正常)設定
+    afDeleteInsertData = True
+    
+Exit Function
+
+Error_Handler:
+    
+    'エラー
+    dbErrNumber = Err.Number
+    dbErrDescription = Replace(Err.Description, "'", "")
+    Call csPutLog("afDeleteInsertData", dbErrDescription, "Err_gnp010")
+    'ロールバック
+    adoConn.RollbackTrans
+    On Error GoTo 0
+    Call asErrorSet(dbErrDescription & "(" & agstrFileNm & ")")
+
+End Function
+
 Private Sub apEndTreatment()
 '********************************************************************************
 '*  関数名　　: Private Sub apEndTreatment()
