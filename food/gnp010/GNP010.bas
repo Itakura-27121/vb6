@@ -46,6 +46,7 @@ Private agOSID As Long                      '旧食材ID
 Private agNSID As Long                      '新食材ID
 Private agM06TenpoCnt As Long               '店舗コード配列件数
 Private agstrM06DataStrAry() As String      'M06のデータ格納配列
+Private agM06TenpoCd() As String            'M06の店舗コード格納配列
 
 'ＦＴＰファイル（明細１）レイアウト
 Private M01GyosyaCd    As String            '業者CD
@@ -2007,10 +2008,16 @@ On Error GoTo Error_Handler
         M06ChouaisakiCd = agstrM06DataStrAry(0, xM06Idx)        '帳合先CD
         M06TenpoCd = agstrM06DataStrAry(1, xM06Idx)             '店舗CD
         
+        ReDim Preserve agM06TenpoCd(xM06Idx)
+        agM06TenpoCd(xM06Idx) = M06TenpoCd
+        
         'ﾄｰﾎｰ食材店舗帳合先関連マスタ登録更新
         xRet = afTohoSyokuzaiTenpoChouaisaki
     
     Next xM06Idx
+    
+    'ﾄｰﾎｰ食材店舗帳合先関連マスタ削除更新
+    xRet = afUpdateTohoSyokuzaiTenpoChouaisaki
     
     'コミット
     adoConn.CommitTrans
@@ -2662,6 +2669,43 @@ Dim xRet As Integer
         
     '戻り値(正常)設定
     afTohoSyokuzaiTenpoChouaisaki = True
+
+End Function
+
+Private Function afUpdateTohoSyokuzaiTenpoChouaisaki() As Boolean
+'********************************************************************************
+'*  関数名　　: Private Function afUpdateTohoSyokuzaiTenpoChouaisaki() As Boolean
+'*  版数　　　: 001
+'*  機能概要　: ﾄｰﾎｰ食材店舗帳合先関連マスタ削除更新
+'*  引数　　　:
+'*  戻り値　　:
+'*  備考　　　:
+'*  更新履歴　: 2023/12/12 Ver 001 版数を001とする by 森口
+'********************************************************************************
+Dim xTbl() As String
+Dim xRet As Integer
+Dim xStrMatubi As String
+
+    '初期化
+    afUpdateTohoSyokuzaiTenpoChouaisaki = False
+
+    'システム日付の月末日
+    xStrMatubi = Format(DateAdd("d", -1, DateAdd("m", 1, Format(Now, "yyyy/mm") + "/" + "01")), "yyyymmdd")
+
+    dbSQL = "UPDATE M_ﾄｰﾎｰ食材店舗帳合先関連 "
+    dbSQL = dbSQL & " SET "
+    dbSQL = dbSQL & " 削除日_受注仕入先 = '" & Format(Now, "yyyymmdd") & "',"
+    dbSQL = dbSQL & " 削除日_帳合仕入先 = '" & xStrMatubi & "',"
+    dbSQL = dbSQL & " ﾕｰｻﾞID = 'GNP010',"
+    dbSQL = dbSQL & " 更新日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'"
+    dbSQL = dbSQL & " WHERE 食材ID= " & agGyosyaSID
+    dbSQL = dbSQL & " AND 店舗CD Not In (" & Join(agM06TenpoCd, ",") & ")"
+    dbSQL = dbSQL & " AND 削除日_受注仕入先 = '99999999'"
+    dbSQL = dbSQL & " AND 削除日_帳合仕入先 = '99999999'"
+    adoConn.Execute dbSQL
+        
+    '戻り値(正常)設定
+    afUpdateTohoSyokuzaiTenpoChouaisaki = True
 
 End Function
 
