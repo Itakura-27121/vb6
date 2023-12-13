@@ -124,6 +124,13 @@ Private Const DataErr3 = "受注データ(jyutyu.csv) 作成エラー"
 Private Const DataErr4 = "H_発注締管理F 登録更新エラー"
 Private Const DataErr5 = "D_発注締F 登録エラー"
 
+'定数
+'運賃食材
+Private Const C_UNCHIN_8800001 = "0000008800001"
+Private Const C_UNCHIN_8800002 = "0000008800002"
+Private Const C_UNCHIN_8888888 = "0000008888888"
+
+
 Sub Main()
 '************************************************************************
 '*  関数名　　: Sub Main()
@@ -2022,6 +2029,7 @@ Private Function afGyosyaSyokuzai() As Boolean
 '*  　　　　　: 2005/09/22 Ver 003 確認後は配送ﾊﾟﾀｰﾝCDを更新しない  by toho大森
 '*            : Rev 19.5.31 No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
 '*            : 2023/04/21 Ver 004 M_FTP企業管理_新.企業CDの場合更新処理 by 山下
+'*            : 2023/12/12 Ver 005 伝票明細入力対象区分の登録更新処理 by 森口
 '********************************************************************************
 Dim xTbl() As String
 Dim xRet As Integer
@@ -2029,6 +2037,7 @@ Dim xToriSYMD As String
 Dim xInsYMD As String
 Dim xUpdYMD As String
 Dim xHenko As Boolean
+Dim xUnchin As Boolean
 
     '初期化
     afGyosyaSyokuzai = False
@@ -2036,6 +2045,11 @@ Dim xHenko As Boolean
         xToriSYMD = Format(Now(), "yyyy/mm/dd")
     Else
         xToriSYMD = M01ToriFrom
+    End If
+    
+    '運賃食材チェック
+    If M01GyosyaSCd = C_UNCHIN_8800001 Or M01GyosyaSCd = C_UNCHIN_8800002 Or M01GyosyaSCd = C_UNCHIN_8888888 Then
+        xUnchin = True
     End If
 
     '業者企業食材マスタ存在チェック
@@ -2134,6 +2148,9 @@ Dim xHenko As Boolean
         End If
         dbSQL = dbSQL & " SESSIONID = '',"
         dbSQL = dbSQL & " 新規作成日時 = '',"
+        If xUnchin = True Then      '運賃食材の場合
+            dbSQL = dbSQL & " 伝票明細入力対象区分 = '1',"
+        End If
         dbSQL = dbSQL & " 消費税率区分 = " & M01SzeiRateKbn
         dbSQL = dbSQL & " WHERE 業者CD = " & M01GyosyaCd & " AND 企業CD = " & M01KigyoCd & " AND 企業食材CD = '" & M01KigyoSCd & "'"
         adoConn.Execute dbSQL
@@ -2152,7 +2169,11 @@ Dim xHenko As Boolean
         '業者店舗単価適用区分新旧・店舗単価適用区分新旧・配送パターンCD → 追加
         dbSQL = dbSQL & "業者店舗旧単価適用区分, 業者店舗新単価適用区分, 店舗旧単価適用区分, 店舗新単価適用区分, 配送ﾊﾟﾀｰﾝCD, "
         dbSQL = dbSQL & "諸口区分, 登録ﾕｰｻﾞID, 登録日付, 修正ﾕｰｻﾞID, 修正日付, "
-        dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付, 企業更新ﾌﾗｸﾞ, SESSIONID, 新規作成日時, 消費税率区分) "
+        dbSQL = dbSQL & "企業反映ﾕｰｻﾞID, 企業反映日付, 企業更新ﾌﾗｸﾞ, SESSIONID, 新規作成日時, "
+        If xUnchin = True Then      '運賃食材の場合
+            dbSQL = dbSQL & "伝票明細入力対象区分, "
+        End If
+        dbSQL = dbSQL & "消費税率区分) "
         dbSQL = dbSQL & "Values("
         dbSQL = dbSQL & M01GyosyaCd & ",'" & M01GyosyaSCd & "'," & M01KigyoCd & ",'" & M01KigyoSCd & "',"
         dbSQL = dbSQL & "'" & M02GyosyaSNm & "','" & M02GyosyaSNmk & "','" & M03KigyoSNm & "','" & M03KigyoSNmK & "','" & M02Kikaku & "','" & M02KikakuNmk & "'," & M03Daibunrui & "," & M03Chubunrui & ","
@@ -2164,7 +2185,11 @@ Dim xHenko As Boolean
         dbSQL = dbSQL & M01TTani & "," & M01HIrisu & "," & M01HTani & "," & M01SzeiKbn & "," & M01HacyuKbn & "," & M01ButuryuKbn & "," & M01SoubahinKbn & ",'9999/99/99',0,0,"
         '業者店舗単価適用区分新旧・店舗単価適用区分新旧・配送パターンCD → 追加
         dbSQL = dbSQL & M03TenKTanKbn & "," & M03TenSTanKbn & "," & M03TenKTanKbn & "," & M03TenSTanKbn & "," & M03HaisoPtnCd & ","
-        dbSQL = dbSQL & M01SyokutiKbn & ",null,null,null,null,'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "','1','',''," & M01SzeiRateKbn & ")"
+        dbSQL = dbSQL & M01SyokutiKbn & ",null,null,null,null,'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "','1','','',"
+        If xUnchin = True Then      '運賃食材の場合
+            dbSQL = dbSQL & "'1', "
+        End If
+        dbSQL = dbSQL & M01SzeiRateKbn & ")"
         adoConn.Execute dbSQL
         
         'M_業者企業食材.食材ID取得
