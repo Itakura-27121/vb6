@@ -134,7 +134,9 @@ Private Const DataErr5 = "D_発注締F 登録エラー"
 Private Const C_UNCHIN_8800001 = "0000008800001"
 Private Const C_UNCHIN_8800002 = "0000008800002"
 Private Const C_UNCHIN_8888888 = "0000008888888"
-
+'ﾘﾍﾞｰﾄ食材
+Private Const C_REBATE_8899999 = "0000008899999"
+Private Const C_REBATE_2289999 = "0000002289999"
 
 Sub Main()
 '************************************************************************
@@ -2019,6 +2021,11 @@ On Error GoTo Error_Handler
     'ﾄｰﾎｰ食材店舗帳合先関連マスタ削除更新
     xRet = afUpdateTohoSyokuzaiTenpoChouaisaki
     
+    'ﾄｰﾎｰﾘﾍﾞｰﾄ食材マスタ登録
+    If M01GyosyaSCd = C_REBATE_8899999 Or M01GyosyaSCd = C_REBATE_2289999 Then
+        xRet = afTohoRebateSyokuzai
+    End If
+    
     'コミット
     adoConn.CommitTrans
     
@@ -2706,6 +2713,47 @@ Dim xStrMatubi As String
         
     '戻り値(正常)設定
     afUpdateTohoSyokuzaiTenpoChouaisaki = True
+
+End Function
+
+Private Function afTohoRebateSyokuzai() As Boolean
+'********************************************************************************
+'*  関数名　　: Private Function afTohoRebateSyokuzai() As Boolean
+'*  版数　　　: 001
+'*  機能概要　: ﾄｰﾎｰﾘﾍﾞｰﾄ食材マスタ登録
+'*  引数　　　:
+'*  戻り値　　:
+'*  備考　　　:
+'*  更新履歴　: 2023/12/12 Ver 001 版数を001とする by 森口
+'********************************************************************************
+Dim xTbl() As String
+Dim xRet As Integer
+
+    '初期化
+    afTohoRebateSyokuzai = False
+
+    'ﾄｰﾎｰﾘﾍﾞｰﾄ食材マスタ存在チェック
+    '　無：ﾄｰﾎｰﾘﾍﾞｰﾄ食材マスタ登録
+    dbSQL = "SELECT 食材ID " & _
+            "FROM M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材 " & _
+            "WHERE 食材ID = " & agGyosyaSID
+    xRet = cDaoSel2Mem(dbSQL, xTbl())
+    Select Case xRet
+        Case SQL_DATA_NONE
+            dbSQL = "Insert Into M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材 "
+            dbSQL = dbSQL & "(食材ID, ﾕｰｻﾞID, 更新日付) "
+            dbSQL = dbSQL & "Values("
+            dbSQL = dbSQL & agGyosyaSID & ",'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'" & ")"
+            adoConn.Execute dbSQL
+                
+        Case SQL_NG
+            adoConn.RollbackTrans
+            Call asErrorSet(dbErrDescription & "(" & agstrFileNm & ")")
+            Exit Function
+    End Select
+        
+    '戻り値(正常)設定
+    afTohoRebateSyokuzai = True
 
 End Function
 
