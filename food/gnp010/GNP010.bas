@@ -2619,9 +2619,6 @@ Private Function afTohoSyokuzaiTenpoChouaisaki() As Boolean
 '********************************************************************************
 Dim xTbl() As String
 Dim xRet As Integer
-Dim xHenko As Boolean
-Dim xInsYMD As String    'M_業者企業食材.登録日付
-Dim xUpdYMD As String    'M_業者企業食材.更新日付
 
     '初期化
     afTohoSyokuzaiTenpoChouaisaki = False
