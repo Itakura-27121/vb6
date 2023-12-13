@@ -104,6 +104,10 @@ Private agstrM05DataStrAry() As String      'M05のデータ格納配列
 Private agM05Cnt As Long                    'M05の配列件数
 Private agNewKigyoCd  As String            'M_FTP企業管理_新の企業CD
 
+'ＦＴＰファイル（明細６）レイアウト
+Private M06ChouaisakiCd As String           '帳合先業者CD
+Private M06TenpoCd      As String           '店舗コード
+
 'メッセージ定数
 Private Const OpenErr = "でOPENエラーが発生しました"
 Private Const CloseErr = "でCLOSEエラーが発生しました"
@@ -1919,11 +1923,13 @@ Private Function afData() As Boolean
 '*  備考　　　:
 '*  更新履歴　: 2002/11/27 Ver 001 版数を001とする  by 不老
 '*  　　　　　: 2023/04/20 Ver 002 業者企業食材_店舗毎マスタ登録更新処理追加
+'*  　　　　　: 2023/12/12 Ver 003 ﾄｰﾎｰ食材店舗帳合先関連マスタ・ﾄｰﾎｰﾘﾍﾞｰﾄ食材マスタ登録更新処理追加 by 森口
 '********************************************************************************
 Dim xIdx As Long
 Dim xTbl() As String
 Dim xRet As Integer
 Dim xM05Idx As Long
+Dim xM06Idx As Long
 
 On Error GoTo Error_Handler
 
@@ -1994,6 +2000,17 @@ On Error GoTo Error_Handler
         xRet = afGyosyaSyokuzaiTenpo
     
     Next xM05Idx
+    
+    '店舗コード配列(M06)分繰り返し
+    For xM06Idx = 0 To agM06TenpoCnt - 1
+    
+        M06ChouaisakiCd = agstrM06DataStrAry(0, xM06Idx)        '帳合先CD
+        M06TenpoCd = agstrM06DataStrAry(1, xM06Idx)             '店舗CD
+        
+        'ﾄｰﾎｰ食材店舗帳合先関連マスタ登録更新
+        xRet = afTohoSyokuzaiTenpoChouaisaki
+    
+    Next xM06Idx
     
     'コミット
     adoConn.CommitTrans
@@ -2587,6 +2604,67 @@ Dim xUpdYMD As String    'M_業者企業食材.更新日付
     afGyosyaSyokuzaiTenpo = True
     
 Exit Function
+
+End Function
+
+Private Function afTohoSyokuzaiTenpoChouaisaki() As Boolean
+'********************************************************************************
+'*  関数名　　: Private Function afTohoSyokuzaiTenpoChouaisaki() As Boolean
+'*  版数　　　: 001
+'*  機能概要　: ﾄｰﾎｰ食材店舗帳合先関連マスタ登録更新
+'*  引数　　　:
+'*  戻り値　　:
+'*  備考　　　:
+'*  更新履歴　: 2023/12/12 Ver 001 版数を001とする by 森口
+'********************************************************************************
+Dim xTbl() As String
+Dim xRet As Integer
+Dim xHenko As Boolean
+Dim xInsYMD As String    'M_業者企業食材.登録日付
+Dim xUpdYMD As String    'M_業者企業食材.更新日付
+
+    '初期化
+    afTohoSyokuzaiTenpoChouaisaki = False
+    
+        'ﾄｰﾎｰ食材店舗帳合先関連毎マスタ存在チェック
+        '　有：ﾄｰﾎｰ食材店舗帳合先関連マスタ更新
+        '　無：ﾄｰﾎｰ食材店舗帳合先関連マスタ登録
+        dbSQL = "SELECT 食材ID " & _
+                "FROM M_ﾄｰﾎｰ食材店舗帳合先関連 " & _
+                "WHERE 食材ID = " & agGyosyaSID & " AND 店舗CD = " & M06TenpoCd
+        xRet = cDaoSel2Mem(dbSQL, xTbl())
+        Select Case xRet
+            Case SQL_SUCCESS
+                
+                dbSQL = "UPDATE M_ﾄｰﾎｰ食材店舗帳合先関連 "
+                dbSQL = dbSQL & " SET "
+                dbSQL = dbSQL & " 帳合先CD = " & M06ChouaisakiCd & ","
+                dbSQL = dbSQL & " 削除日_受注仕入先 = '99999999',"
+                dbSQL = dbSQL & " 削除日_帳合仕入先 = '99999999',"
+                dbSQL = dbSQL & " ﾕｰｻﾞID = 'GNP010',"
+                dbSQL = dbSQL & " 更新日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'"
+                dbSQL = dbSQL & " WHERE 食材ID= " & agGyosyaSID & " AND 店舗CD = " & M06TenpoCd
+                adoConn.Execute dbSQL
+                
+            Case SQL_DATA_NONE
+                dbSQL = "Insert Into M_ﾄｰﾎｰ食材店舗帳合先関連 "
+                dbSQL = dbSQL & "(食材ID, 店舗CD, 帳合先CD, "
+                dbSQL = dbSQL & "削除日_受注仕入先, 削除日_帳合仕入先, "
+                dbSQL = dbSQL & "ﾕｰｻﾞID, 更新日付) "
+                dbSQL = dbSQL & "Values("
+                dbSQL = dbSQL & agGyosyaSID & "," & M06TenpoCd & "," & M06ChouaisakiCd & ","
+                dbSQL = dbSQL & "'99999999','99999999',"
+                dbSQL = dbSQL & "'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'" & ")"
+                adoConn.Execute dbSQL
+                
+            Case SQL_NG
+                adoConn.RollbackTrans
+                Call asErrorSet(dbErrDescription & "(" & agstrFileNm & ")")
+                Exit Function
+        End Select
+        
+    '戻り値(正常)設定
+    afTohoSyokuzaiTenpoChouaisaki = True
 
 End Function
 
