@@ -500,6 +500,10 @@ On Error GoTo Err_Handler
                 'M05の配列初期化
                 agM05Cnt = 0
                 Erase agstrM05DataStrAry
+                'M06の配列初期化
+                agM06TenpoCnt = 0
+                Erase agstrM06DataStrAry
+                Erase agM06TenpoCd
             Case "M02"
                 'レコード(M02)チェック
                 If xFlg = True Then
