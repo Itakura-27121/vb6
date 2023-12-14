@@ -2667,11 +2667,9 @@ Dim xRet As Integer
             Case SQL_DATA_NONE
                 dbSQL = "Insert Into M_ﾄｰﾎｰ食材店舗帳合先関連 "
                 dbSQL = dbSQL & "(食材ID, 店舗CD, 帳合先CD, "
-                dbSQL = dbSQL & "削除日_受注仕入先, 削除日_帳合仕入先, "
                 dbSQL = dbSQL & "ﾕｰｻﾞID, 更新日付) "
                 dbSQL = dbSQL & "Values("
                 dbSQL = dbSQL & agGyosyaSID & "," & M06TenpoCd & "," & M06ChouaisakiCd & ","
-                dbSQL = dbSQL & "'9999/99/99', '9999/99/99',"
                 dbSQL = dbSQL & "'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'" & ")"
                 adoConn.Execute dbSQL
                 
