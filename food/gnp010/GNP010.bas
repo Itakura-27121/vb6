@@ -1879,7 +1879,6 @@ On Error GoTo Error_Handler
     
     '店舗コード 項目値取得・チェック
     For xIdx = 0 To 27
-        ReDim Preserve agstrM06DataStrAry(1, agM06TenpoCnt)
         xTenpoCd = "" & Trim(Mid(agstrDataStrAry(Idx), 12 + (xIdx * 4), 4))
         
         '店舗CD = NULL, "0000"は処理対象外
@@ -1898,6 +1897,7 @@ On Error GoTo Error_Handler
                         Exit Function
                     End If
                 Else
+                    ReDim Preserve agstrM06DataStrAry(1, agM06TenpoCnt)
                     agstrM06DataStrAry(0, agM06TenpoCnt) = xChouaisakiCd
                     agstrM06DataStrAry(1, agM06TenpoCnt) = xTenpoCd
                     agM06TenpoCnt = agM06TenpoCnt + 1
