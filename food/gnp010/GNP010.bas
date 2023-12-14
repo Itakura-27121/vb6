@@ -2654,8 +2654,8 @@ Dim xRet As Integer
                 dbSQL = "UPDATE M_ﾄｰﾎｰ食材店舗帳合先関連 "
                 dbSQL = dbSQL & " SET "
                 dbSQL = dbSQL & " 帳合先CD = " & M06ChouaisakiCd & ","
-                dbSQL = dbSQL & " 削除日_受注仕入先 = '99999999',"
-                dbSQL = dbSQL & " 削除日_帳合仕入先 = '99999999',"
+                dbSQL = dbSQL & " 削除日_受注仕入先 = '9999/99/99',"
+                dbSQL = dbSQL & " 削除日_帳合仕入先 = '9999/99/99',"
                 dbSQL = dbSQL & " ﾕｰｻﾞID = 'GNP010',"
                 dbSQL = dbSQL & " 更新日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'"
                 dbSQL = dbSQL & " WHERE 食材ID= " & agGyosyaSID & " AND 店舗CD = " & M06TenpoCd
@@ -2664,11 +2664,9 @@ Dim xRet As Integer
             Case SQL_DATA_NONE
                 dbSQL = "Insert Into M_ﾄｰﾎｰ食材店舗帳合先関連 "
                 dbSQL = dbSQL & "(食材ID, 店舗CD, 帳合先CD, "
-                dbSQL = dbSQL & "削除日_受注仕入先, 削除日_帳合仕入先, "
                 dbSQL = dbSQL & "ﾕｰｻﾞID, 更新日付) "
                 dbSQL = dbSQL & "Values("
                 dbSQL = dbSQL & agGyosyaSID & "," & M06TenpoCd & "," & M06ChouaisakiCd & ","
-                dbSQL = dbSQL & "'99999999','99999999',"
                 dbSQL = dbSQL & "'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'" & ")"
                 adoConn.Execute dbSQL
                 
@@ -2711,8 +2709,8 @@ Dim xStrMatubi As String
     dbSQL = dbSQL & " 更新日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'"
     dbSQL = dbSQL & " WHERE 食材ID= " & agGyosyaSID
     dbSQL = dbSQL & " AND 店舗CD Not In (" & Join(agM06TenpoCd, ",") & ")"
-    dbSQL = dbSQL & " AND 削除日_受注仕入先 = '99999999'"
-    dbSQL = dbSQL & " AND 削除日_帳合仕入先 = '99999999'"
+    dbSQL = dbSQL & " AND 削除日_受注仕入先 = '9999/99/99'"
+    dbSQL = dbSQL & " AND 削除日_帳合仕入先 = '9999/99/99'"
     adoConn.Execute dbSQL
         
     '戻り値(正常)設定
