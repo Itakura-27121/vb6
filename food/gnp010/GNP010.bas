@@ -245,6 +245,9 @@ On Error GoTo Main_End
                 '更新処理
                 xRet = afChkAndKoushin
                 
+                '削除登録処理
+                xRet = afDeleteInsertData
+                
                 'DATファイルのバックアップ
                 xRet = afBackDat(agstrFileNm)
                 
@@ -2664,9 +2667,11 @@ Dim xRet As Integer
             Case SQL_DATA_NONE
                 dbSQL = "Insert Into M_ﾄｰﾎｰ食材店舗帳合先関連 "
                 dbSQL = dbSQL & "(食材ID, 店舗CD, 帳合先CD, "
+                dbSQL = dbSQL & "削除日_受注仕入先, 削除日_帳合仕入先, "
                 dbSQL = dbSQL & "ﾕｰｻﾞID, 更新日付) "
                 dbSQL = dbSQL & "Values("
                 dbSQL = dbSQL & agGyosyaSID & "," & M06TenpoCd & "," & M06ChouaisakiCd & ","
+                dbSQL = dbSQL & "'9999/99/99', '9999/99/99',"
                 dbSQL = dbSQL & "'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'" & ")"
                 adoConn.Execute dbSQL
                 
@@ -2745,7 +2750,7 @@ Dim xRet As Integer
             dbSQL = "Insert Into M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材 "
             dbSQL = dbSQL & "(食材ID, ﾕｰｻﾞID, 更新日付) "
             dbSQL = dbSQL & "Values("
-            dbSQL = dbSQL & agGyosyaSID & ",'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'" & ")"
+            dbSQL = dbSQL & agGyosyaSID & ",'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "')"
             adoConn.Execute dbSQL
                 
         Case SQL_NG
@@ -2763,7 +2768,7 @@ Private Function afDeleteInsertData() As Boolean
 '********************************************************************************
 '*  関数名　　: Private Function afDeleteInsertData() As Boolean
 '*  版数　　　: 001
-'*  機能概要　: データ更新/追加
+'*  機能概要　: データ削除/追加
 '*  引数　　　:
 '*  戻り値　　:
 '*  備考　　　:
@@ -2779,12 +2784,37 @@ On Error GoTo Error_Handler
     'トランザクション開始
     adoConn.BeginTrans
     
-    'ﾄｰﾎｰ食材店舗帳合先関連削除
+    'ﾄｰﾎｰ食材店舗帳合先関連マスタ削除
     dbSQL = "DELETE " & _
             "  FROM M_ﾄｰﾎｰ食材店舗帳合先関連 " & _
-            " WHERE 削除日_受注仕入先 < " & Format(Now, "yyyymmdd") & _
-            "   AND 削除日_帳合仕入先 < " & Format(Now, "yyyymmdd")
+            " WHERE 削除日_受注仕入先 < '" & Format(Now, "yyyy/mm/dd") & "'" & _
+            "   AND 削除日_帳合仕入先 < '" & Format(Now, "yyyy/mm/dd") & "'"
     'SQL実行
+    adoConn.Execute dbSQL
+    
+    'ﾄｰﾎｰ取引帳合先店舗関連マスタ削除
+    dbSQL = "DELETE " & _
+            "  FROM M_ﾄｰﾎｰ取引帳合先店舗関連 " & _
+            " WHERE 企業CD = " & agIniApriceComcd
+    adoConn.Execute dbSQL
+    
+    'ﾄｰﾎｰ取引帳合先店舗関連マスタ登録
+    dbSQL = "INSERT INTO M_ﾄｰﾎｰ取引帳合先店舗関連 "
+    dbSQL = dbSQL & "(帳合仕入先CD, 企業CD, 店舗CD, メーカー仕入先CD, ﾕｰｻﾞID, 更新日付)"
+    dbSQL = dbSQL & "SELECT M_ﾄｰﾎｰ食材店舗帳合先関連.帳合先CD AS 帳合仕入先CD "
+    dbSQL = dbSQL & "     , M_業者企業食材.企業CD AS 企業CD "
+    dbSQL = dbSQL & "     , M_ﾄｰﾎｰ食材店舗帳合先関連.店舗CD AS 店舗CD "
+    dbSQL = dbSQL & "     , M_業者企業食材.業者CD AS メーカー仕入先CD "
+    dbSQL = dbSQL & "     , 'GNP010' AS ﾕｰｻﾞID "
+    dbSQL = dbSQL & "     , '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "' AS  更新日付 "
+    dbSQL = dbSQL & "  FROM M_ﾄｰﾎｰ食材店舗帳合先関連 "
+    dbSQL = dbSQL & " INNER JOIN M_業者企業食材 "
+    dbSQL = dbSQL & "         ON M_ﾄｰﾎｰ食材店舗帳合先関連.食材ID = M_業者企業食材.食材ID "
+    dbSQL = dbSQL & " WHERE M_業者企業食材.企業CD = " & agIniApriceComcd
+    dbSQL = dbSQL & " GROUP BY M_ﾄｰﾎｰ食材店舗帳合先関連.帳合先CD "
+    dbSQL = dbSQL & "        , M_業者企業食材.企業CD "
+    dbSQL = dbSQL & "        , M_ﾄｰﾎｰ食材店舗帳合先関連.店舗CD "
+    dbSQL = dbSQL & "        , M_業者企業食材.業者CD "
     adoConn.Execute dbSQL
     
     'コミット
