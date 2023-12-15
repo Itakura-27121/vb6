@@ -2666,11 +2666,17 @@ Dim xRet As Integer
                 
             Case SQL_DATA_NONE
                 dbSQL = "Insert Into M_ﾄｰﾎｰ食材店舗帳合先関連 "
-                dbSQL = dbSQL & "(食材ID, 店舗CD, 帳合先CD, "
-                dbSQL = dbSQL & "ﾕｰｻﾞID, 更新日付) "
+                dbSQL = dbSQL & "(食材ID, "
+                dbSQL = dbSQL & " 店舗CD, "
+                dbSQL = dbSQL & " 帳合先CD, "
+                dbSQL = dbSQL & " ﾕｰｻﾞID, "
+                dbSQL = dbSQL & " 更新日付) "
                 dbSQL = dbSQL & "Values("
-                dbSQL = dbSQL & agGyosyaSID & "," & M06TenpoCd & "," & M06ChouaisakiCd & ","
-                dbSQL = dbSQL & "'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'" & ")"
+                dbSQL = dbSQL & agGyosyaSID & ","
+                dbSQL = dbSQL & M06TenpoCd & ","
+                dbSQL = dbSQL & M06ChouaisakiCd & ","
+                dbSQL = dbSQL & "'GNP010',"
+                dbSQL = dbSQL & "'" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'" & ")"
                 adoConn.Execute dbSQL
                 
             Case SQL_NG
@@ -2746,9 +2752,13 @@ Dim xRet As Integer
     Select Case xRet
         Case SQL_DATA_NONE
             dbSQL = "Insert Into M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材 "
-            dbSQL = dbSQL & "(食材ID, ﾕｰｻﾞID, 更新日付) "
+            dbSQL = dbSQL & "(食材ID, "
+            dbSQL = dbSQL & " ﾕｰｻﾞID, "
+            dbSQL = dbSQL & " 更新日付) "
             dbSQL = dbSQL & "Values("
-            dbSQL = dbSQL & agGyosyaSID & ",'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "')"
+            dbSQL = dbSQL & agGyosyaSID & ","
+            dbSQL = dbSQL & "'GNP010',"
+            dbSQL = dbSQL & "'" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "')"
             adoConn.Execute dbSQL
                 
         Case SQL_NG
@@ -2798,21 +2808,28 @@ On Error GoTo Error_Handler
     
     'ﾄｰﾎｰ取引帳合先店舗関連マスタ登録
     dbSQL = "INSERT INTO M_ﾄｰﾎｰ取引帳合先店舗関連 "
-    dbSQL = dbSQL & "(帳合仕入先CD, 企業CD, 店舗CD, メーカー仕入先CD, ﾕｰｻﾞID, 更新日付)"
-    dbSQL = dbSQL & "SELECT M_ﾄｰﾎｰ食材店舗帳合先関連.帳合先CD AS 帳合仕入先CD "
-    dbSQL = dbSQL & "     , M_業者企業食材.企業CD AS 企業CD "
-    dbSQL = dbSQL & "     , M_ﾄｰﾎｰ食材店舗帳合先関連.店舗CD AS 店舗CD "
-    dbSQL = dbSQL & "     , M_業者企業食材.業者CD AS メーカー仕入先CD "
-    dbSQL = dbSQL & "     , 'GNP010' AS ﾕｰｻﾞID "
-    dbSQL = dbSQL & "     , '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "' AS  更新日付 "
+    dbSQL = dbSQL & "(帳合仕入先CD, "
+    dbSQL = dbSQL & " 企業CD, "
+    dbSQL = dbSQL & " 店舗CD, "
+    dbSQL = dbSQL & " メーカー仕入先CD, "
+    dbSQL = dbSQL & " ﾕｰｻﾞID, "
+    dbSQL = dbSQL & " 更新日付)"
+    dbSQL = dbSQL & "SELECT "
+    dbSQL = dbSQL & "  M_ﾄｰﾎｰ食材店舗帳合先関連.帳合先CD AS 帳合仕入先CD "
+    dbSQL = dbSQL & ", M_業者企業食材.企業CD AS 企業CD "
+    dbSQL = dbSQL & ", M_ﾄｰﾎｰ食材店舗帳合先関連.店舗CD AS 店舗CD "
+    dbSQL = dbSQL & ", M_業者企業食材.業者CD AS メーカー仕入先CD "
+    dbSQL = dbSQL & ", 'GNP010' AS ﾕｰｻﾞID "
+    dbSQL = dbSQL & ", '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "' AS  更新日付 "
     dbSQL = dbSQL & "  FROM M_ﾄｰﾎｰ食材店舗帳合先関連 "
     dbSQL = dbSQL & " INNER JOIN M_業者企業食材 "
     dbSQL = dbSQL & "         ON M_ﾄｰﾎｰ食材店舗帳合先関連.食材ID = M_業者企業食材.食材ID "
     dbSQL = dbSQL & " WHERE M_業者企業食材.企業CD = " & agIniApriceComcd
-    dbSQL = dbSQL & " GROUP BY M_ﾄｰﾎｰ食材店舗帳合先関連.帳合先CD "
-    dbSQL = dbSQL & "        , M_業者企業食材.企業CD "
-    dbSQL = dbSQL & "        , M_ﾄｰﾎｰ食材店舗帳合先関連.店舗CD "
-    dbSQL = dbSQL & "        , M_業者企業食材.業者CD "
+    dbSQL = dbSQL & " GROUP BY "
+    dbSQL = dbSQL & "  M_ﾄｰﾎｰ食材店舗帳合先関連.帳合先CD "
+    dbSQL = dbSQL & ", M_業者企業食材.企業CD "
+    dbSQL = dbSQL & ", M_ﾄｰﾎｰ食材店舗帳合先関連.店舗CD "
+    dbSQL = dbSQL & ", M_業者企業食材.業者CD "
     adoConn.Execute dbSQL
     
     'コミット
