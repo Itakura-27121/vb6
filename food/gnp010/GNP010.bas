@@ -2705,11 +2705,11 @@ Dim xStrMatubi As String
     afUpdateTohoSyokuzaiTenpoChouaisaki = False
 
     'システム日付の月末日
-    xStrMatubi = Format(DateAdd("d", -1, DateAdd("m", 1, Format(Now, "yyyy/mm") + "/" + "01")), "yyyymmdd")
+    xStrMatubi = Format(DateAdd("d", -1, DateAdd("m", 1, Format(Now, "yyyy/mm") + "/" + "01")), "yyyy/mm/dd")
 
     dbSQL = "UPDATE M_ﾄｰﾎｰ食材店舗帳合先関連 "
     dbSQL = dbSQL & " SET "
-    dbSQL = dbSQL & " 削除日_受注仕入先 = '" & Format(Now, "yyyymmdd") & "',"
+    dbSQL = dbSQL & " 削除日_受注仕入先 = '" & Format(Now, "yyyy/mm/dd") & "',"
     dbSQL = dbSQL & " 削除日_帳合仕入先 = '" & xStrMatubi & "',"
     dbSQL = dbSQL & " ﾕｰｻﾞID = 'GNP010',"
     dbSQL = dbSQL & " 更新日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'"
