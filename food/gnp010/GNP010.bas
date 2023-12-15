@@ -1842,7 +1842,6 @@ End Function
 Private Function afChkM06(Idx As Integer) As Boolean
 '********************************************************************************
 '*  関数名　　: Private Function afChkM06(Idx As Long) As Boolean
-'*  版数　　　: 001
 '*  機能概要　: 食材マスタ情報のチェック(M06)
 '*  引数　　　: Idx:配列添え字
 '*  戻り値　　: True:成功        false:失敗
@@ -2631,10 +2630,9 @@ End Function
 Private Function afTohoSyokuzaiTenpoChouaisaki() As Boolean
 '********************************************************************************
 '*  関数名　　: Private Function afTohoSyokuzaiTenpoChouaisaki() As Boolean
-'*  版数　　　: 001
 '*  機能概要　: ﾄｰﾎｰ食材店舗帳合先関連マスタ登録更新
 '*  引数　　　:
-'*  戻り値　　:
+'*  戻り値　　: True:成功、False:失敗
 '*  備考　　　:
 '*  更新履歴　: Rev 23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263）新規作成 by 森口
 '********************************************************************************
@@ -2666,11 +2664,17 @@ Dim xRet As Integer
                 
             Case SQL_DATA_NONE
                 dbSQL = "Insert Into M_ﾄｰﾎｰ食材店舗帳合先関連 "
-                dbSQL = dbSQL & "(食材ID, 店舗CD, 帳合先CD, "
-                dbSQL = dbSQL & "ﾕｰｻﾞID, 更新日付) "
+                dbSQL = dbSQL & "(食材ID, "
+                dbSQL = dbSQL & " 店舗CD, "
+                dbSQL = dbSQL & " 帳合先CD, "
+                dbSQL = dbSQL & " ﾕｰｻﾞID, "
+                dbSQL = dbSQL & " 更新日付) "
                 dbSQL = dbSQL & "Values("
-                dbSQL = dbSQL & agGyosyaSID & "," & M06TenpoCd & "," & M06ChouaisakiCd & ","
-                dbSQL = dbSQL & "'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'" & ")"
+                dbSQL = dbSQL & agGyosyaSID & ","
+                dbSQL = dbSQL & M06TenpoCd & ","
+                dbSQL = dbSQL & M06ChouaisakiCd & ","
+                dbSQL = dbSQL & "'GNP010',"
+                dbSQL = dbSQL & "'" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'" & ")"
                 adoConn.Execute dbSQL
                 
             Case SQL_NG
@@ -2687,10 +2691,9 @@ End Function
 Private Function afUpdateTohoSyokuzaiTenpoChouaisaki() As Boolean
 '********************************************************************************
 '*  関数名　　: Private Function afUpdateTohoSyokuzaiTenpoChouaisaki() As Boolean
-'*  版数　　　: 001
 '*  機能概要　: ﾄｰﾎｰ食材店舗帳合先関連マスタ削除更新
 '*  引数　　　:
-'*  戻り値　　:
+'*  戻り値　　: True:成功、False:失敗
 '*  備考　　　:
 '*  更新履歴　: Rev 23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263）新規作成 by 森口
 '********************************************************************************
@@ -2702,11 +2705,11 @@ Dim xStrMatubi As String
     afUpdateTohoSyokuzaiTenpoChouaisaki = False
 
     'システム日付の月末日
-    xStrMatubi = Format(DateAdd("d", -1, DateAdd("m", 1, Format(Now, "yyyy/mm") + "/" + "01")), "yyyymmdd")
+    xStrMatubi = Format(DateAdd("d", -1, DateAdd("m", 1, Format(Now, "yyyy/mm") + "/" + "01")), "yyyy/mm/dd")
 
     dbSQL = "UPDATE M_ﾄｰﾎｰ食材店舗帳合先関連 "
     dbSQL = dbSQL & " SET "
-    dbSQL = dbSQL & " 削除日_受注仕入先 = '" & Format(Now, "yyyymmdd") & "',"
+    dbSQL = dbSQL & " 削除日_受注仕入先 = '" & Format(Now, "yyyy/mm/dd") & "',"
     dbSQL = dbSQL & " 削除日_帳合仕入先 = '" & xStrMatubi & "',"
     dbSQL = dbSQL & " ﾕｰｻﾞID = 'GNP010',"
     dbSQL = dbSQL & " 更新日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'"
@@ -2724,10 +2727,9 @@ End Function
 Private Function afTohoRebateSyokuzai() As Boolean
 '********************************************************************************
 '*  関数名　　: Private Function afTohoRebateSyokuzai() As Boolean
-'*  版数　　　: 001
 '*  機能概要　: ﾄｰﾎｰﾘﾍﾞｰﾄ食材マスタ登録
 '*  引数　　　:
-'*  戻り値　　:
+'*  戻り値　　: True:成功、False:失敗
 '*  備考　　　:
 '*  更新履歴　: Rev 23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263）新規作成 by 森口
 '********************************************************************************
@@ -2746,9 +2748,13 @@ Dim xRet As Integer
     Select Case xRet
         Case SQL_DATA_NONE
             dbSQL = "Insert Into M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材 "
-            dbSQL = dbSQL & "(食材ID, ﾕｰｻﾞID, 更新日付) "
+            dbSQL = dbSQL & "(食材ID, "
+            dbSQL = dbSQL & " ﾕｰｻﾞID, "
+            dbSQL = dbSQL & " 更新日付) "
             dbSQL = dbSQL & "Values("
-            dbSQL = dbSQL & agGyosyaSID & ",'GNP010','" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "')"
+            dbSQL = dbSQL & agGyosyaSID & ","
+            dbSQL = dbSQL & "'GNP010',"
+            dbSQL = dbSQL & "'" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "')"
             adoConn.Execute dbSQL
                 
         Case SQL_NG
@@ -2765,10 +2771,9 @@ End Function
 Private Function afDeleteInsertData() As Boolean
 '********************************************************************************
 '*  関数名　　: Private Function afDeleteInsertData() As Boolean
-'*  版数　　　: 001
 '*  機能概要　: データ削除/追加
 '*  引数　　　:
-'*  戻り値　　:
+'*  戻り値　　: True:成功、False:失敗
 '*  備考　　　:
 '*  更新履歴　: Rev 23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263）新規作成 by 森口
 '********************************************************************************
@@ -2798,21 +2803,28 @@ On Error GoTo Error_Handler
     
     'ﾄｰﾎｰ取引帳合先店舗関連マスタ登録
     dbSQL = "INSERT INTO M_ﾄｰﾎｰ取引帳合先店舗関連 "
-    dbSQL = dbSQL & "(帳合仕入先CD, 企業CD, 店舗CD, メーカー仕入先CD, ﾕｰｻﾞID, 更新日付)"
-    dbSQL = dbSQL & "SELECT M_ﾄｰﾎｰ食材店舗帳合先関連.帳合先CD AS 帳合仕入先CD "
-    dbSQL = dbSQL & "     , M_業者企業食材.企業CD AS 企業CD "
-    dbSQL = dbSQL & "     , M_ﾄｰﾎｰ食材店舗帳合先関連.店舗CD AS 店舗CD "
-    dbSQL = dbSQL & "     , M_業者企業食材.業者CD AS メーカー仕入先CD "
-    dbSQL = dbSQL & "     , 'GNP010' AS ﾕｰｻﾞID "
-    dbSQL = dbSQL & "     , '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "' AS  更新日付 "
+    dbSQL = dbSQL & "(帳合仕入先CD, "
+    dbSQL = dbSQL & " 企業CD, "
+    dbSQL = dbSQL & " 店舗CD, "
+    dbSQL = dbSQL & " メーカー仕入先CD, "
+    dbSQL = dbSQL & " ﾕｰｻﾞID, "
+    dbSQL = dbSQL & " 更新日付)"
+    dbSQL = dbSQL & "SELECT "
+    dbSQL = dbSQL & "  M_ﾄｰﾎｰ食材店舗帳合先関連.帳合先CD AS 帳合仕入先CD "
+    dbSQL = dbSQL & ", M_業者企業食材.企業CD AS 企業CD "
+    dbSQL = dbSQL & ", M_ﾄｰﾎｰ食材店舗帳合先関連.店舗CD AS 店舗CD "
+    dbSQL = dbSQL & ", M_業者企業食材.業者CD AS メーカー仕入先CD "
+    dbSQL = dbSQL & ", 'GNP010' AS ﾕｰｻﾞID "
+    dbSQL = dbSQL & ", '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "' AS  更新日付 "
     dbSQL = dbSQL & "  FROM M_ﾄｰﾎｰ食材店舗帳合先関連 "
     dbSQL = dbSQL & " INNER JOIN M_業者企業食材 "
     dbSQL = dbSQL & "         ON M_ﾄｰﾎｰ食材店舗帳合先関連.食材ID = M_業者企業食材.食材ID "
     dbSQL = dbSQL & " WHERE M_業者企業食材.企業CD = " & agIniApriceComcd
-    dbSQL = dbSQL & " GROUP BY M_ﾄｰﾎｰ食材店舗帳合先関連.帳合先CD "
-    dbSQL = dbSQL & "        , M_業者企業食材.企業CD "
-    dbSQL = dbSQL & "        , M_ﾄｰﾎｰ食材店舗帳合先関連.店舗CD "
-    dbSQL = dbSQL & "        , M_業者企業食材.業者CD "
+    dbSQL = dbSQL & " GROUP BY "
+    dbSQL = dbSQL & "  M_ﾄｰﾎｰ食材店舗帳合先関連.帳合先CD "
+    dbSQL = dbSQL & ", M_業者企業食材.企業CD "
+    dbSQL = dbSQL & ", M_ﾄｰﾎｰ食材店舗帳合先関連.店舗CD "
+    dbSQL = dbSQL & ", M_業者企業食材.業者CD "
     adoConn.Execute dbSQL
     
     'コミット
