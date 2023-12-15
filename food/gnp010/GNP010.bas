@@ -1842,7 +1842,6 @@ End Function
 Private Function afChkM06(Idx As Integer) As Boolean
 '********************************************************************************
 '*  関数名　　: Private Function afChkM06(Idx As Long) As Boolean
-'*  版数　　　: 001
 '*  機能概要　: 食材マスタ情報のチェック(M06)
 '*  引数　　　: Idx:配列添え字
 '*  戻り値　　: True:成功        false:失敗
@@ -2631,7 +2630,6 @@ End Function
 Private Function afTohoSyokuzaiTenpoChouaisaki() As Boolean
 '********************************************************************************
 '*  関数名　　: Private Function afTohoSyokuzaiTenpoChouaisaki() As Boolean
-'*  版数　　　: 001
 '*  機能概要　: ﾄｰﾎｰ食材店舗帳合先関連マスタ登録更新
 '*  引数　　　:
 '*  戻り値　　: True:成功、False:失敗
@@ -2693,7 +2691,6 @@ End Function
 Private Function afUpdateTohoSyokuzaiTenpoChouaisaki() As Boolean
 '********************************************************************************
 '*  関数名　　: Private Function afUpdateTohoSyokuzaiTenpoChouaisaki() As Boolean
-'*  版数　　　: 001
 '*  機能概要　: ﾄｰﾎｰ食材店舗帳合先関連マスタ削除更新
 '*  引数　　　:
 '*  戻り値　　: True:成功、False:失敗
@@ -2730,7 +2727,6 @@ End Function
 Private Function afTohoRebateSyokuzai() As Boolean
 '********************************************************************************
 '*  関数名　　: Private Function afTohoRebateSyokuzai() As Boolean
-'*  版数　　　: 001
 '*  機能概要　: ﾄｰﾎｰﾘﾍﾞｰﾄ食材マスタ登録
 '*  引数　　　:
 '*  戻り値　　: True:成功、False:失敗
@@ -2775,7 +2771,6 @@ End Function
 Private Function afDeleteInsertData() As Boolean
 '********************************************************************************
 '*  関数名　　: Private Function afDeleteInsertData() As Boolean
-'*  版数　　　: 001
 '*  機能概要　: データ削除/追加
 '*  引数　　　:
 '*  戻り値　　: True:成功、False:失敗
