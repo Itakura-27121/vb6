@@ -1899,10 +1899,12 @@ On Error GoTo Error_Handler
                         Exit Function
                     End If
                 Else
-                    ReDim Preserve agstrM06DataStrAry(1, agM06TenpoCnt)
-                    agstrM06DataStrAry(0, agM06TenpoCnt) = xChouaisakiCd
-                    agstrM06DataStrAry(1, agM06TenpoCnt) = xTenpoCd
-                    agM06TenpoCnt = agM06TenpoCnt + 1
+                    If xErr = False Then
+                        ReDim Preserve agstrM06DataStrAry(1, agM06TenpoCnt)
+                        agstrM06DataStrAry(0, agM06TenpoCnt) = xChouaisakiCd
+                        agstrM06DataStrAry(1, agM06TenpoCnt) = xTenpoCd
+                        agM06TenpoCnt = agM06TenpoCnt + 1
+                    End If
                 End If
             End If
         End If
@@ -2714,7 +2716,9 @@ Dim xStrMatubi As String
     dbSQL = dbSQL & " ﾕｰｻﾞID = 'GNP010',"
     dbSQL = dbSQL & " 更新日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'"
     dbSQL = dbSQL & " WHERE 食材ID= " & agGyosyaSID
-    dbSQL = dbSQL & " AND 店舗CD Not In (" & Join(agM06TenpoCd, ",") & ")"
+    If agM06TenpoCnt > 0 Then
+        dbSQL = dbSQL & " AND 店舗CD Not In (" & Join(agM06TenpoCd, ",") & ")"
+    End If
     dbSQL = dbSQL & " AND 削除日_受注仕入先 = '9999/99/99'"
     dbSQL = dbSQL & " AND 削除日_帳合仕入先 = '9999/99/99'"
     adoConn.Execute dbSQL
