@@ -1899,10 +1899,12 @@ On Error GoTo Error_Handler
                         Exit Function
                     End If
                 Else
-                    ReDim Preserve agstrM06DataStrAry(1, agM06TenpoCnt)
-                    agstrM06DataStrAry(0, agM06TenpoCnt) = xChouaisakiCd
-                    agstrM06DataStrAry(1, agM06TenpoCnt) = xTenpoCd
-                    agM06TenpoCnt = agM06TenpoCnt + 1
+                    If xErr = False Then
+                        ReDim Preserve agstrM06DataStrAry(1, agM06TenpoCnt)
+                        agstrM06DataStrAry(0, agM06TenpoCnt) = xChouaisakiCd
+                        agstrM06DataStrAry(1, agM06TenpoCnt) = xTenpoCd
+                        agM06TenpoCnt = agM06TenpoCnt + 1
+                    End If
                 End If
             End If
         End If
