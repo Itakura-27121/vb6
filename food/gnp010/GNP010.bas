@@ -2024,8 +2024,10 @@ On Error GoTo Error_Handler
     
     Next xM06Idx
     
-    'ﾄｰﾎｰ食材店舗帳合先関連マスタ削除更新
-    xRet = afUpdateTohoSyokuzaiTenpoChouaisaki
+    If agM06TenpoCnt > 0 Then
+        'ﾄｰﾎｰ食材店舗帳合先関連マスタ削除更新
+        xRet = afUpdateTohoSyokuzaiTenpoChouaisaki
+    End If
     
     'ﾄｰﾎｰﾘﾍﾞｰﾄ食材マスタ登録
     If M01GyosyaSCd = C_REBATE_8899999 Or M01GyosyaSCd = C_REBATE_2289999 Then
