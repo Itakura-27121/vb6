@@ -2024,10 +2024,8 @@ On Error GoTo Error_Handler
     
     Next xM06Idx
     
-    If agM06TenpoCnt > 0 Then
-        'ﾄｰﾎｰ食材店舗帳合先関連マスタ削除更新
-        xRet = afUpdateTohoSyokuzaiTenpoChouaisaki
-    End If
+    'ﾄｰﾎｰ食材店舗帳合先関連マスタ削除更新
+    xRet = afUpdateTohoSyokuzaiTenpoChouaisaki
     
     'ﾄｰﾎｰﾘﾍﾞｰﾄ食材マスタ登録
     If M01GyosyaSCd = C_REBATE_8899999 Or M01GyosyaSCd = C_REBATE_2289999 Then
@@ -2716,7 +2714,9 @@ Dim xStrMatubi As String
     dbSQL = dbSQL & " ﾕｰｻﾞID = 'GNP010',"
     dbSQL = dbSQL & " 更新日付 = '" & Format(Now, "yyyy/mm/dd hh:mm:ss") & "'"
     dbSQL = dbSQL & " WHERE 食材ID= " & agGyosyaSID
-    dbSQL = dbSQL & " AND 店舗CD Not In (" & Join(agM06TenpoCd, ",") & ")"
+    If agM06TenpoCnt > 0 Then
+        dbSQL = dbSQL & " AND 店舗CD Not In (" & Join(agM06TenpoCd, ",") & ")"
+    End If
     dbSQL = dbSQL & " AND 削除日_受注仕入先 = '9999/99/99'"
     dbSQL = dbSQL & " AND 削除日_帳合仕入先 = '9999/99/99'"
     adoConn.Execute dbSQL
