@@ -14,6 +14,7 @@ Option Base 0
 '*  更新履歴　: 2009/11/16 Rev 9.11.16 Key重複対応 by 山村
 '*  更新履歴　: 2010/07/12 Rev 10.7.12 新発注締対応(引数の""をはずす) by M.Iiduka
 '*  更新履歴  : 2015/05/20 Rev 15.05.20  PermissionDenied発生時の対応(保守) by 樋野
+'*  更新履歴  : Rev 24.02.14 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） マルチプロセス対応 by 廣瀬
 '************************************************************************
 
 '◇◇◇◇◇　変数宣言　◇◇◇◇◇
@@ -502,6 +503,7 @@ Private Function afInsDb() As Boolean
 '*  備考　　　:
 '*  更新履歴　: 2004/04/29 Ver 001 版数を001とする  by 山村
 '*  更新履歴　: 2004/12/02 Ver 002 Wﾃｰﾌﾞﾙより作成   by Moto
+'*  更新履歴  : Rev 24.02.14 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） マルチプロセス対応 by 廣瀬
 '************************************************************************
 Dim xSql                As String   'SQL
 Dim xRow                As Integer
@@ -546,6 +548,7 @@ On Error GoTo Err_Proc
     
     xSql = " SELECT 企業CD,店舗CD,仕入先CD,営業所CD,納品日,企業食材CD" & _
            " FROM WH_店舗仕分F" & _
+           " WHERE 企業CD = " & agComCd & _
            " GROUP BY 企業CD,店舗CD,仕入先CD,営業所CD,納品日,企業食材CD" & _
            " ORDER BY 企業CD,店舗CD,仕入先CD,営業所CD,納品日,企業食材CD"
            
@@ -1017,6 +1020,7 @@ Private Function afInsDb_Tenpo() As Boolean
 '*  戻り値　　: True:成功 false:失敗
 '*  備考　　　:
 '*  更新履歴　: 2004/11/30 Ver 001 版数を001とする  by:Moto
+'*  更新履歴  : Rev 24.02.14 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） マルチプロセス対応 by 廣瀬
 '************************************************************************
 Dim xSql            As String   'SQL
 Dim xRow            As Integer
@@ -1061,6 +1065,7 @@ On Error GoTo Err_Proc
            " 仕分店舗CD,仕分店舗名カナ,仕分店舗名," & _
            " 企業食材CD,企業食材名称,発注数量,発注単価,発注単位,発注金額" & _
            " FROM WH_店舗仕分F" & _
+           " WHERE 企業CD = " & agComCd & _
            " ORDER BY 企業CD,店舗CD,仕入先CD,営業所CD,納品日,仕分店舗CD,企業食材CD"
            
 '    If cDaoSel2Mem(xSql, agArrData()) <> SQL_SUCCESS Then
@@ -1151,6 +1156,7 @@ Private Function afInsWDb(ByRef pDat() As String) As Boolean
 '*  備考　　　:
 '*  更新履歴　: 2004/04/29 Ver 001 版数を001とする  by 山村
 '*  更新履歴　: 2004/12/01 Ver 002 Wテーブルへ一時保存  by Moto
+'*  更新履歴  : Rev 24.02.14 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） マルチプロセス対応 by 廣瀬
 '************************************************************************
 Dim xSql As String                  'SQL
 Dim xRow As Integer
@@ -1195,7 +1201,7 @@ On Error GoTo Err_Proc
 '◇◇◇◇◇ 04/12/02 DEL By:Moto E ◇◇◇◇◇
     
     'WH_店舗仕分Fﾃﾞｰﾀ削除
-    xSql = " DELETE FROM WH_店舗仕分F"
+    xSql = " DELETE FROM WH_店舗仕分F WHERE 企業CD = " & agComCd
     adoConn.Execute xSql
     
     For xRow = 0 To xLoop
