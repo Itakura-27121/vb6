@@ -10,6 +10,7 @@ Attribute VB_Name = "gmp990"
 '   Revision 10.7.28        2010/07/28 メニュー名称のデータ長を50に変更 by 鈴木
 '   Revision 12.4.24　　　  2012/04/24 ﾒﾆｭｰCD型・桁数変更対応 by tamura
 '   Revision 19.9.19　　　  2019/09/19 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
+'   Revision 24.3.29　　　  2024/03/29 V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 白水
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -67,6 +68,7 @@ Private StartChk                As Boolean      '初回フラグ
 Private agstrStartTime          As String       '起動時間
 Private agstrEndTime            As String       '終了時間
 Private agExistTaxRateKubun     As Boolean      '税率区分 True:存在する, False:存在しない
+Private agMenuGenkaDecimalFlg   As Long         'メニュー原価小数入力フラグ
 
 Private agstrUser               As String
 Private agWTKigyocd             As Long         'WT内企業CD
@@ -128,6 +130,7 @@ Private Sub Main()
 '    ASPIT_TYPE         : 1:本番 2:デモ 3:テスト
 '                      +----+----1----+----2----+----3----+----4----+----5----+----6----+
 '' xHikisu = "D:\Temp\apcsv7910398009000000000002589816732006071015192411 abehiro"
+    xHikisu = "C:\tempcab\apcsv0005252609000000000008091381722024032917074411siromizu"
     '----------★★★★★★★テスト用★★★★★★★--------
      
     '起動元判断
@@ -224,6 +227,12 @@ Private Sub Main()
         Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmp990")
         GoTo ErrorHandler
     End Select
+
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "④メニュー原価小数入力フラグを取得", agPosExeID, CInt(agLogFlg))
+
+    Call cDaoGetData("M_企業修正", _
+                     "メニュー原価小数入力フラグ", "企業CD = " & agKigyocd, agMenuGenkaDecimalFlg)
 
      'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "ファイル処理開始", agPosExeID, CInt(agLogFlg))
@@ -607,10 +616,12 @@ Private Function afCheckData() As Boolean
     Dim xTempY      As String
     Dim xTempM      As String
     Dim xSyoriFlg   As Integer
+    Dim xGenkaErorrFlg As Boolean
 
 On Error GoTo ErrorHandler
 
     afCheckData = False
+    xGenkaErorrFlg = False
     
     '予約日
     If agDataTable(YoyakuYMD, 0) = "" Then
@@ -688,11 +699,38 @@ On Error GoTo ErrorHandler
             Call asErrorSet("原価に数値以外が入力されています")
         End If
     Else
-        If Len(agDataTable(Genka, 0)) > 8 Or agDataTable(Genka, 0) > 99999999 Then
-            Call asErrorSet("原価は8桁以内です")
+'        If Len(agDataTable(Genka, 0)) > 8 Or agDataTable(Genka, 0) > 99999999 Then
+'            Call asErrorSet("原価は8桁以内です")
+'        End If
+        '桁数チェック
+        If agMenuGenkaDecimalFlg Then
+            If Len(agDataTable(Genka, 0)) > 9 Or InStr(1, agDataTable(Genka, 0), ".") > 7 _
+            Or Len(agDataTable(Genka, 0)) - IIf(InStr(1, agDataTable(Genka, 0), ".") = 0, Len(agDataTable(Genka, 0)), InStr(1, agDataTable(Genka, 0), ".")) > 2 _
+            Or CDbl(agDataTable(Genka, 0)) >= 1000000 Then
+                xGenkaErorrFlg = True
+            End If
+        Else
+            If Len(agDataTable(Genka, 0)) > 6 Or agDataTable(Genka, 0) > 999999 Then
+                xGenkaErorrFlg = True
+            End If
         End If
-        If agDataTable(Genka, 0) < 0 Or Format(agDataTable(Genka, 0), "#######0") <> CCur(agDataTable(Genka, 0)) Then
-  '      If agDataTable(Genka, 0) < 0 Or Format(agDataTable(Genka, 0), "#######0") <> agDataTable(Genka, 0) Then
+        If xGenkaErorrFlg Then
+            Call asErrorSet("原価は6桁以内です")
+        End If
+        'エラーﾌﾗｸﾞ初期化
+        xGenkaErorrFlg = False
+        '正数チェック
+        If agMenuGenkaDecimalFlg Then
+            If agDataTable(Genka, 0) < 0 Then
+                xGenkaErorrFlg = True
+            End If
+        Else
+            If agDataTable(Genka, 0) < 0 Or Format(agDataTable(Genka, 0), "#######0") <> CCur(agDataTable(Genka, 0)) Then
+  '          If agDataTable(Genka, 0) < 0 Or Format(agDataTable(Genka, 0), "#######0") <> agDataTable(Genka, 0) Then
+                xGenkaErorrFlg = True
+            End If
+        End If
+        If xGenkaErorrFlg Then
             Call asErrorSet("原価は正の整数を設定して下さい")
         End If
     End If
