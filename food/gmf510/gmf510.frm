@@ -454,12 +454,12 @@ Dim xBikou As String            '”õl
                             xMenuBunrui1 = afSetKoteicho(" ", 4, 1, 1)
                         Else
                         'TODO:afSetKoteicho()‚Ì‘æ“ñˆø”Å‘å’l‚ğİ’è
-                            xMenuBunrui1 = afSetKoteicho(CStr(xRs(11)), 1, 1, 1)
+                            xMenuBunrui1 = afSetKoteicho(CStr(xRs(11)), 100, 1, 1)
                         End If
                         If IsNull(xRs(12)) Then
                             xMenuBunrui2 = afSetKoteicho(" ", 4, 1, 1)
                         Else
-                            xMenuBunrui2 = afSetKoteicho(CStr(xRs(12)), 1, 1, 1)
+                            xMenuBunrui2 = afSetKoteicho(CStr(xRs(12)), 100, 1, 1)
                         End If
                         
                         xRs.MoveNext
