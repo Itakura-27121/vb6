@@ -297,21 +297,24 @@ Dim xRs As New Recordset
 Dim xLine As String
 
 '固定長 変数
-Dim xKigyoCd As String   '企業CD
-Dim xTenpoCd As String   '店舗CD
-Dim xYoyaku As String    '予約日
-Dim xBumonCd As String   'ﾒﾆｭｰ部門CD
-Dim xMenuCd As String    'ﾒﾆｭｰCD
-Dim xMenuNm As String    'ﾒﾆｭｰ名称
-Dim xBaika As String     '売価
-Dim xGenka As String     '原価
-Dim xRitsu() As String   '原価率
-Dim xIntRitsu As String  '原価率(整数部)
-Dim xDecRitsu As String  '原価率(小数部)
-Dim xLeadTime As String  '発注ﾘｰﾄﾞﾀｲﾑ
-Dim xZeiKbn As String    '消費税区分
-Dim xZeiritsuKbn As String '消費税率区分
-Dim xBikou As String     '備考
+Dim xKigyoCd As String          '企業CD
+Dim xTenpoCd As String          '店舗CD
+Dim xYoyaku As String           '予約日
+Dim xBumonCd As String          'ﾒﾆｭｰ部門CD
+Dim xMenuCd As String           'ﾒﾆｭｰCD
+Dim xMenuNm As String           'ﾒﾆｭｰ名称
+Dim xBaika As String            '売価
+Dim xGenka As String            '原価
+Dim xRitsu() As String          '原価率
+Dim xIntRitsu As String         '原価率(整数部)
+Dim xDecRitsu As String         '原価率(小数部)
+Dim xLeadTime As String         '発注ﾘｰﾄﾞﾀｲﾑ
+Dim xZeiKbn As String           '消費税区分
+Dim xZeiritsuKbn As String      '消費税率区分
+Dim xBunruiSetteiKbn As String  '分類設定区分
+Dim xMenuBunrui1 As String      'ﾒﾆｭｰ分類1
+Dim xMenuBunrui2 As String      'ﾒﾆｭｰ分類2
+Dim xBikou As String            '備考
     
     On Error GoTo Error_Proc
     
@@ -405,8 +408,8 @@ Dim xBikou As String     '備考
             xBikou = afSetKoteicho(" ", 23, 1, 1)            '備考
             Do Until xRs.EOF
                 xLine = ""
-                '項目数が11であることのﾁｪｯｸ
-                If xRs.Fields.Count = 11 Then
+                '項目数が14であることのﾁｪｯｸ
+                If xRs.Fields.Count = 14 Then
                     'xMenuCd = afSetKoteicho(CStr(xRs(2)), 14, 0, 0)
                     xMenuCd = afSetKoteicho(CStr(xRs(2)), 8, 0, 0)
                     If xIdx = CLng(xMenuCd) Then
@@ -439,6 +442,23 @@ Dim xBikou As String     '備考
                         Else
                             xZeiritsuKbn = afSetKoteicho(CStr(xRs(9)), 1, 0, 0)
                         End If
+                        If IsNull(xRs(10)) Then
+                            '固定長は店舗ﾒﾆｭｰDL時のみのため、M_ﾒﾆｭｰ分類選択.Key区分=1(=店舗)
+                            xBunruiSetteiKbn = afSetKoteicho("1", 1, 0, 0)
+                        Else
+                            xBunruiSetteiKbn = afSetKoteicho(CStr(xRs(10)), 1, 0, 0)
+                        End If
+                        If IsNull(xRs(11)) Then
+                            xMenuBunrui1 = afSetKoteicho(" ", 4, 1, 1)
+                        Else
+                        'TODO:afSetKoteicho()の第二引数最大値を設定
+                            xMenuBunrui1 = afSetKoteicho(CStr(xRs(11)), 1, 1, 1)
+                        End If
+                        If IsNull(xRs(12)) Then
+                            xMenuBunrui2 = afSetKoteicho(" ", 4, 1, 1)
+                        Else
+                            xMenuBunrui2 = afSetKoteicho(CStr(xRs(12)), 1, 1, 1)
+                        End If
                         
                         xRs.MoveNext
                     Else
@@ -455,10 +475,13 @@ Dim xBikou As String     '備考
                         xLeadTime = afSetKoteicho("0", 1, 0, 0)
                         xZeiKbn = afSetKoteicho("0", 1, 0, 0)
                         xZeiritsuKbn = afSetKoteicho("0", 1, 0, 0)
+                        xBunruiSetteiKbn = afSetKoteicho("1", 1, 0, 0)
+                        xMenuBunrui1 = afSetKoteicho(" ", 4, 1, 1)
+                        xMenuBunrui2 = afSetKoteicho(" ", 4, 1, 1)
                     End If
                     xLine = xKigyoCd & "," & xTenpoCd & "," & xYoyaku & "," & xBumonCd & "," & xMenuCd & "," & _
                             xMenuNm & "," & xBaika & "," & xGenka & "," & xIntRitsu & xDecRitsu & "," & _
-                            xLeadTime & "," & xZeiKbn & "," & xZeiritsuKbn & "," & xBikou
+                            xLeadTime & "," & xZeiKbn & "," & xZeiritsuKbn &"," & xBunruiSetteiKbn &"," & xMenuBunrui1 &"," & xMenuBunrui2 & "," & xBikou
                             
                     '1行書き込み
                     Print #xFreefile, xLine
