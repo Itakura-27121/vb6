@@ -314,8 +314,6 @@ Dim xLeadTime As String         '発注ﾘｰﾄﾞﾀｲﾑ
 Dim xZeiKbn As String           '消費税区分
 Dim xZeiritsuKbn As String      '消費税率区分
 Dim xBunruiSetteiKbn As String  '分類設定区分
-Dim xMenuBunrui1 As String      'ﾒﾆｭｰ分類1
-Dim xMenuBunrui2 As String      'ﾒﾆｭｰ分類2
 Dim xBikou As String            '備考
     
     On Error GoTo Error_Proc
@@ -450,17 +448,6 @@ Dim xBikou As String            '備考
                         Else
                             xBunruiSetteiKbn = afSetKoteicho(CStr(xRs(10)), 1, 0, 0)
                         End If
-                        If IsNull(xRs(11)) Then
-                            xMenuBunrui1 = afSetKoteicho(" ", 4, 1, 1)
-                        Else
-                        'TODO:afSetKoteicho()の第二引数最大値を設定
-                            xMenuBunrui1 = afSetKoteicho(CStr(xRs(11)), 100, 1, 1)
-                        End If
-                        If IsNull(xRs(12)) Then
-                            xMenuBunrui2 = afSetKoteicho(" ", 4, 1, 1)
-                        Else
-                            xMenuBunrui2 = afSetKoteicho(CStr(xRs(12)), 100, 1, 1)
-                        End If
                         
                         xRs.MoveNext
                     Else
@@ -478,12 +465,10 @@ Dim xBikou As String            '備考
                         xZeiKbn = afSetKoteicho("0", 1, 0, 0)
                         xZeiritsuKbn = afSetKoteicho("0", 1, 0, 0)
                         xBunruiSetteiKbn = afSetKoteicho("1", 1, 0, 0)
-                        xMenuBunrui1 = afSetKoteicho(" ", 4, 1, 1)
-                        xMenuBunrui2 = afSetKoteicho(" ", 4, 1, 1)
                     End If
                     xLine = xKigyoCd & "," & xTenpoCd & "," & xYoyaku & "," & xBumonCd & "," & xMenuCd & "," & _
                             xMenuNm & "," & xBaika & "," & xGenka & "," & xIntRitsu & xDecRitsu & "," & _
-                            xLeadTime & "," & xZeiKbn & "," & xZeiritsuKbn &"," & xBunruiSetteiKbn &"," & xMenuBunrui1 &"," & xMenuBunrui2 & "," & xBikou
+                            xLeadTime & "," & xZeiKbn & "," & xZeiritsuKbn &"," & xBunruiSetteiKbn &"," & xBikou
                             
                     '1行書き込み
                     Print #xFreefile, xLine
