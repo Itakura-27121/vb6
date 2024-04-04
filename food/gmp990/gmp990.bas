@@ -138,7 +138,6 @@ Private Sub Main()
 '    ASPIT_TYPE         : 1:本番 2:デモ 3:テスト
 '                      +----+----1----+----2----+----3----+----4----+----5----+----6----+
 '' xHikisu = "D:\Temp\apcsv7910398009000000000002589816732006071015192411 abehiro"
-    xHikisu = "C:\tempcab\apcsv0005252609000000000008091381722024032917074411siromizu"
     '----------★★★★★★★テスト用★★★★★★★--------
      
     '起動元判断
@@ -181,7 +180,7 @@ Private Sub Main()
                      " AND 作成日付='" & agSakuseiDate & "'", agWTKigyocd)
 
     'テーブル再定義
-    'ReDim Preserve agDataTable(xMaxFld, 0)
+    ReDim Preserve agDataTable(xMaxFld, 0)
         
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "②ファイルのパスを取得", agPosExeID, CInt(agLogFlg))
@@ -251,19 +250,15 @@ Private Sub Main()
         aglngMenuBunruiCnt = UBound(agMenuBunruiTable, 2)
         
     Case SQL_DATA_NONE
-        agErrMsg_ASPIT = "ﾒﾆｭｰ分類マスタが存在しません"
-        Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmp990")
-        GoTo ErrorHandler
+        aglngMenuBunruiCnt = -1
+    
     Case SQL_NG
         agErrMsg_ASPIT = "ﾒﾆｭｰ分類データ取得時にエラーが起こりました"
         Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmp990")
         GoTo ErrorHandler
     End Select
-     
-    'テーブル再定義
-    ReDim Preserve agDataTable(xMaxFld, aglngMenuBunruiCnt)
-     
-     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+        
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "ファイル処理開始", agPosExeID, CInt(agLogFlg))
     
     'ファイルが存在している間繰り返す
@@ -617,16 +612,26 @@ On Error GoTo ErrorHandler
                     If Left(xGyoStr, 1) = ";" Then
                         xGyoStr = Right(xGyoStr, Len(xGyoStr) - 1)      '「 ; 」を飛ばす
                         If xDataStr <> "" Then
-                            xcount = xcount + 1                             'カウントアップ
-                            agDataTable(agIdx, xcount) = xDataStr
+                            If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then 'メニュー分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
+                                xcount = xcount + 1                               'カウントアップ
+                                If UBound(agDataTable, 2) < xcount Then
+                                    ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                                End If
+                                agDataTable(agIdx, xcount) = xDataStr
+                            End If
                         End If
                         xDataStr = ""                                   '変数初期化
                     End If
                 Loop
                 
                 If xDataStr <> "" Then
-                    xcount = xcount + 1                             'カウントアップ
-                    agDataTable(agIdx, xcount) = xDataStr
+                    If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then      'メニュー分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
+                        xcount = xcount + 1                                    'カウントアップ
+                        If UBound(agDataTable, 2) < xcount Then
+                            ReDim Preserve agDataTable(xMaxFld, xcount)        'テーブル再定義（追加）
+                        End If
+                        agDataTable(agIdx, xcount) = xDataStr
+                    End If
                 End If
                 
                 If agIdx = MenuBunruiCD1 Then
@@ -697,9 +702,7 @@ On Error GoTo ErrorHandler
     xCheckErorrFlg = False
     xMenuBunrui1ExistCnt = 0
     xMenuBunrui2ExistCnt = 0
-    
-    '予約日
-    
+        
     '予約日
     If agDataTable(YoyakuYMD, 0) = "" Then
         Call asErrorSet("予約日は必須項目です")
@@ -944,29 +947,32 @@ On Error GoTo ErrorHandler
          Call asErrorSet("メニュー分類2は4桁以内です")
     End If
   
-  ' メニュー分類マスタ存在チェック
-    For xIdx = 0 To aglngMenuBunruiCnt
-        ' メニュー分類1
-        If CInt(agMenuBunruiTable(0, xIdx)) = 1 Then
-            For xIdx2 = 0 To aglngMenuBunrui1Cnt
-                If CInt(agMenuBunruiTable(1, xIdx)) = CInt(agDataTable(MenuBunruiCD1, xIdx2)) Then
-                    xMenuBunrui1ExistCnt = xMenuBunrui1ExistCnt + 1    ' カウントアップ（存在数）
-                    Exit For
-                End If
-            Next
-        End If
-         ' メニュー分類2
-        If CInt(agMenuBunruiTable(0, xIdx)) = 2 Then
-            For xIdx2 = 0 To aglngMenuBunrui2Cnt
-                If CInt(agMenuBunruiTable(1, xIdx)) = CInt(agDataTable(MenuBunruiCD2, xIdx2)) Then
-                    xMenuBunrui2ExistCnt = xMenuBunrui2ExistCnt + 1    ' カウントアップ（存在数）
-                    Exit For
-                End If
-            Next
-        End If
-    Next
+    ' メニュー分類マスタ存在チェック
+    If aglngMenuBunruiCnt <> -1 Then
+        For xIdx = 0 To aglngMenuBunruiCnt
+            ' メニュー分類1
+            If CInt(agMenuBunruiTable(0, xIdx)) = 1 Then
+                For xIdx2 = 0 To aglngMenuBunrui1Cnt
+                    If CInt(agMenuBunruiTable(1, xIdx)) = CInt(agDataTable(MenuBunruiCD1, xIdx2)) Then
+                        xMenuBunrui1ExistCnt = xMenuBunrui1ExistCnt + 1    ' カウントアップ（存在数）
+                        Exit For
+                    End If
+                Next
+            End If
+            ' メニュー分類2
+            If CInt(agMenuBunruiTable(0, xIdx)) = 2 Then
+                For xIdx2 = 0 To aglngMenuBunrui2Cnt
+                    If CInt(agMenuBunruiTable(1, xIdx)) = CInt(agDataTable(MenuBunruiCD2, xIdx2)) Then
+                        xMenuBunrui2ExistCnt = xMenuBunrui2ExistCnt + 1    ' カウントアップ（存在数）
+                        Exit For
+                    End If
+                Next
+            End If
+        Next
+    End If
+    
     '存在しない値があるとエラー
-    If (aglngMenuBunrui1Cnt + 1 <> xMenuBunrui1ExistCnt) And (aglngMenuBunrui2Cnt + 1 <> xMenuBunrui2ExistCnt) Then
+    If (aglngMenuBunrui1Cnt + 1 <> xMenuBunrui1ExistCnt) Or (aglngMenuBunrui2Cnt + 1 <> xMenuBunrui2ExistCnt) Then
         Call asErrorSet("存在しないメニュー分類が指定されています")
     End If
     
