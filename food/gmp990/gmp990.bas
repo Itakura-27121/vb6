@@ -787,18 +787,14 @@ On Error GoTo ErrorHandler
             If Len(agDataTable(Genka, 0)) > 9 Or InStr(1, agDataTable(Genka, 0), ".") > 7 _
             Or Len(agDataTable(Genka, 0)) - IIf(InStr(1, agDataTable(Genka, 0), ".") = 0, Len(agDataTable(Genka, 0)), InStr(1, agDataTable(Genka, 0), ".")) > 2 _
             Or CDbl(agDataTable(Genka, 0)) >= 1000000 Then
-                xCheckErorrFlg = True
+                Call asErrorSet("原価は整数6桁、小数2桁以内です")
             End If
         Else
             If Len(agDataTable(Genka, 0)) > 6 Or agDataTable(Genka, 0) > 999999 Then
-                xCheckErorrFlg = True
+                Call asErrorSet("原価は6桁以内です")
             End If
         End If
-        If xCheckErorrFlg Then
-            Call asErrorSet("原価は6桁以内です")
-        End If
-        'エラーﾌﾗｸﾞ初期化
-        xCheckErorrFlg = False
+
         '正数チェック
         If agMenuGenkaDecimalFlg Then
             If agDataTable(Genka, 0) < 0 Then
@@ -900,7 +896,6 @@ On Error GoTo ErrorHandler
     End If
     
     ' 変数初期化
-    xCheckErorrFlg = False
     xIsNumericErorrCnt = 0
     xDigitErorrCnt = 0
     
@@ -924,7 +919,6 @@ On Error GoTo ErrorHandler
     End If
     
      ' 変数初期化
-    xCheckErorrFlg = False
     xIsNumericErorrCnt = 0
     xDigitErorrCnt = 0
     
