@@ -36,7 +36,6 @@ Attribute VB_Exposed = False
 '*               : Rev 19.9.27 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
 '*               : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
 '*               : Rev 22.1.5   No.265 ASPIT売上・在庫棚卸・損益機能のマルチブラウザ対応（優先度：中）（s-1126） by 吉村
-'*               : Rev 24.4.2   V2A9-884 メニューマスタＵＬ対応項目の追加（s-1279） by 山下
 '*********************************************************
 Option Explicit
 Option Base 0
@@ -287,7 +286,6 @@ Private Function afSetCsv()
 '*            : Rev 19.9.27 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
 '*            : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014） by 川村
 '*            : Rev 22.1.5   No.265 ASPIT売上・在庫棚卸・損益機能のマルチブラウザ対応（優先度：中）（s-1126） by 吉村
-'*            : Rev 24.4.2   V2A9-884 メニューマスタＵＬ対応項目の追加（s-1279） by 山下
 '************************************************************************
 Dim xFreefile As Integer
 Dim xCol As Long
@@ -313,7 +311,6 @@ Dim xDecRitsu As String         '原価率(小数部)
 Dim xLeadTime As String         '発注ﾘｰﾄﾞﾀｲﾑ
 Dim xZeiKbn As String           '消費税区分
 Dim xZeiritsuKbn As String      '消費税率区分
-Dim xBunruiSetteiKbn As String  '分類設定区分
 Dim xBikou As String            '備考
     
     On Error GoTo Error_Proc
@@ -408,8 +405,8 @@ Dim xBikou As String            '備考
             xBikou = afSetKoteicho(" ", 23, 1, 1)            '備考
             Do Until xRs.EOF
                 xLine = ""
-                '項目数が14であることのﾁｪｯｸ
-                If xRs.Fields.Count = 14 Then
+                '項目数が11であることのﾁｪｯｸ
+                If xRs.Fields.Count = 11 Then
                     'xMenuCd = afSetKoteicho(CStr(xRs(2)), 14, 0, 0)
                     xMenuCd = afSetKoteicho(CStr(xRs(2)), 8, 0, 0)
                     If xIdx = CLng(xMenuCd) Then
@@ -442,12 +439,6 @@ Dim xBikou As String            '備考
                         Else
                             xZeiritsuKbn = afSetKoteicho(CStr(xRs(9)), 1, 0, 0)
                         End If
-                        If IsNull(xRs(10)) Then
-                            '固定長は店舗ﾒﾆｭｰDL時のみのため、M_ﾒﾆｭｰ分類選択.Key区分=1(=店舗)
-                            xBunruiSetteiKbn = afSetKoteicho("1", 1, 0, 0)
-                        Else
-                            xBunruiSetteiKbn = afSetKoteicho(CStr(xRs(10)), 1, 0, 0)
-                        End If
                         
                         xRs.MoveNext
                     Else
@@ -464,11 +455,10 @@ Dim xBikou As String            '備考
                         xLeadTime = afSetKoteicho("0", 1, 0, 0)
                         xZeiKbn = afSetKoteicho("0", 1, 0, 0)
                         xZeiritsuKbn = afSetKoteicho("0", 1, 0, 0)
-                        xBunruiSetteiKbn = afSetKoteicho("1", 1, 0, 0)
                     End If
                     xLine = xKigyoCd & "," & xTenpoCd & "," & xYoyaku & "," & xBumonCd & "," & xMenuCd & "," & _
                             xMenuNm & "," & xBaika & "," & xGenka & "," & xIntRitsu & xDecRitsu & "," & _
-                            xLeadTime & "," & xZeiKbn & "," & xZeiritsuKbn &"," & xBunruiSetteiKbn &"," & xBikou
+                            xLeadTime & "," & xZeiKbn & "," & xZeiritsuKbn &"," & xBikou
                             
                     '1行書き込み
                     Print #xFreefile, xLine
