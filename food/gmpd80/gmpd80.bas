@@ -4,22 +4,23 @@ Attribute VB_Name = "gmpd80"
 '   2006/08/25  Revision 6.8.29     新規作成 by 安倍
 '   2013/05/21  Revision 13.5.15    アップロード項目追加対応（終了日） by 江崎
 '   2019/09/19  Revision 19.9.19    No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
+'   2024/04/04  Revision 24.4.4     V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 白水
 '************************************************************************
 Option Explicit
 Option Base 0
 
-'upd sta Revision 13.5.15
-Const agintCSVCnt = 12   ' CSV処理項目数(カンマの数) 予約日,ﾒﾆｭｰ部門CD,ﾒﾆｭｰCD,ﾒﾆｭｰ名称
-                        ' ,売価,原価,原価率,発注ﾘｰﾄﾞﾀｲﾑ,ABC区分,消費税区分,消費税率区分,終了日
+'upd sta Revision 24.4.4
+Const agintCSVCnt = 15   ' CSV処理項目数(カンマの数) 予約日,ﾒﾆｭｰ部門CD,ﾒﾆｭｰCD,ﾒﾆｭｰ名称
+                        ' ,売価,原価,原価率,発注ﾘｰﾄﾞﾀｲﾑ,ABC区分,消費税区分,消費税率区分,終了日,分類設定区分,メニュー分類1,メニュー分類2
 'Const agintCSVCnt = 8
-'upd end Revision 13.5.15
+'upd end Revision 24.4.4
 
-'upd end Revision 13.5.15
-Const xMaxFld = 15      ' 企業CD,業態CD,予約日,
+'upd end Revision 24.4.4
+Const xMaxFld = 18      ' 企業CD,業態CD,予約日,
                         ' ﾒﾆｭｰ部門CD,ﾒﾆｭｰCD,ﾒﾆｭｰ名称,売価,原価,原価率,
-                        ' 発注ﾘｰﾄﾞﾀｲﾑ,ABC区分,消費税区分,消費税率区分,ﾕｰｻﾞID,更新日付
+                        ' 発注ﾘｰﾄﾞﾀｲﾑ,ABC区分,消費税区分,消費税率区分,ﾕｰｻﾞID,更新日付,分類設定区分,メニュー分類1,メニュー分類2
 'Const xMaxFld = 13
-'upd end Revision 13.5.15
+'upd end Revision 24.4.4
 
 Const KigyoCD = 0
 Const GyotaiCD = 1
@@ -43,6 +44,10 @@ Const SyuryoYMD = 13
 Const UserID = 14
 Const KoushinYMD = 15
 'upd end Revision 13.5.15
+Const MenuBunruiKubun = 16
+Const MenuBunruiCD1 = 17
+Const MenuBunruiCD2 = 18
+
 
 Private agFileNM                As String       '対象ファイル名(引数でGET)
 Private agDataTable()           As String       '更新用データ格納配列(サーバーのTBLと同じフォーマット)
@@ -75,6 +80,12 @@ Private StartChk                As Boolean      '初回フラグ
 Private agstrStartTime          As String       '起動時間
 Private agstrEndTime            As String       '終了時間
 Private agExistTaxRateKubun     As Boolean      '税率区分 True:存在する, False:存在しない
+Private agMenuGenkaDecimalFlg   As Long         'メニュー原価小数入力フラグ
+Private agMenuBunruiTable()     As String       'ﾒﾆｭｰ分類用データ格納配列
+Private aglngMenuBunruiCnt      As Long         'ﾒﾆｭｰ分類数
+Private aglngMenuBunrui1Cnt   As Long           'ﾒﾆｭｰ分類1数
+Private aglngMenuBunrui2Cnt   As Long           'ﾒﾆｭｰ分類2数
+Private agMenuBunruiKubunExistFlg As Long       'メニュー原価小数入力フラグ
 
 Private agstrUser               As String
 Private agWTKigyocd             As Long         'WT内企業CD
@@ -96,6 +107,7 @@ Private Sub Main()
 '* 更新履歴　: 2006/08/25 Rev6.8.29 新規作成 by 安倍
 '*  　　　 　: 2013/05/21 Rev13.5.15 アップロード項目追加対応（終了日） by 江崎
 '*           : 2019/09/19 Rev19.9.19 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
+'*           : 2024/04/04 Rev24.4.4  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 白水
 '************************************************************************
     Dim xFreefile       As Integer
     Dim xFreefile_cp    As Integer
@@ -133,7 +145,7 @@ Private Sub Main()
 ''              xHikisu = "D:\Temp\apcsv7910398009000000000008495833962006082515295211 abehiro"
     
     'xHikisu = "D:\project\ZADC\csv\apcsv7900000009000000000009979000002013052314054411 abehiro"
-
+xHikisu = "C:\tempcab\apcsv0005252609000000000009746257462024040514380911siromizu"
     '----------★★★★★★★テスト用★★★★★★★--------
 
     '起動元判断
@@ -220,6 +232,24 @@ Private Sub Main()
             GoTo ErrorHandler
     End Select
 
+    'メニー原価小数入力フラグ取得
+    Call cDaoGetData("M_企業修正", _
+                     "メニュー原価小数入力フラグ", "企業CD = " & agKigyocd, agMenuGenkaDecimalFlg)
+
+    'メニュー分類を取得
+    dbSQL = "SELECT ﾒﾆｭｰ分類区分,ﾒﾆｭｰ分類CD FROM M_ﾒﾆｭｰ分類 WHERE 企業CD = " & agKigyocd & " AND ﾒﾆｭｰ分類区分 IN (1,2)"
+    Select Case cDaoSel2Mem(dbSQL, agMenuBunruiTable())
+    Case SQL_SUCCESS
+        aglngMenuBunruiCnt = UBound(agMenuBunruiTable, 2)
+        
+    Case SQL_DATA_NONE
+        aglngMenuBunruiCnt = -1
+    
+    Case SQL_NG
+        agErrMsg_ASPIT = "ﾒﾆｭｰ分類データ取得時にエラーが起こりました"
+        GoTo ErrorHandler
+    End Select
+    
     'ファイルが存在している間繰り返す
     Do Until agPath = ""
         'フリーファイルナンバー取得
@@ -537,6 +567,7 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
 '*  更新履歴　: 2006/08/25 Rev6.8.29 新規作成 by 安倍
 '*  　　　　　: 2013/05/21 Rev13.5.15 アップロード項目追加対応（終了日） by 江崎
 '*            : 2019/09/19 Rev19.9.19 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
+'*            : 2024/04/04 Rev24.4.4  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 白水
 '************************************************************************
     Dim xDataStr    As String
     Dim x1Str       As String
@@ -547,7 +578,12 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
     Dim xCIndex         '比較インデックス
     Dim xblnChkFlg      'データをセットしたかどうかのフラグ
     '----------------upd end Rev13.5.15
-
+    Dim xIdx                 As Integer
+    Dim agarrMenuBunruiCDStr() As String
+    aglngMenuBunrui1Cnt = -1
+    aglngMenuBunrui2Cnt = -1
+    agMenuBunruiKubunExistFlg = 0
+    
     On Error GoTo ErrorHandler
     afDataSet = False
     
@@ -561,7 +597,7 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
     'For agIdx = 0 To xMaxFld
     '----------------upd end Rev13.5.15
        xDataStr = ""       'クリア
-        xcount = 0
+        xcount = -1
         
         Select Case agIdx
             Case KigyoCD
@@ -585,6 +621,10 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
                         If agFileHeader(xHIndex, 1) = "1" Then
                             For xCIndex = 0 To UBound(agarrHeaderStr)
                                 If agFileHeader(xHIndex, 0) = agarrHeaderStr(xCIndex) Then
+                                    If agarrHeaderStr(xCIndex) = "分類設定区分" Then
+                                        agMenuBunruiKubunExistFlg = 1             '分類設定区分が存在する
+                                    End If
+
                                     If UBound(agarrGyoStr) >= xCIndex Then
                                         xDataStr = agarrGyoStr(xCIndex)
                                     End If
@@ -618,8 +658,29 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
                             agDataTable(agIdx, 0) = "1"
                         End If
                     Else
-                        '全角文字を半角文字に変換した上で設定
-                        agDataTable(agIdx, 0) = StrConv(xDataStr, vbNarrow)
+                        If (agIdx = MenuBunruiCD1 Or agIdx = MenuBunruiCD2) And xDataStr <> "" Then
+                            agarrMenuBunruiCDStr = Split(xDataStr, ";")
+                            For xIdx = 0 To UBound(agarrMenuBunruiCDStr)
+                                If agarrMenuBunruiCDStr(xIdx) <> "" Then
+                                    If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then 'メニュー分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
+                                        xcount = xcount + 1                               'カウントアップ
+                                        If UBound(agDataTable, 2) < xcount Then
+                                            ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                                        End If
+                                        agDataTable(agIdx, xcount) = agarrMenuBunruiCDStr(xIdx)
+                                    End If
+                                End If
+                            Next
+                            If agIdx = MenuBunruiCD1 Then
+                                aglngMenuBunrui1Cnt = xcount                        'メニュー分類1の個数を設定
+                            Else
+                                aglngMenuBunrui2Cnt = xcount                        'メニュー分類2の個数を設定
+                            End If
+                        Else
+                            '全角文字を半角文字に変換した上で設定
+                            agDataTable(agIdx, 0) = StrConv(xDataStr, vbNarrow)
+                       End If
+                        
                     End If
                 Else
                     ' ﾒﾆｭｰ名称の場合
@@ -666,6 +727,7 @@ Private Function afCheckData() As Boolean
 '*          　: 2012/05/29 Rev 12.5.29 ﾒﾆｭｰCD型・桁数変更対応 by tamura
 '*  　　　　　: 2013/05/21 Rev13.5.15 アップロード項目追加対応（終了日） by 江崎
 '*            : 2019/09/19 Rev 19.9.19 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
+'*            : 2024/04/04 Rev 24.4.4  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 白水
 '************************************************************************
     Dim xRs         As New Recordset
     Dim xFlg        As Boolean
@@ -673,6 +735,12 @@ Private Function afCheckData() As Boolean
     Dim xTempY      As String
     Dim xTempM      As String
     Dim xSyoriFlg   As Integer
+    Dim xCheckErorrFlg As Boolean
+    Dim xIdx2       As Integer
+    Dim xIsNumericErorrCnt As Integer
+    Dim xDigitErorrCnt As Integer
+    Dim xMenuBunrui1ExistCnt As Integer
+    Dim xMenuBunrui2ExistCnt As Integer
 
     On Error GoTo ErrorHandler
     afCheckData = False
@@ -770,15 +838,36 @@ Private Function afCheckData() As Boolean
         'If agDataTable(Genka, 0) < 0 Or Format(agDataTable(Genka, 0), "#######0") <> CCur(agDataTable(Genka, 0)) Then
         '    Call asErrorSet("原価は正の整数を設定して下さい")
         'End If
-        If Len(agDataTable(Genka, 0)) > 9 Or InStr(1, agDataTable(Genka, 0), ".") > 7 _
-        Or Len(agDataTable(Genka, 0)) - IIf(InStr(1, agDataTable(Genka, 0), ".") = 0, Len(agDataTable(Genka, 0)), InStr(1, agDataTable(Genka, 0), ".")) > 2 _
-        Or CDbl(agDataTable(Genka, 0)) >= 1000000 Then
-            Call asErrorSet("原価は整数6桁、小数2桁以内です")
+        
+        '桁数チェック
+        If agMenuGenkaDecimalFlg Then
+            If Len(agDataTable(Genka, 0)) > 9 Or InStr(1, agDataTable(Genka, 0), ".") > 7 _
+            Or Len(agDataTable(Genka, 0)) - IIf(InStr(1, agDataTable(Genka, 0), ".") = 0, Len(agDataTable(Genka, 0)), InStr(1, agDataTable(Genka, 0), ".")) > 2 _
+            Or CDbl(agDataTable(Genka, 0)) >= 1000000 Then
+                Call asErrorSet("原価は整数6桁、小数2桁以内です")
+            End If
+        Else
+            If Len(agDataTable(Genka, 0)) > 6 Or agDataTable(Genka, 0) > 999999 Then
+                Call asErrorSet("原価は6桁以内です")
+            End If
         End If
-
-        If agDataTable(Genka, 0) < 0 Then
-            Call asErrorSet("原価は正の数を設定して下さい")
+        
+        '正数チェック
+        If agMenuGenkaDecimalFlg Then
+            If agDataTable(Genka, 0) < 0 Then
+                xCheckErorrFlg = True
+            End If
+        Else
+            If agDataTable(Genka, 0) < 0 Or Format(agDataTable(Genka, 0), "#####0") <> CCur(agDataTable(Genka, 0)) Then
+                xCheckErorrFlg = True
+            End If
         End If
+        If xCheckErorrFlg Then
+            Call asErrorSet("原価は正の整数を設定して下さい")
+        End If
+        'If agDataTable(Genka, 0) < 0 Then
+        '    Call asErrorSet("原価は正の数を設定して下さい")
+        'End If
         '----------------upd end Rev13.5.15
     End If
 
@@ -888,6 +977,96 @@ Private Function afCheckData() As Boolean
     End If
     
     '----------------add end Rev13.5.15
+    
+    ' 分類設定区分(存在する場合、チェックする)
+    If agMenuBunruiKubunExistFlg = 1 Then
+        If IsNumeric(agDataTable(MenuBunruiKubun, 0)) = False Then
+            Call asErrorSet("分類設定区分に数値以外が入力されています")
+        Else
+            If Len(CStr(agDataTable(MenuBunruiKubun, 0))) > 1 Then
+                Call asErrorSet("分類設定区分は1桁以内です")
+            End If
+
+            If CInt(agDataTable(MenuBunruiKubun, 0)) <> 0 And CInt(agDataTable(MenuBunruiKubun, 0)) <> 2 Then
+                Call asErrorSet("業態メニューの分類設定区分は0:業態か2:共通を選択してください")
+            End If
+        End If
+    End If
+    
+    ' 変数初期化
+    xIsNumericErorrCnt = 0
+    xDigitErorrCnt = 0
+    
+    ' メニュー分類1
+    For xIdx = 0 To aglngMenuBunrui1Cnt
+        If IsNumeric(agDataTable(MenuBunruiCD1, xIdx)) = False Then
+            xIsNumericErorrCnt = xIsNumericErorrCnt + 1    ' カウントアップ（エラー数）
+        Else
+            If Len(CStr(agDataTable(MenuBunruiCD1, xIdx))) > 4 Then
+                xDigitErorrCnt = xDigitErorrCnt + 1    ' カウントアップ（エラー数）
+                
+            End If
+        End If
+    Next
+    'エラーがある場合、エラーメッセージを出す
+    If xIsNumericErorrCnt <> 0 Then
+         Call asErrorSet("メニュー分類1に数値以外が入力されています")
+    End If
+    If xDigitErorrCnt <> 0 Then
+         Call asErrorSet("メニュー分類1は4桁以内です")
+    End If
+    
+     ' 変数初期化
+    xIsNumericErorrCnt = 0
+    xDigitErorrCnt = 0
+    
+    ' メニュー分類2
+    For xIdx = 0 To aglngMenuBunrui2Cnt
+        If IsNumeric(agDataTable(MenuBunruiCD2, xIdx)) = False Then
+            xIsNumericErorrCnt = xIsNumericErorrCnt + 1    ' カウントアップ（エラー数）
+        Else
+            If Len(CStr(agDataTable(MenuBunruiCD2, xIdx))) > 4 Then
+                xDigitErorrCnt = xDigitErorrCnt + 1    ' カウントアップ（エラー数）
+                
+            End If
+        End If
+    Next
+    'エラーがある場合、エラーメッセージを出す
+    If xIsNumericErorrCnt <> 0 Then
+         Call asErrorSet("メニュー分類2に数値以外が入力されています")
+    End If
+    If xDigitErorrCnt <> 0 Then
+         Call asErrorSet("メニュー分類2は4桁以内です")
+    End If
+  
+    ' メニュー分類マスタ存在チェック
+    If aglngMenuBunruiCnt <> -1 Then
+        For xIdx = 0 To aglngMenuBunruiCnt
+            ' メニュー分類1
+            If CInt(agMenuBunruiTable(0, xIdx)) = 1 Then
+                For xIdx2 = 0 To aglngMenuBunrui1Cnt
+                    If CInt(agMenuBunruiTable(1, xIdx)) = CInt(agDataTable(MenuBunruiCD1, xIdx2)) Then
+                        xMenuBunrui1ExistCnt = xMenuBunrui1ExistCnt + 1    ' カウントアップ（存在数）
+                        Exit For
+                    End If
+                Next
+            End If
+            ' メニュー分類2
+            If CInt(agMenuBunruiTable(0, xIdx)) = 2 Then
+                For xIdx2 = 0 To aglngMenuBunrui2Cnt
+                    If CInt(agMenuBunruiTable(1, xIdx)) = CInt(agDataTable(MenuBunruiCD2, xIdx2)) Then
+                        xMenuBunrui2ExistCnt = xMenuBunrui2ExistCnt + 1    ' カウントアップ（存在数）
+                        Exit For
+                    End If
+                Next
+            End If
+        Next
+    End If
+    
+    '存在しない値があるとエラー
+    If (aglngMenuBunrui1Cnt + 1 <> xMenuBunrui1ExistCnt) Or (aglngMenuBunrui2Cnt + 1 <> xMenuBunrui2ExistCnt) Then
+        Call asErrorSet("存在しないメニュー分類が指定されています")
+    End If
 
     If agErrMsg = "" Then
         ' エラーが発生していない場合
@@ -932,6 +1111,7 @@ Private Function afDataTouroku() As Boolean
 '*  　　　　　: 2013/05/21 Rev13.5.15 アップロード項目追加対応（終了日）
 '*  　　　　　:                       TMP_レシピ展開_メニュー のデータ削除 by 江崎
 '*            : 2019/09/19 Rev 19.9.19 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
+'*            : 2024/04/04 Rev 24.4.4  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 白水
 '************************************************************************
     Dim xRs     As New Recordset
     Dim i       As Integer
@@ -1055,6 +1235,7 @@ Private Function afDataTouroku() As Boolean
                         For xIndex = 0 To UBound(agFileHeader)
                             'CSVに存在するヘッダのみ対象
                             If agFileHeader(xIndex, 1) = "1" And _
+                               agFileHeader(xIndex, 3) = "0" And _
                                agFileHeader(xIndex, 0) <> "ﾒﾆｭｰCD" And _
                                agFileHeader(xIndex, 0) <> "ｴﾗｰﾒｯｾｰｼﾞ" Then
                                 dbSQL = dbSQL & ","
@@ -1117,6 +1298,7 @@ Private Function afDataTouroku() As Boolean
                             
                             'CSVに存在するヘッダのみ対象
                             If agFileHeader(xIndex, 1) = "1" And _
+                               agFileHeader(xIndex, 3) = "0" And _
                                agFileHeader(xIndex, 0) <> "ﾒﾆｭｰCD" And _
                                agFileHeader(xIndex, 0) <> "ｴﾗｰﾒｯｾｰｼﾞ" Then
                                 
@@ -1188,6 +1370,11 @@ Private Function afDataTouroku() As Boolean
                 End If
 
                 If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
+                
+                'M_ﾒﾆｭｰ分類選択の登録
+                If agMenuBunruiKubunExistFlg = 1 Then
+                    If afMenuBunruiSentakuTouroku() = False Then GoTo ErrorHandler
+                End If
                     
 '----------------add sta Rev13.5.15
                 '予約日または新予約日または終了日の変更があった場合
@@ -1567,12 +1754,14 @@ Private Sub asGetFileHeader()
 '*  機能概要　: ファイルヘッダを設定
 '*  引数　　　:
 '*  戻り値　　:
-'*  備考　　　:
+'*  備考　　　: 【インデックス…1番目:ヘッダの順番、2番目:複数チェック用、3番目:1(数値)2(文字)、4番目:登録テーブル　0（M_ﾒﾆｭｰ）、1（M_ﾒﾆｭｰ分類選択）】
 '* 更新履歴　 : 2013/05/21 Rev13.5.15 新規作成 by 江崎
 '*            : 2019/09/19 Rev 19.9.19 No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 白水
+'*            : 2024/04/04 Rev 24.4.4  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 白水
 '************************************************************************
 
-    ReDim agFileHeader(12, 2) As String
+    Dim i           As Integer
+    ReDim agFileHeader(15, 3) As String
     
     agFileHeader(0, 0) = "予約日"
     agFileHeader(1, 0) = "ﾒﾆｭｰ部門CD"
@@ -1586,7 +1775,10 @@ Private Sub asGetFileHeader()
     agFileHeader(9, 0) = "消費税区分"
     agFileHeader(10, 0) = "消費税率区分"
     agFileHeader(11, 0) = "終了日"
-    agFileHeader(12, 0) = "ｴﾗｰﾒｯｾｰｼﾞ"
+    agFileHeader(12, 0) = "分類設定区分"
+    agFileHeader(13, 0) = "メニュー分類1"
+    agFileHeader(14, 0) = "メニュー分類2"
+    agFileHeader(15, 0) = "ｴﾗｰﾒｯｾｰｼﾞ"
 
     agFileHeader(0, 1) = "0"
     agFileHeader(1, 1) = "0"
@@ -1601,6 +1793,9 @@ Private Sub asGetFileHeader()
     agFileHeader(10, 1) = "0"
     agFileHeader(11, 1) = "0"
     agFileHeader(12, 1) = "0"
+    agFileHeader(13, 1) = "0"
+    agFileHeader(14, 1) = "0"
+    agFileHeader(15, 1) = "0"
 
     agFileHeader(0, 2) = "2"
     agFileHeader(1, 2) = "1"
@@ -1614,10 +1809,150 @@ Private Sub asGetFileHeader()
     agFileHeader(9, 2) = "1"
     agFileHeader(10, 2) = "1"
     agFileHeader(11, 2) = "2"
-    agFileHeader(12, 2) = "2"
+    agFileHeader(12, 2) = "1"
+    agFileHeader(13, 2) = "1"
+    agFileHeader(14, 2) = "1"
+    agFileHeader(15, 2) = "2"
 
+    For i = 0 To UBound(agFileHeader, 2)
+        If i = 12 Or i = 13 Or i = 14 Then
+            agFileHeader(0, 3) = "1"    'M_ﾒﾆｭｰ分類選択
+        Else
+            agFileHeader(0, 3) = "0"    'M_ﾒﾆｭｰ
+        End If
+    Next
 End Sub
 
+Private Function afMenuBunruiSentakuTouroku() As Boolean
+'************************************************************************
+'*  関数名　　: Private Function afMenuBunruiSentakuTouroku() As Boolean
+'*  版数　　　: 001
+'*  機能概要　: M_ﾒﾆｭｰ分類選択にデータ登録
+'*  引数　　　:
+'*  戻り値　　: True : 成功 ,False : 異常終了
+'*  備考　　　:
+'*  更新履歴　: 2024/04/04 Ver 001 版数を001とする V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223）  by 白水
+'************************************************************************
+    Dim xIdx      As Integer
+
+On Error GoTo ErrorHandler
+    afMenuBunruiSentakuTouroku = False
+    
+    Select Case CInt(agDataTable(MenuBunruiKubun, 0))
+    Case 0 '業態
+        '事前削除
+        dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
+        dbSQL = dbSQL & " AND Key区分 = 0 "
+        dbSQL = dbSQL & " AND KeyCD = " & agDataTable(GyotaiCD, 0)
+        dbSQL = dbSQL & " AND ﾒﾆｭｰCD = '" & agDataTable(MenuCD, 0) & "' "
+        
+        If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
+        
+        'メニュー分類1(空の場合、登録しない)
+        If aglngMenuBunrui1Cnt <> -1 Then
+            
+            For xIdx = 0 To aglngMenuBunrui1Cnt
+                dbSQL = " insert into M_ﾒﾆｭｰ分類選択 (企業CD,ﾒﾆｭｰ分類区分,ﾒﾆｭｰ分類CD,Key区分,KeyCD,ﾒﾆｭｰCD,ﾕｰｻﾞID,更新日付) "
+                dbSQL = dbSQL & " values "
+                dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
+                dbSQL = dbSQL & ",1 "
+                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD1, xIdx)
+                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ", " & agDataTable(GyotaiCD, 0)
+                dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
+                dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
+                dbSQL = dbSQL & ", '" & agDataTable(KoushinYMD, 0) & "')"
+                
+                If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
+            Next
+        End If
+        
+        'メニュー分類2(空の場合、登録しない)
+        If aglngMenuBunrui1Cnt <> -1 Then
+            
+            For xIdx = 0 To aglngMenuBunrui2Cnt
+                dbSQL = " insert into M_ﾒﾆｭｰ分類選択 (企業CD,ﾒﾆｭｰ分類区分,ﾒﾆｭｰ分類CD,Key区分,KeyCD,ﾒﾆｭｰCD,ﾕｰｻﾞID,更新日付) "
+                dbSQL = dbSQL & " values "
+                dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
+                dbSQL = dbSQL & ",2 "
+                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD2, xIdx)
+                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ", " & agDataTable(GyotaiCD, 0)
+                dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
+                dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
+                dbSQL = dbSQL & ", '" & agDataTable(KoushinYMD, 0) & "')"
+                
+                If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
+            Next
+        End If
+        
+    Case 2 '共通
+        '事前削除
+        dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
+        dbSQL = dbSQL & " AND Key区分 = 0 "
+        dbSQL = dbSQL & " AND KeyCD = " & agDataTable(GyotaiCD, 0)
+        dbSQL = dbSQL & " AND ﾒﾆｭｰCD = '" & agDataTable(MenuCD, 0) & "' "
+        
+        If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
+        
+        '事前削除
+        dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
+        dbSQL = dbSQL & " AND Key区分 = 2 "
+        dbSQL = dbSQL & " AND KeyCD = " & agDataTable(GyotaiCD, 0)
+        dbSQL = dbSQL & " AND ﾒﾆｭｰCD = '" & agDataTable(MenuCD, 0) & "' "
+        
+        If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
+        
+        'メニュー分類1(空の場合、登録しない)
+        If aglngMenuBunrui1Cnt <> -1 Then
+        
+            For xIdx = 0 To aglngMenuBunrui1Cnt
+                dbSQL = " insert into M_ﾒﾆｭｰ分類選択 (企業CD,ﾒﾆｭｰ分類区分,ﾒﾆｭｰ分類CD,Key区分,KeyCD,ﾒﾆｭｰCD,ﾕｰｻﾞID,更新日付) "
+                dbSQL = dbSQL & " values "
+                dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
+                dbSQL = dbSQL & ",1 "
+                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD1, xIdx)
+                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ", " & agDataTable(GyotaiCD, 0)
+                dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
+                dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
+                dbSQL = dbSQL & ", '" & agDataTable(KoushinYMD, 0) & "')"
+            
+                If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
+            Next
+        End If
+        
+        'メニュー分類2(空の場合、登録しない)
+        If aglngMenuBunrui2Cnt <> -1 Then
+                   
+            For xIdx = 0 To aglngMenuBunrui2Cnt
+                dbSQL = " insert into M_ﾒﾆｭｰ分類選択 (企業CD,ﾒﾆｭｰ分類区分,ﾒﾆｭｰ分類CD,Key区分,KeyCD,ﾒﾆｭｰCD,ﾕｰｻﾞID,更新日付) "
+                dbSQL = dbSQL & " values "
+                dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
+                dbSQL = dbSQL & ",2 "
+                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD2, xIdx)
+                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ", " & agDataTable(GyotaiCD, 0)
+                dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
+                dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
+                dbSQL = dbSQL & ", '" & agDataTable(KoushinYMD, 0) & "')"
+            
+                If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
+            Next
+        End If
+        
+    End Select
+
+    afMenuBunruiSentakuTouroku = True
+       
+    Exit Function
+'*------------------*
+'*   異常終了処理    *
+'*------------------*
+ErrorHandler:
+    agErrMsg_ASPIT = Err.Description
+    Call csPutLog("afMenuBunruiSentakuTouroku", agErrMsg_ASPIT & " ;" & dbSQL, "Err_gmpd80")
+End Function
 
 
 
