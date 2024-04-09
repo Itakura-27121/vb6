@@ -85,7 +85,7 @@ Private agMenuBunruiTable()     As String       'ﾒﾆｭｰ分類用データ格納配列
 Private aglngMenuBunruiCnt      As Long         'ﾒﾆｭｰ分類数
 Private aglngMenuBunrui1Cnt   As Long           'ﾒﾆｭｰ分類1数
 Private aglngMenuBunrui2Cnt   As Long           'ﾒﾆｭｰ分類2数
-Private agMenuBunruiKubunExistFlg As Long       'メニュー原価小数入力フラグ
+Private agExistMenuBunruiKubun As Boolean       'メニュー原価小数入力フラグ
 
 Private agstrUser               As String
 Private agWTKigyocd             As Long         'WT内企業CD
@@ -581,7 +581,7 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
     Dim agarrMenuBunruiCDStr() As String
     aglngMenuBunrui1Cnt = -1
     aglngMenuBunrui2Cnt = -1
-    agMenuBunruiKubunExistFlg = 0
+    agExistMenuBunruiKubun = False
     
     On Error GoTo ErrorHandler
     afDataSet = False
@@ -621,7 +621,7 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
                             For xCIndex = 0 To UBound(agarrHeaderStr)
                                 If agFileHeader(xHIndex, 0) = agarrHeaderStr(xCIndex) Then
                                     If agarrHeaderStr(xCIndex) = "分類設定区分" Then
-                                        agMenuBunruiKubunExistFlg = 1             '分類設定区分が存在する
+                                        agExistMenuBunruiKubun = True             '分類設定区分が存在する
                                     End If
 
                                     If UBound(agarrGyoStr) >= xCIndex Then
@@ -978,7 +978,7 @@ Private Function afCheckData() As Boolean
     '----------------add end Rev13.5.15
     
     ' 分類設定区分(存在する場合、チェックする)
-    If agMenuBunruiKubunExistFlg = 1 Then
+    If agExistMenuBunruiKubun Then
         If IsNumeric(agDataTable(MenuBunruiKubun, 0)) = False Then
             Call asErrorSet("分類設定区分に数値以外が入力されています")
         Else
@@ -1014,6 +1014,9 @@ Private Function afCheckData() As Boolean
     If xDigitErorrCnt <> 0 Then
          Call asErrorSet("メニュー分類1は4桁以内です")
     End If
+    If agExistMenuBunruiKubun = False And aglngMenuBunrui1Cnt > -1 Then
+         Call asErrorSet("メニュー分類1を指定する場合は分類設定区分も指定してください")
+    End If
     
      ' 変数初期化
     xIsNumericErorrCnt = 0
@@ -1036,6 +1039,9 @@ Private Function afCheckData() As Boolean
     End If
     If xDigitErorrCnt <> 0 Then
          Call asErrorSet("メニュー分類2は4桁以内です")
+    End If
+    If agExistMenuBunruiKubun = False And aglngMenuBunrui2Cnt > -1 Then
+         Call asErrorSet("メニュー分類2を指定する場合は分類設定区分も指定してください")
     End If
   
     ' メニュー分類マスタ存在チェック
@@ -1371,7 +1377,7 @@ Private Function afDataTouroku() As Boolean
                 If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
                 
                 'M_ﾒﾆｭｰ分類選択の登録
-                If agMenuBunruiKubunExistFlg = 1 Then
+                If agExistMenuBunruiKubun Then
                     If afMenuBunruiSentakuTouroku() = False Then GoTo ErrorHandler
                 End If
                     
