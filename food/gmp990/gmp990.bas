@@ -619,7 +619,7 @@ On Error GoTo ErrorHandler
             End If
         '分類設定区分
         Case MenuBunruiKubun
-            If agExistMenuBunruiKubun = True Then
+            If agExistMenuBunruiKubun Then
                 'カンマがくるまで回す
                 Do Until Left(xGyoStr, 1) = "," Or Left(xGyoStr, 1) = ""
                     xDataStr = xDataStr & Left(xGyoStr, 1)
@@ -1183,7 +1183,9 @@ On Error GoTo ErrorHandler
                 If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
                 
                 'M_ﾒﾆｭｰ分類選択の登録
-                If afMenuBunruiSentakuTouroku() = False Then GoTo ErrorHandler
+                If agExistMenuBunruiKubun Then
+                    If afMenuBunruiSentakuTouroku() = False Then GoTo ErrorHandler
+                End If
 
                 adoConn.CommitTrans                                                     'コミット
                 StartChk = False                                                        'トランザクションフラグ
