@@ -931,7 +931,7 @@ On Error GoTo ErrorHandler
             End If
 
             If CInt(agDataTable(MenuBunruiKubun, 0)) <> 1 And CInt(agDataTable(MenuBunruiKubun, 0)) <> 2 Then
-                Call asErrorSet("店舗メニューの分類設定区分は1:店舗CDか2:共通を選択してください")
+                Call asErrorSet("店舗メニューの分類設定区分は1:店舗か2:共通を選択してください")
             End If
         End If
     End If
