@@ -986,8 +986,8 @@ Private Function afCheckData() As Boolean
                 Call asErrorSet("分類設定区分は1桁以内です")
             End If
 
-            If CInt(agDataTable(MenuBunruiKubun, 0)) <> 0 And CInt(agDataTable(MenuBunruiKubun, 0)) <> 2 Then
-                Call asErrorSet("業態メニューの分類設定区分は0:業態か2:共通を選択してください")
+            If CInt(agDataTable(MenuBunruiKubun, 0)) <> 1 And CInt(agDataTable(MenuBunruiKubun, 0)) <> 2 Then
+                Call asErrorSet("業態メニューの分類設定区分は1:業態か2:共通を選択してください")
             End If
         End If
     End If
@@ -1844,7 +1844,7 @@ On Error GoTo ErrorHandler
     afMenuBunruiSentakuTouroku = False
     
     Select Case CInt(agDataTable(MenuBunruiKubun, 0))
-    Case 0 '業態
+    Case 1 '業態
         '事前削除
         dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
         dbSQL = dbSQL & " AND Key区分 = 0 "
@@ -1862,7 +1862,7 @@ On Error GoTo ErrorHandler
                 dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
                 dbSQL = dbSQL & ",1 "
                 dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD1, xIdx)
-                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ",0 "
                 dbSQL = dbSQL & ", " & agDataTable(GyotaiCD, 0)
                 dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
                 dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
@@ -1881,7 +1881,7 @@ On Error GoTo ErrorHandler
                 dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
                 dbSQL = dbSQL & ",2 "
                 dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD2, xIdx)
-                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ",0 "
                 dbSQL = dbSQL & ", " & agDataTable(GyotaiCD, 0)
                 dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
                 dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
