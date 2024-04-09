@@ -71,6 +71,9 @@ Private StartChk                As Boolean      '初回フラグ
 Private agstrStartTime          As String       '起動時間
 Private agstrEndTime            As String       '終了時間
 Private agExistTaxRateKubun     As Boolean      '税率区分 True:存在する, False:存在しない
+Private agExistMenuBunruiKubun  As Boolean      '分類設定区分   True:存在する, False:存在しない
+Private agExistMenuBunrui1      As Boolean      'ﾒﾆｭｰ分類1      True:存在する, False:存在しない
+Private agExistMenuBunrui2      As Boolean      'ﾒﾆｭｰ分類2      True:存在する, False:存在しない
 Private agMenuGenkaDecimalFlg   As Long         'メニュー原価小数入力フラグ
 Private agMenuBunruiTable()     As String       'ﾒﾆｭｰ分類用データ格納配列
 Private aglngMenuBunruiCnt      As Long         'ﾒﾆｭｰ分類数
@@ -337,10 +340,26 @@ Private Sub Main()
                     Loop
                     GoTo ErrorHandler
                 End If
+                '存在チェック
                 If InStr(xGyoStr, "消費税率区分") = 0 Then
                     agExistTaxRateKubun = False
                 Else
                     agExistTaxRateKubun = True
+                End If
+                If InStr(xGyoStr, "分類設定区分") = 0 Then
+                    agExistMenuBunruiKubun = False
+                Else
+                    agExistMenuBunruiKubun = True
+                End If
+                If InStr(xGyoStr, "メニュー分類1") = 0 Then
+                    agExistMenuBunrui1 = False
+                Else
+                    agExistMenuBunrui1 = True
+                End If
+                If InStr(xGyoStr, "メニュー分類2") = 0 Then
+                    agExistMenuBunrui2 = False
+                Else
+                    agExistMenuBunrui2 = True
                 End If
             End If
             
@@ -598,8 +617,27 @@ On Error GoTo ErrorHandler
             Else
                 agDataTable(agIdx, 0) = "1"
             End If
+        '分類設定区分
+        Case MenuBunruiKubun
+            If agExistMenuBunruiKubun Then
+                'カンマがくるまで回す
+                Do Until Left(xGyoStr, 1) = "," Or Left(xGyoStr, 1) = ""
+                    xDataStr = xDataStr & Left(xGyoStr, 1)
+                    xGyoStr = Right(xGyoStr, Len(xGyoStr) - 1)
+                Loop
+                
+                agDataTable(agIdx, 0) = xDataStr
+                
+                If xGyoStr <> "" Then
+                    xGyoStr = Right(xGyoStr, Len(xGyoStr) - 1)      '「 , 」を飛ばす
+                End If
+                
+            Else
+                agDataTable(agIdx, 0) = ""
+            End If
         'メニュー分類1
         Case MenuBunruiCD1, MenuBunruiCD2
+            If (agExistMenuBunrui1 And agIdx = MenuBunruiCD1) Or (agExistMenuBunrui2 And agIdx = MenuBunruiCD2) Then
                 'カンマがくるまで回す
                 Do Until Left(xGyoStr, 1) = "," Or Left(xGyoStr, 1) = ""
 
@@ -643,6 +681,7 @@ On Error GoTo ErrorHandler
                 If xGyoStr <> "" Then
                     xGyoStr = Right(xGyoStr, Len(xGyoStr) - 1)      '「 , 」を飛ばす
                 End If
+            End If
         Case Else
             'カンマがくるまで回す
             Do Until Left(xGyoStr, 1) = "," Or Left(xGyoStr, 1) = ""
@@ -883,15 +922,17 @@ On Error GoTo ErrorHandler
     End If
     
     ' 分類設定区分
-    If IsNumeric(agDataTable(MenuBunruiKubun, 0)) = False Then
-        Call asErrorSet("分類設定区分に数値以外が入力されています")
-    Else
-        If Len(CStr(agDataTable(MenuBunruiKubun, 0))) > 1 Then
-            Call asErrorSet("分類設定区分は1桁以内です")
-        End If
+    If agExistMenuBunruiKubun Then
+        If IsNumeric(agDataTable(MenuBunruiKubun, 0)) = False Then
+            Call asErrorSet("分類設定区分に数値以外が入力されています")
+        Else
+            If Len(CStr(agDataTable(MenuBunruiKubun, 0))) > 1 Then
+                Call asErrorSet("分類設定区分は1桁以内です")
+            End If
 
-        If CInt(agDataTable(MenuBunruiKubun, 0)) <> 1 And CInt(agDataTable(MenuBunruiKubun, 0)) <> 2 Then
-            Call asErrorSet("店舗メニューの分類設定区分は1:店舗CDか2:共通を選択してください")
+            If CInt(agDataTable(MenuBunruiKubun, 0)) <> 1 And CInt(agDataTable(MenuBunruiKubun, 0)) <> 2 Then
+                Call asErrorSet("店舗メニューの分類設定区分は1:店舗か2:共通を選択してください")
+            End If
         End If
     End If
     
@@ -906,7 +947,6 @@ On Error GoTo ErrorHandler
         Else
             If Len(CStr(agDataTable(MenuBunruiCD1, xIdx))) > 4 Then
                 xDigitErorrCnt = xDigitErorrCnt + 1    ' カウントアップ（エラー数）
-                
             End If
         End If
     Next
@@ -916,6 +956,9 @@ On Error GoTo ErrorHandler
     End If
     If xDigitErorrCnt <> 0 Then
          Call asErrorSet("メニュー分類1は4桁以内です")
+    End If
+    If agExistMenuBunruiKubun = False And aglngMenuBunrui1Cnt > -1 Then
+         Call asErrorSet("メニュー分類1を指定する場合は分類設定区分も指定してください")
     End If
     
      ' 変数初期化
@@ -939,6 +982,9 @@ On Error GoTo ErrorHandler
     End If
     If xDigitErorrCnt <> 0 Then
          Call asErrorSet("メニュー分類2は4桁以内です")
+    End If
+    If agExistMenuBunruiKubun = False And aglngMenuBunrui2Cnt > -1 Then
+         Call asErrorSet("メニュー分類2を指定する場合は分類設定区分も指定してください")
     End If
   
     ' メニュー分類マスタ存在チェック
@@ -1137,7 +1183,9 @@ On Error GoTo ErrorHandler
                 If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
                 
                 'M_ﾒﾆｭｰ分類選択の登録
-                If afMenuBunruiSentakuTouroku() = False Then GoTo ErrorHandler
+                If agExistMenuBunruiKubun Then
+                    If afMenuBunruiSentakuTouroku() = False Then GoTo ErrorHandler
+                End If
 
                 adoConn.CommitTrans                                                     'コミット
                 StartChk = False                                                        'トランザクションフラグ
