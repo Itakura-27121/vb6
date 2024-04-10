@@ -85,7 +85,7 @@ Private agMenuBunruiTable()     As String       'ﾒﾆｭｰ分類用データ格納配列
 Private aglngMenuBunruiCnt      As Long         'ﾒﾆｭｰ分類数
 Private aglngMenuBunrui1Cnt   As Long           'ﾒﾆｭｰ分類1数
 Private aglngMenuBunrui2Cnt   As Long           'ﾒﾆｭｰ分類2数
-Private agExistMenuBunruiKubun As Boolean       'メニュー原価小数入力フラグ
+Private agExistMenuBunruiKubun As Boolean       '分類設定区分 True:存在する, False:存在しない
 
 Private agstrUser               As String
 Private agWTKigyocd             As Long         'WT内企業CD
