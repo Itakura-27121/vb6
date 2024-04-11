@@ -1322,6 +1322,7 @@ Private Function afDataTouroku() As Boolean
                                 End If
                             Else
                                 If agFileHeader(xIndex, 1) = "0" And _
+                                   agFileHeader(xIndex, 3) = "0" And _
                                    agFileHeader(xIndex, 0) <> "ÒÆ­°CD" And _
                                    agFileHeader(xIndex, 0) <> "´×°Ò¯¾°¼Þ" Then
                                    
@@ -1819,11 +1820,11 @@ Private Sub asGetFileHeader()
     agFileHeader(14, 2) = "1"
     agFileHeader(15, 2) = "2"
 
-    For i = 0 To UBound(agFileHeader, 2)
+    For i = 0 To UBound(agFileHeader)
         If i = 12 Or i = 13 Or i = 14 Then
-            agFileHeader(0, 3) = "1"    'M_ÒÆ­°•ª—Þ‘I‘ð
+            agFileHeader(i, 3) = "1"    'M_ÒÆ­°•ª—Þ‘I‘ð
         Else
-            agFileHeader(0, 3) = "0"    'M_ÒÆ­°
+            agFileHeader(i, 3) = "0"    'M_ÒÆ­°
         End If
     Next
 End Sub
