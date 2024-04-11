@@ -1597,7 +1597,7 @@ On Error GoTo ErrorHandler
         End If
         
         'メニュー分類2(空の場合、登録しない)
-        If aglngMenuBunrui1Cnt <> -1 Then
+        If aglngMenuBunrui2Cnt <> -1 Then
             
             For xIdx = 0 To aglngMenuBunrui2Cnt
                 dbSQL = " insert into M_ﾒﾆｭｰ分類選択 (企業CD,ﾒﾆｭｰ分類区分,ﾒﾆｭｰ分類CD,Key区分,KeyCD,ﾒﾆｭｰCD,ﾕｰｻﾞID,更新日付) "
