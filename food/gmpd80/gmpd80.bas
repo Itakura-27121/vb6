@@ -1197,13 +1197,13 @@ Private Function afDataTouroku() As Boolean
 
         If xRs.EOF = True Then
             Call asErrorSet("業態コード「" & agarrGyotai(0, i) & "」未更新(業態マスタ不備のため)")
-            Call csPutLog("afDataTouroku", "業態コード「" & agarrGyotai(0, i) & "」未更新(店舗マスタ不備のため);" & dbSQL, "Err_gmpd80")
+            Call csPutLog("afDataTouroku", "業態コード「" & agarrGyotai(0, i) & "」未更新(業態マスタ不備のため);" & dbSQL, "Err_gmpd80")
            xRs.Close
             Set xRs = Nothing
         Else
             If IsNull(xRs("ﾒﾆｭｰ部門CD")) = True Or xRs("ﾒﾆｭｰ部門CD") = "" Then
                 Call asErrorSet("業態コード「" & agarrGyotai(0, i) & "」未更新(メニュー部門不備のため)")
-                Call csPutLog("afDataTouroku", "業態コード「" & agarrGyotai(0, i) & "」未更新(店舗マスタ不備のため);" & dbSQL, "Err_gmp990")
+                Call csPutLog("afDataTouroku", "業態コード「" & agarrGyotai(0, i) & "」未更新(メニュー部門不備のため);" & dbSQL, "Err_gmp990")
                 xRs.Close
                 Set xRs = Nothing
             Else
