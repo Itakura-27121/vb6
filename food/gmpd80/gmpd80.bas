@@ -145,7 +145,6 @@ Private Sub Main()
 ''              xHikisu = "D:\Temp\apcsv7910398009000000000008495833962006082515295211 abehiro"
     
     'xHikisu = "D:\project\ZADC\csv\apcsv7900000009000000000009979000002013052314054411 abehiro"
- xHikisu = "C:\tempcab\apcsv0082760009000000000007826371942024041014231711siromizu"
     '----------★★★★★★★テスト用★★★★★★★--------
 
     '起動元判断
