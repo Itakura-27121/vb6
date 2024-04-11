@@ -145,6 +145,7 @@ Private Sub Main()
 ''              xHikisu = "D:\Temp\apcsv7910398009000000000008495833962006082515295211 abehiro"
     
     'xHikisu = "D:\project\ZADC\csv\apcsv7900000009000000000009979000002013052314054411 abehiro"
+ xHikisu = "C:\tempcab\apcsv0082760009000000000007826371942024041014231711siromizu"
     '----------★★★★★★★テスト用★★★★★★★--------
 
     '起動元判断
@@ -1322,6 +1323,7 @@ Private Function afDataTouroku() As Boolean
                                 End If
                             Else
                                 If agFileHeader(xIndex, 1) = "0" And _
+                                   agFileHeader(xIndex, 3) = "0" And _
                                    agFileHeader(xIndex, 0) <> "ﾒﾆｭｰCD" And _
                                    agFileHeader(xIndex, 0) <> "ｴﾗｰﾒｯｾｰｼﾞ" Then
                                    
@@ -1819,11 +1821,11 @@ Private Sub asGetFileHeader()
     agFileHeader(14, 2) = "1"
     agFileHeader(15, 2) = "2"
 
-    For i = 0 To UBound(agFileHeader, 2)
+    For i = 0 To UBound(agFileHeader)
         If i = 12 Or i = 13 Or i = 14 Then
-            agFileHeader(0, 3) = "1"    'M_ﾒﾆｭｰ分類選択
+            agFileHeader(i, 3) = "1"    'M_ﾒﾆｭｰ分類選択
         Else
-            agFileHeader(0, 3) = "0"    'M_ﾒﾆｭｰ
+            agFileHeader(i, 3) = "0"    'M_ﾒﾆｭｰ
         End If
     Next
 End Sub
