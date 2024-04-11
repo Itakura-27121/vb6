@@ -241,9 +241,13 @@ Private Sub Main()
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "④メニュー原価小数入力フラグを取得", agPosExeID, CInt(agLogFlg))
 
-    Call cDaoGetData("M_企業修正", _
-                     "メニュー原価小数入力フラグ", "企業CD = " & agKigyocd, agMenuGenkaDecimalFlg)
+    If cDaoGetData("M_企業修正", "メニュー原価小数入力フラグ", "企業CD = " & agKigyocd, agMenuGenkaDecimalFlg) = False Then
+        agErrMsg_ASPIT = "メニュー原価小数入力フラグ取得時にエラーが起こりました"
+        Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmp990")
+        GoTo ErrorHandler
+    End If
 
+    
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "⑤メニュー分類を取得", agPosExeID, CInt(agLogFlg))
 
