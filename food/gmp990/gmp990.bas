@@ -1688,7 +1688,7 @@ On Error GoTo ErrorHandler
 '*   ˆÙíI—¹ˆ—    *
 '*------------------*
 ErrorHandler:
-    agErrMsg_ASPIT = Err.Description
+    agErrMsg_ASPIT = dbErrDescription
     Call csPutLog("afMenuBunruiSentakuTouroku", agErrMsg_ASPIT & " ;" & dbSQL, "Err_gmp990")
 End Function
 
