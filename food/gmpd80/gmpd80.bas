@@ -89,6 +89,9 @@ Private agExistMenuBunruiKubun As Boolean       '分類設定区分 True:存在する, Fal
 
 Private agstrUser               As String
 Private agWTKigyocd             As Long         'WT内企業CD
+Private agLogFlg As String                      'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
+Private agstrErrorMsg           As String       'エラーログ
+Private agPosExeID As String                    'EXEID
 
 'add sta Revision 13.5.15
 Private agFileHeader()          As String       'ファイルヘッダ【インデックス…1番目:ヘッダの順番、2番目:複数チェック用、3番目:1(数値)2(文字)】
@@ -132,6 +135,10 @@ Private Sub Main()
     Dim apAspitType     As Integer
     Dim apstrMail       As String
 
+    agLogFlg = Trim(INIGetSettingString("LOG", "GMPD80", CurDir & "\CONST.INI"))
+    If agLogFlg = "" Then agLogFlg = "0"
+    agPosExeID = "gmpd80"
+    
     '起動元判断ﾌﾗｸﾞ(1),ComType(1),セッションIDの長さ(2),セッションID(20)
     ',ワーク作成日付(19),企業CD(8),対象ファイル名(menu20020917101352.csv)(27)
     xHikisu = Command()
@@ -157,6 +164,10 @@ Private Sub Main()
     On Error GoTo ErrorHandler
 
     Erase agstrError
+    
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "開始", agPosExeID, CInt(agLogFlg))
+    
     agstrStartTime = Format(Now, "yyyy/mm/dd hh:nn:ss") '起動時間取得
 
     '更新時間取得
@@ -186,6 +197,9 @@ Private Sub Main()
     'テーブル再定義
     ReDim Preserve agDataTable(xMaxFld, 0)
 
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "①ファイルのパスを取得", agPosExeID, CInt(agLogFlg))
+    
     'ファイルのパスを取得
     dbSQL = "SELECT 処理済相対ﾊﾟｽ FROM Z_ﾌｧｲﾙ移動管理 WHERE 移動区分 = 2"
     Select Case cDaoSel2Mem(dbSQL, xTempTbl())
@@ -195,15 +209,21 @@ Private Sub Main()
             agPath_bk = agPath_cp & "\" & xTempTbl(0, 0)        ''\"" エスケープシーケンスをごまかすためだけのコメント
             agFileNM = "menu.csv"
 
+            'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+            Call csPutLog("Main", "①-1・" & agPath & agFileNM & " ⇒ " & Left(agFileNM, Len(agFileNM) - 4) & Mid(xHikisu, Len(xHikisu) - 23, 14) & ".csv", agPosExeID, CInt(agLogFlg))
+            
             Name agPath & agFileNM As agPath & Left(agFileNM, Len(agFileNM) - 4) & Mid(xHikisu, Len(xHikisu) - 23, 14) & ".csv"
+        
             agFileNM = Dir(agPath)
         Case SQL_DATA_NONE
             agErrMsg_Mail = "ファイルパスが指定されていません"
             agErrMsg_ASPIT = agErrMsg_Mail
+            Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmpd80")
             GoTo ErrorHandler
         Case SQL_NG
             agErrMsg_Mail = "ファイルパス取得時にエラーが起こりました"
             agErrMsg_ASPIT = agErrMsg_Mail
+            Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmpd80")
             GoTo ErrorHandler
     End Select
 
@@ -212,6 +232,9 @@ Private Sub Main()
         Kill agPath & "T" & agFileNM & ".csv"
     End If
 
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "②選択店舗データを取得", agPosExeID, CInt(agLogFlg))
+    
     '選択業態データを取得
     dbSQL = "select WM_ﾒﾆｭｰｱｯﾌﾟﾛｰﾄﾞ.業態CD, M_業態.業態名称, 0 from WM_ﾒﾆｭｰｱｯﾌﾟﾛｰﾄﾞ "
     dbSQL = dbSQL & " inner join M_業態 on "
@@ -225,16 +248,24 @@ Private Sub Main()
             aglngGyotaiCnt = UBound(agarrGyotai, 2) + 1
         Case SQL_DATA_NONE
             agErrMsg_ASPIT = "業態マスタが存在しません"
+            Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmpd80")
             GoTo ErrorHandler
         Case SQL_NG
             agErrMsg_ASPIT = "選択業態データ取得時にエラーが起こりました"
+            Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmpd80")
             GoTo ErrorHandler
     End Select
 
-    'メニー原価小数入力フラグ取得
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "③メニュー原価小数入力フラグを取得", agPosExeID, CInt(agLogFlg))
+    
+    'メニュー原価小数入力フラグ取得
     Call cDaoGetData("M_企業修正", _
                      "メニュー原価小数入力フラグ", "企業CD = " & agKigyocd, agMenuGenkaDecimalFlg)
 
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "④メニュー分類を取得", agPosExeID, CInt(agLogFlg))
+    
     'メニュー分類を取得
     dbSQL = "SELECT ﾒﾆｭｰ分類区分,ﾒﾆｭｰ分類CD FROM M_ﾒﾆｭｰ分類 WHERE 企業CD = " & agKigyocd & " AND ﾒﾆｭｰ分類区分 IN (1,2)"
     Select Case cDaoSel2Mem(dbSQL, agMenuBunruiTable())
@@ -246,8 +277,12 @@ Private Sub Main()
     
     Case SQL_NG
         agErrMsg_ASPIT = "ﾒﾆｭｰ分類データ取得時にエラーが起こりました"
+        Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmpd80")
         GoTo ErrorHandler
     End Select
+    
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "ファイル処理開始", agPosExeID, CInt(agLogFlg))
     
     'ファイルが存在している間繰り返す
     Do Until agPath = ""
@@ -258,6 +293,7 @@ Private Sub Main()
 
         If agFileName = "" Then
             agErrMsg_ASPIT = "対象ファイル名称が取得できていません"
+            Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmpd80")
             GoTo ErrorHandler
         End If
 
@@ -265,6 +301,7 @@ Private Sub Main()
         If Dir(agPath & agFileNM) = "" Then
             If agintEndFlg = False Then
                 agErrMsg_ASPIT = "処理対象ファイル「" & agFileNM & "」が指定フォルダに存在しません"
+                Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmpd80")
                 GoTo ErrorHandler
             Else
                 Exit Do
@@ -378,11 +415,14 @@ Private Sub Main()
     Call csInsBatchLog("gmpd80", agstrStartTime, agstrEndTime, "正常終了")   'バッチ管理ログ出力
     Call asSetLogData(agFileNM)                                             '配列にLメール用データ格納
     Call csLMailSet(agstrLogData())                                         'L_メールF更新
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "正常終了", agPosExeID, CInt(agLogFlg))
     Call cfCloseDatabase                                                    'ﾃﾞｰﾀﾍﾞｰｽ接続解除
 
     Exit Sub
 
 ErrorHandler:
+    agstrErrorMsg = Err.Description
     Close xFreefile
     Close xFreefile_cp
 
@@ -419,6 +459,7 @@ ErrorHandler:
     Call csInsBatchLog("gmpd80", agstrStartTime, agstrEndTime, CStr(agErrMsg_ASPIT)) 'バッチ管理ログ出力
     Call asSetLogData(agFileNM)                                                      '配列にLメール用データ格納
     Call csLMailSet(agstrLogData())                                                  'L_メールF更新
+    Call csPutLog("Main", agstrErrorMsg, "Err_gmpd80")                               'エラーログ出力
     Call cfCloseDatabase                                                             'ﾃﾞｰﾀﾍﾞｰｽ接続解除
 
 End Sub
@@ -711,6 +752,7 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
 
 ErrorHandler:
     Call asErrorSet("ファイルに不正なデータが含まれています")
+    Call csPutLog("afDataSet", Err.Description, "Err_gmpd80")
     On Error GoTo 0
 End Function
 
@@ -1099,6 +1141,7 @@ Private Function afCheckData() As Boolean
 
 ErrorHandler:
     agErrMsg_ASPIT = Err.Description
+    Call csPutLog("afDataSet", agErrMsg_ASPIT, "Err_gmp990")
     On Error GoTo 0
 
 End Function
@@ -1154,11 +1197,13 @@ Private Function afDataTouroku() As Boolean
 
         If xRs.EOF = True Then
             Call asErrorSet("業態コード「" & agarrGyotai(0, i) & "」未更新(業態マスタ不備のため)")
-            xRs.Close
+            Call csPutLog("afDataTouroku", "業態コード「" & agarrGyotai(0, i) & "」未更新(店舗マスタ不備のため);" & dbSQL, "Err_gmpd80")
+           xRs.Close
             Set xRs = Nothing
         Else
             If IsNull(xRs("ﾒﾆｭｰ部門CD")) = True Or xRs("ﾒﾆｭｰ部門CD") = "" Then
                 Call asErrorSet("業態コード「" & agarrGyotai(0, i) & "」未更新(メニュー部門不備のため)")
+                Call csPutLog("afDataTouroku", "業態コード「" & agarrGyotai(0, i) & "」未更新(店舗マスタ不備のため);" & dbSQL, "Err_gmp990")
                 xRs.Close
                 Set xRs = Nothing
             Else
@@ -1430,7 +1475,7 @@ Private Function afDataTouroku() As Boolean
 
 ErrorHandler:
     agErrMsg_ASPIT = Err.Description
-
+    Call csPutLog("afDataTouroku", agErrMsg_ASPIT & " ;" & dbSQL, "Err_gmpd80")
     If StartChk = True Then
         adoConn.RollbackTrans
     End If
@@ -1512,6 +1557,7 @@ Private Function afCopyCsv(xGyoStr As String, xFreefile_cp As Integer) As Boolea
 
 ErrorHandler:
     agErrMsg_ASPIT = Err.Description
+    Call csPutLog("afDataTouroku", agErrMsg_ASPIT & " ;" & xGyoStr, "Err_gmpd80")
     On Error GoTo 0
 
 End Function
