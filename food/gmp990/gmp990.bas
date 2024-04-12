@@ -1641,7 +1641,7 @@ On Error GoTo ErrorHandler
                 dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
                 dbSQL = dbSQL & ",1 "
                 dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD1, xIdx)
-                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ",2 "
                 dbSQL = dbSQL & ", " & agDataTable(GyotaiCD, 0)
                 dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
                 dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
@@ -1669,7 +1669,7 @@ On Error GoTo ErrorHandler
                 dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
                 dbSQL = dbSQL & ",2 "
                 dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD2, xIdx)
-                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ",2 "
                 dbSQL = dbSQL & ", " & agDataTable(GyotaiCD, 0)
                 dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
                 dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
