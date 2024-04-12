@@ -16,11 +16,11 @@ Option Explicit
 Option Base 0
 
 Const agintCSVCnt = 12  ' CSV処理項目数(カンマの数) 予約日,ﾒﾆｭｰ部門CD,ﾒﾆｭｰCD,ﾒﾆｭｰ名称
-                        ' ,売価,原価,原価率,発注ﾘｰﾄﾞﾀｲﾑ,消費税区分,消費税率区分,分類設定区分,メニュー分類1,メニュー分類2
+                        ' ,売価,原価,原価率,発注ﾘｰﾄﾞﾀｲﾑ,消費税区分,消費税率区分,分類設定区分,ﾒﾆｭｰ分類1,メニュー分類2
 
 Const xMaxFld = 17      '企業CD,業態CD,店舗CD,予約日,
                         'ﾒﾆｭｰ部門CD,ﾒﾆｭｰCD,ﾒﾆｭｰ名称,売価,原価,原価率,
-                        '発注ﾘｰﾄﾞﾀｲﾑ,消費税区分,消費税率区分,ﾕｰｻﾞID,更新日付,分類設定区分,メニュー分類1,メニュー分類2
+                        '発注ﾘｰﾄﾞﾀｲﾑ,消費税区分,消費税率区分,ﾕｰｻﾞID,更新日付,分類設定区分,ﾒﾆｭｰ分類1,ﾒﾆｭｰ分類2
 Const KigyoCD = 0
 Const GyotaiCD = 1
 Const TenpoCD = 2
@@ -355,12 +355,12 @@ Private Sub Main()
                 Else
                     agExistMenuBunruiKubun = True
                 End If
-                If InStr(xGyoStr, "メニュー分類1") = 0 Then
+                If InStr(xGyoStr, "ﾒﾆｭｰ分類1") = 0 Then
                     agExistMenuBunrui1 = False
                 Else
                     agExistMenuBunrui1 = True
                 End If
-                If InStr(xGyoStr, "メニュー分類2") = 0 Then
+                If InStr(xGyoStr, "ﾒﾆｭｰ分類2") = 0 Then
                     agExistMenuBunrui2 = False
                 Else
                     agExistMenuBunrui2 = True
@@ -639,7 +639,7 @@ On Error GoTo ErrorHandler
             Else
                 agDataTable(agIdx, 0) = ""
             End If
-        'メニュー分類1
+        'ﾒﾆｭｰ分類1
         Case MenuBunruiCD1, MenuBunruiCD2
             If (agExistMenuBunrui1 And agIdx = MenuBunruiCD1) Or (agExistMenuBunrui2 And agIdx = MenuBunruiCD2) Then
                 'カンマがくるまで回す
@@ -654,7 +654,7 @@ On Error GoTo ErrorHandler
                     If Left(xGyoStr, 1) = ";" Then
                         xGyoStr = Right(xGyoStr, Len(xGyoStr) - 1)      '「 ; 」を飛ばす
                         If xDataStr <> "" Then
-                            If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then 'メニュー分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
+                            If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then 'ﾒﾆｭｰ分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
                                 xcount = xcount + 1                               'カウントアップ
                                 If UBound(agDataTable, 2) < xcount Then
                                     ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
@@ -667,7 +667,7 @@ On Error GoTo ErrorHandler
                 Loop
                 
                 If xDataStr <> "" Then
-                    If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then      'メニュー分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
+                    If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then      'ﾒﾆｭｰ分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
                         xcount = xcount + 1                                    'カウントアップ
                         If UBound(agDataTable, 2) < xcount Then
                             ReDim Preserve agDataTable(xMaxFld, xcount)        'テーブル再定義（追加）
@@ -677,9 +677,9 @@ On Error GoTo ErrorHandler
                 End If
                 
                 If agIdx = MenuBunruiCD1 Then
-                    aglngMenuBunrui1Cnt = xcount                        'メニュー分類1の個数を設定
+                    aglngMenuBunrui1Cnt = xcount                        'ﾒﾆｭｰ分類1の個数を設定
                 Else
-                    aglngMenuBunrui2Cnt = xcount                        'メニュー分類2の個数を設定
+                    aglngMenuBunrui2Cnt = xcount                        'ﾒﾆｭｰ分類2の個数を設定
                 End If
                                 
                 If xGyoStr <> "" Then
@@ -935,7 +935,7 @@ On Error GoTo ErrorHandler
             End If
 
             If CInt(agDataTable(MenuBunruiKubun, 0)) <> 1 And CInt(agDataTable(MenuBunruiKubun, 0)) <> 2 Then
-                Call asErrorSet("店舗メニューの分類設定区分は1:店舗か2:共通を選択してください")
+                Call asErrorSet("店舗メニューの分類設定区分は1:共通か2:店舗を選択してください")
             End If
         End If
     End If
@@ -944,7 +944,7 @@ On Error GoTo ErrorHandler
     xIsNumericErorrCnt = 0
     xDigitErorrCnt = 0
     
-    ' メニュー分類1
+    ' ﾒﾆｭｰ分類1
     For xIdx = 0 To aglngMenuBunrui1Cnt
         If IsNumeric(agDataTable(MenuBunruiCD1, xIdx)) = False Then
             xIsNumericErorrCnt = xIsNumericErorrCnt + 1    ' カウントアップ（エラー数）
@@ -969,7 +969,7 @@ On Error GoTo ErrorHandler
     xIsNumericErorrCnt = 0
     xDigitErorrCnt = 0
     
-    ' メニュー分類2
+    ' ﾒﾆｭｰ分類2
     For xIdx = 0 To aglngMenuBunrui2Cnt
         If IsNumeric(agDataTable(MenuBunruiCD2, xIdx)) = False Then
             xIsNumericErorrCnt = xIsNumericErorrCnt + 1    ' カウントアップ（エラー数）
@@ -991,10 +991,10 @@ On Error GoTo ErrorHandler
          Call asErrorSet("メニュー分類2を指定する場合は分類設定区分も指定してください")
     End If
   
-    ' メニュー分類マスタ存在チェック
+    ' ﾒﾆｭｰ分類マスタ存在チェック
     If aglngMenuBunruiCnt <> -1 Then
         For xIdx = 0 To aglngMenuBunruiCnt
-            ' メニュー分類1
+            ' ﾒﾆｭｰ分類1
             If CInt(agMenuBunruiTable(0, xIdx)) = 1 Then
                 For xIdx2 = 0 To aglngMenuBunrui1Cnt
                     If CInt(agMenuBunruiTable(1, xIdx)) = CInt(agDataTable(MenuBunruiCD1, xIdx2)) Then
@@ -1003,7 +1003,7 @@ On Error GoTo ErrorHandler
                     End If
                 Next
             End If
-            ' メニュー分類2
+            ' ﾒﾆｭｰ分類2
             If CInt(agMenuBunruiTable(0, xIdx)) = 2 Then
                 For xIdx2 = 0 To aglngMenuBunrui2Cnt
                     If CInt(agMenuBunruiTable(1, xIdx)) = CInt(agDataTable(MenuBunruiCD2, xIdx2)) Then
@@ -1568,7 +1568,7 @@ On Error GoTo ErrorHandler
     afMenuBunruiSentakuTouroku = False
     
     Select Case CInt(agDataTable(MenuBunruiKubun, 0))
-    Case 1 '店舗
+    Case 2 '店舗
         '事前削除
         dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
         dbSQL = dbSQL & " AND Key区分 = 1 "
@@ -1577,7 +1577,7 @@ On Error GoTo ErrorHandler
         
         If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
         
-        'メニュー分類1(空の場合、登録しない)
+        'ﾒﾆｭｰ分類1(空の場合、登録しない)
         If aglngMenuBunrui1Cnt <> -1 Then
             
             For xIdx = 0 To aglngMenuBunrui1Cnt
@@ -1586,7 +1586,7 @@ On Error GoTo ErrorHandler
                 dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
                 dbSQL = dbSQL & ",1 "
                 dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD1, xIdx)
-                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ",1 "
                 dbSQL = dbSQL & ", " & agDataTable(TenpoCD, 0)
                 dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
                 dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
@@ -1596,7 +1596,7 @@ On Error GoTo ErrorHandler
             Next
         End If
         
-        'メニュー分類2(空の場合、登録しない)
+        'ﾒﾆｭｰ分類2(空の場合、登録しない)
         If aglngMenuBunrui2Cnt <> -1 Then
             
             For xIdx = 0 To aglngMenuBunrui2Cnt
@@ -1605,7 +1605,7 @@ On Error GoTo ErrorHandler
                 dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
                 dbSQL = dbSQL & ",2 "
                 dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD2, xIdx)
-                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ",1 "
                 dbSQL = dbSQL & ", " & agDataTable(TenpoCD, 0)
                 dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
                 dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
@@ -1615,7 +1615,7 @@ On Error GoTo ErrorHandler
             Next
         End If
         
-    Case 2 '共通
+    Case 1 '共通
         '事前削除
         dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
         dbSQL = dbSQL & " AND Key区分 = 1 "
@@ -1624,7 +1624,7 @@ On Error GoTo ErrorHandler
         
         If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
         
-        'メニュー分類1(空の場合、登録しない)
+        'ﾒﾆｭｰ分類1(空の場合、登録しない)
         If aglngMenuBunrui1Cnt <> -1 Then
             '事前削除
             dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
@@ -1641,7 +1641,7 @@ On Error GoTo ErrorHandler
                 dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
                 dbSQL = dbSQL & ",1 "
                 dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD1, xIdx)
-                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ",2 "
                 dbSQL = dbSQL & ", " & agDataTable(GyotaiCD, 0)
                 dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
                 dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
@@ -1651,7 +1651,7 @@ On Error GoTo ErrorHandler
             Next
         End If
         
-        'メニュー分類2(空の場合、登録しない)
+        'ﾒﾆｭｰ分類2(空の場合、登録しない)
         If aglngMenuBunrui2Cnt <> -1 Then
         
             '事前削除
@@ -1669,7 +1669,7 @@ On Error GoTo ErrorHandler
                 dbSQL = dbSQL & " (" & agDataTable(KigyoCD, 0)
                 dbSQL = dbSQL & ",2 "
                 dbSQL = dbSQL & ", " & agDataTable(MenuBunruiCD2, xIdx)
-                dbSQL = dbSQL & ", " & agDataTable(MenuBunruiKubun, 0)
+                dbSQL = dbSQL & ",2 "
                 dbSQL = dbSQL & ", " & agDataTable(GyotaiCD, 0)
                 dbSQL = dbSQL & ", " & agDataTable(MenuCD, 0)
                 dbSQL = dbSQL & ", '" & agDataTable(UserID, 0) & "' "
