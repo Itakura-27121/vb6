@@ -1029,7 +1029,7 @@ Private Function afCheckData() As Boolean
             End If
 
             If CInt(agDataTable(MenuBunruiKubun, 0)) <> 1 And CInt(agDataTable(MenuBunruiKubun, 0)) <> 2 Then
-                Call asErrorSet("業態メニューの分類設定区分は1:業態か2:共通を選択してください")
+                Call asErrorSet("業態メニューの分類設定区分は1:共通か2:業態を選択してください")
             End If
         End If
     End If
