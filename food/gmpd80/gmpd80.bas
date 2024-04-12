@@ -1891,7 +1891,7 @@ On Error GoTo ErrorHandler
     afMenuBunruiSentakuTouroku = False
     
     Select Case CInt(agDataTable(MenuBunruiKubun, 0))
-    Case 1 '業態
+    Case 2 '業態
         '事前削除
         dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
         dbSQL = dbSQL & " AND Key区分 = 0 "
@@ -1938,7 +1938,7 @@ On Error GoTo ErrorHandler
             Next
         End If
         
-    Case 2 '共通
+    Case 1 '共通
         '事前削除
         dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
         dbSQL = dbSQL & " AND Key区分 = 0 "
