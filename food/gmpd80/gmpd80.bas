@@ -260,8 +260,11 @@ Private Sub Main()
     Call csPutLog("Main", "③メニュー原価小数入力フラグを取得", agPosExeID, CInt(agLogFlg))
     
     'メニュー原価小数入力フラグ取得
-    Call cDaoGetData("M_企業修正", _
-                     "メニュー原価小数入力フラグ", "企業CD = " & agKigyocd, agMenuGenkaDecimalFlg)
+    If cDaoGetData("M_企業修正", "メニュー原価小数入力フラグ", "企業CD = " & agKigyocd, agMenuGenkaDecimalFlg) = False Then
+        agErrMsg_ASPIT = "メニュー原価小数入力フラグ取得時にエラーが起こりました"
+        Call csPutLog("Main", agErrMsg_ASPIT, "Err_gmpd80")
+        GoTo ErrorHandler
+    End If
 
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "④メニュー分類を取得", agPosExeID, CInt(agLogFlg))
@@ -1920,7 +1923,7 @@ On Error GoTo ErrorHandler
         End If
         
         'ﾒﾆｭｰ分類2(空の場合、登録しない)
-        If aglngMenuBunrui1Cnt <> -1 Then
+        If aglngMenuBunrui2Cnt <> -1 Then
             
             For xIdx = 0 To aglngMenuBunrui2Cnt
                 dbSQL = " insert into M_ﾒﾆｭｰ分類選択 (企業CD,ﾒﾆｭｰ分類区分,ﾒﾆｭｰ分類CD,Key区分,KeyCD,ﾒﾆｭｰCD,ﾕｰｻﾞID,更新日付) "
