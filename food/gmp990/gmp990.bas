@@ -935,7 +935,7 @@ On Error GoTo ErrorHandler
             End If
 
             If CInt(agDataTable(MenuBunruiKubun, 0)) <> 1 And CInt(agDataTable(MenuBunruiKubun, 0)) <> 2 Then
-                Call asErrorSet("店舗メニューの分類設定区分は1:店舗か2:共通を選択してください")
+                Call asErrorSet("店舗メニューの分類設定区分は1:共通か2:店舗を選択してください")
             End If
         End If
     End If
@@ -1568,7 +1568,7 @@ On Error GoTo ErrorHandler
     afMenuBunruiSentakuTouroku = False
     
     Select Case CInt(agDataTable(MenuBunruiKubun, 0))
-    Case 1 '店舗
+    Case 2 '店舗
         '事前削除
         dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
         dbSQL = dbSQL & " AND Key区分 = 1 "
@@ -1615,7 +1615,7 @@ On Error GoTo ErrorHandler
             Next
         End If
         
-    Case 2 '共通
+    Case 1 '共通
         '事前削除
         dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
         dbSQL = dbSQL & " AND Key区分 = 1 "
