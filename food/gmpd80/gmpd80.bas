@@ -623,6 +623,8 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
     '----------------upd end Rev13.5.15
     Dim xIdx                 As Integer
     Dim agarrMenuBunruiCDStr() As String
+    Dim i                      As Integer
+    Dim xExistFlag             As Boolean
     aglngMenuBunrui1Cnt = -1
     aglngMenuBunrui2Cnt = -1
     agExistMenuBunruiKubun = False
@@ -704,13 +706,28 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
                         If (agIdx = MenuBunruiCD1 Or agIdx = MenuBunruiCD2) And xDataStr <> "" Then
                             agarrMenuBunruiCDStr = Split(xDataStr, ";")
                             For xIdx = 0 To UBound(agarrMenuBunruiCDStr)
+                                xExistFlag = False
                                 If agarrMenuBunruiCDStr(xIdx) <> "" Then
                                     If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then 'ﾒﾆｭｰ分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
-                                        xcount = xcount + 1                               'カウントアップ
-                                        If UBound(agDataTable, 2) < xcount Then
-                                            ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                                        '初回は処理しない
+                                        If xcount <> -1 Then
+                                            '同じ値が存在するかチェック
+                                            For i = 0 To xcount
+                                                If agDataTable(agIdx, i) = agarrMenuBunruiCDStr(xIdx) Then
+                                                    xExistFlag = True    '同じ値が存在する
+                                                    Exit For
+                                                End If
+                                            Next
                                         End If
-                                        agDataTable(agIdx, xcount) = agarrMenuBunruiCDStr(xIdx)
+                                        
+                                        '同じ値が存在する場合は除く
+                                        If xExistFlag = False Then
+                                            xcount = xcount + 1                               'カウントアップ
+                                            If UBound(agDataTable, 2) < xcount Then
+                                                ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                                            End If
+                                            agDataTable(agIdx, xcount) = agarrMenuBunruiCDStr(xIdx)
+                                        End If
                                     End If
                                 End If
                             Next
