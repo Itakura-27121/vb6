@@ -1958,6 +1958,32 @@ On Error GoTo ErrorHandler
             Next
         End If
         
+        '[M_店舗ﾒﾆｭｰ]で未使用ならKey区分＝2のDELETEを実行
+        dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
+        dbSQL = dbSQL & " AND ﾒﾆｭｰ分類区分 IN (1,2) "
+        dbSQL = dbSQL & " AND KeyCD = " & agDataTable(GyotaiCD, 0)
+        dbSQL = dbSQL & " AND ﾒﾆｭｰCD = '" & agDataTable(MenuCD, 0) & "' "
+        dbSQL = dbSQL & " AND Key区分      = 2 "
+        dbSQL = dbSQL & " AND NOT EXISTS ("
+        dbSQL = dbSQL & "  SELECT * FROM M_店舗ﾒﾆｭｰ "
+        dbSQL = dbSQL & "  INNER JOIN M_店舗"
+        dbSQL = dbSQL & "  ON M_店舗.企業CD = M_店舗ﾒﾆｭｰ.企業CD"
+        dbSQL = dbSQL & "  AND M_店舗.店舗CD = M_店舗ﾒﾆｭｰ.店舗CD"
+        dbSQL = dbSQL & "  WHERE M_ﾒﾆｭｰ分類選択.企業CD = M_店舗ﾒﾆｭｰ.企業CD"
+        dbSQL = dbSQL & "  AND M_ﾒﾆｭｰ分類選択.KeyCD = M_店舗.業態CD"
+        dbSQL = dbSQL & "  AND M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD = M_店舗ﾒﾆｭｰ.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & "  AND NOT EXISTS ("
+        dbSQL = dbSQL & "   SELECT * FROM M_ﾒﾆｭｰ分類選択 AS TMP"
+        dbSQL = dbSQL & "   WHERE TMP.企業CD = M_ﾒﾆｭｰ分類選択.企業CD"
+        dbSQL = dbSQL & "   AND TMP.KeyCD = M_店舗ﾒﾆｭｰ.店舗CD"
+        dbSQL = dbSQL & "   AND TMP.ﾒﾆｭｰCD = M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & "   AND TMP.ﾒﾆｭｰ分類区分 = M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰ分類区分"
+        dbSQL = dbSQL & "   AND TMP.Key区分 = 1"
+        dbSQL = dbSQL & "  )"
+        dbSQL = dbSQL & " )"
+        
+        If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
+        
     Case 1 '共通
         '事前削除
         dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
