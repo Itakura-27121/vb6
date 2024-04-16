@@ -623,6 +623,8 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
     '----------------upd end Rev13.5.15
     Dim xIdx                 As Integer
     Dim agarrMenuBunruiCDStr() As String
+    Dim i                      As Integer
+    Dim xExistFlag             As Boolean
     aglngMenuBunrui1Cnt = -1
     aglngMenuBunrui2Cnt = -1
     agExistMenuBunruiKubun = False
@@ -704,13 +706,28 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
                         If (agIdx = MenuBunruiCD1 Or agIdx = MenuBunruiCD2) And xDataStr <> "" Then
                             agarrMenuBunruiCDStr = Split(xDataStr, ";")
                             For xIdx = 0 To UBound(agarrMenuBunruiCDStr)
+                                xExistFlag = False
                                 If agarrMenuBunruiCDStr(xIdx) <> "" Then
                                     If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then 'ﾒﾆｭｰ分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
-                                        xcount = xcount + 1                               'カウントアップ
-                                        If UBound(agDataTable, 2) < xcount Then
-                                            ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                                        '初回は処理しない
+                                        If xcount <> -1 Then
+                                            '同じ値が存在するかチェック
+                                            For i = 0 To xcount
+                                                If agDataTable(agIdx, i) = agarrMenuBunruiCDStr(xIdx) Then
+                                                    xExistFlag = True    '同じ値が存在する
+                                                    Exit For
+                                                End If
+                                            Next
                                         End If
-                                        agDataTable(agIdx, xcount) = agarrMenuBunruiCDStr(xIdx)
+                                        
+                                        '同じ値が存在する場合は除く
+                                        If xExistFlag = False Then
+                                            xcount = xcount + 1                               'カウントアップ
+                                            If UBound(agDataTable, 2) < xcount Then
+                                                ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                                            End If
+                                            agDataTable(agIdx, xcount) = agarrMenuBunruiCDStr(xIdx)
+                                        End If
                                     End If
                                 End If
                             Next
@@ -1940,6 +1957,32 @@ On Error GoTo ErrorHandler
                 If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
             Next
         End If
+        
+        '[M_店舗ﾒﾆｭｰ]で未使用ならKey区分＝2のDELETEを実行
+        dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
+        dbSQL = dbSQL & " AND ﾒﾆｭｰ分類区分 IN (1,2) "
+        dbSQL = dbSQL & " AND KeyCD = " & agDataTable(GyotaiCD, 0)
+        dbSQL = dbSQL & " AND ﾒﾆｭｰCD = '" & agDataTable(MenuCD, 0) & "' "
+        dbSQL = dbSQL & " AND Key区分      = 2 "
+        dbSQL = dbSQL & " AND NOT EXISTS ("
+        dbSQL = dbSQL & "  SELECT * FROM M_店舗ﾒﾆｭｰ "
+        dbSQL = dbSQL & "  INNER JOIN M_店舗"
+        dbSQL = dbSQL & "  ON M_店舗.企業CD = M_店舗ﾒﾆｭｰ.企業CD"
+        dbSQL = dbSQL & "  AND M_店舗.店舗CD = M_店舗ﾒﾆｭｰ.店舗CD"
+        dbSQL = dbSQL & "  WHERE M_ﾒﾆｭｰ分類選択.企業CD = M_店舗ﾒﾆｭｰ.企業CD"
+        dbSQL = dbSQL & "  AND M_ﾒﾆｭｰ分類選択.KeyCD = M_店舗.業態CD"
+        dbSQL = dbSQL & "  AND M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD = M_店舗ﾒﾆｭｰ.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & "  AND NOT EXISTS ("
+        dbSQL = dbSQL & "   SELECT * FROM M_ﾒﾆｭｰ分類選択 AS TMP"
+        dbSQL = dbSQL & "   WHERE TMP.企業CD = M_ﾒﾆｭｰ分類選択.企業CD"
+        dbSQL = dbSQL & "   AND TMP.KeyCD = M_店舗ﾒﾆｭｰ.店舗CD"
+        dbSQL = dbSQL & "   AND TMP.ﾒﾆｭｰCD = M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & "   AND TMP.ﾒﾆｭｰ分類区分 = M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰ分類区分"
+        dbSQL = dbSQL & "   AND TMP.Key区分 = 1"
+        dbSQL = dbSQL & "  )"
+        dbSQL = dbSQL & " )"
+        
+        If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
         
     Case 1 '共通
         '事前削除
