@@ -578,6 +578,8 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
     Dim xDataStr    As String
     Dim x1Str       As String
     Dim xcount      As Integer
+    Dim i           As Integer
+    Dim xExistFlag  As Boolean
 
 On Error GoTo ErrorHandler
     afDataSet = False
@@ -655,11 +657,26 @@ On Error GoTo ErrorHandler
                         xGyoStr = Right(xGyoStr, Len(xGyoStr) - 1)      '「 ; 」を飛ばす
                         If xDataStr <> "" Then
                             If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then 'ﾒﾆｭｰ分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
-                                xcount = xcount + 1                               'カウントアップ
-                                If UBound(agDataTable, 2) < xcount Then
-                                    ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                                xExistFlag = False
+                                '初回は処理しない
+                                If xcount <> -1 Then
+                                    '同じ値が存在するかチェック
+                                    For i = 0 To xcount
+                                        If agDataTable(agIdx, i) = xDataStr Then
+                                            xExistFlag = True    '同じ値が存在する
+                                            Exit For
+                                        End If
+                                    Next
                                 End If
-                                agDataTable(agIdx, xcount) = xDataStr
+                                        
+                                '同じ値が存在する場合は除く
+                                If xExistFlag = False Then
+                                    xcount = xcount + 1                               'カウントアップ
+                                    If UBound(agDataTable, 2) < xcount Then
+                                        ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                                    End If
+                                    agDataTable(agIdx, xcount) = xDataStr
+                                End If
                             End If
                         End If
                         xDataStr = ""                                   '変数初期化
@@ -668,11 +685,26 @@ On Error GoTo ErrorHandler
                 
                 If xDataStr <> "" Then
                     If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then      'ﾒﾆｭｰ分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
-                        xcount = xcount + 1                                    'カウントアップ
-                        If UBound(agDataTable, 2) < xcount Then
-                            ReDim Preserve agDataTable(xMaxFld, xcount)        'テーブル再定義（追加）
+                        xExistFlag = False
+                        '初回は処理しない
+                        If xcount <> -1 Then
+                            '同じ値が存在するかチェック
+                            For i = 0 To xcount
+                                If agDataTable(agIdx, i) = xDataStr Then
+                                    xExistFlag = True    '同じ値が存在する
+                                    Exit For
+                                End If
+                            Next
                         End If
-                        agDataTable(agIdx, xcount) = xDataStr
+                                        
+                        '同じ値が存在する場合は除く
+                        If xExistFlag = False Then
+                            xcount = xcount + 1                               'カウントアップ
+                            If UBound(agDataTable, 2) < xcount Then
+                                ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                            End If
+                            agDataTable(agIdx, xcount) = xDataStr
+                        End If
                     End If
                 End If
                 
