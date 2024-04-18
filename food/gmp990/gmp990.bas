@@ -1647,6 +1647,45 @@ On Error GoTo ErrorHandler
             Next
         End If
         
+        '[M_ﾒﾆｭｰ]でも[M_店舗ﾒﾆｭｰ]でも未使用ならKey区分＝2のDELETEを実行
+        dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
+        dbSQL = dbSQL & " AND ﾒﾆｭｰ分類区分 IN (1,2) "
+        dbSQL = dbSQL & " AND KeyCD = (SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = " & agDataTable(KigyoCD, 0) & " AND [店舗CD] = " & agDataTable(TenpoCD, 0) & ")"
+        dbSQL = dbSQL & " AND ﾒﾆｭｰCD = '" & agDataTable(MenuCD, 0) & "' "
+        dbSQL = dbSQL & " AND Key区分      = 2 "
+        dbSQL = dbSQL & " AND ( "
+        dbSQL = dbSQL & "  SELECT COUNT(*) FROM M_ﾒﾆｭｰ "
+        dbSQL = dbSQL & "  WHERE M_ﾒﾆｭｰ.企業CD = M_ﾒﾆｭｰ分類選択.企業CD"
+        dbSQL = dbSQL & "  AND M_ﾒﾆｭｰ.業態CD = M_ﾒﾆｭｰ分類選択.KeyCD"
+        dbSQL = dbSQL & "  AND M_ﾒﾆｭｰ.ﾒﾆｭｰCD =M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & " ) = ("
+        dbSQL = dbSQL & "  SELECT COUNT(DISTINCT TMP.[KeyCD])"
+        dbSQL = dbSQL & "  FROM [M_ﾒﾆｭｰ分類選択] AS TMP "
+        dbSQL = dbSQL & "  WHERE TMP.企業CD = M_ﾒﾆｭｰ分類選択.企業CD"
+        dbSQL = dbSQL & "  AND TMP.KeyCD = M_ﾒﾆｭｰ分類選択.KeyCD"
+        dbSQL = dbSQL & "  AND TMP.ﾒﾆｭｰCD =M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & "  AND TMP.[Key区分] = 0"
+        dbSQL = dbSQL & " ) "
+        dbSQL = dbSQL & " AND ( "
+        dbSQL = dbSQL & "  SELECT COUNT(*) FROM M_店舗ﾒﾆｭｰ "
+        dbSQL = dbSQL & "  WHERE M_店舗ﾒﾆｭｰ.企業CD = M_ﾒﾆｭｰ分類選択.企業CD"
+        dbSQL = dbSQL & "  AND M_店舗ﾒﾆｭｰ.業態CD = M_ﾒﾆｭｰ分類選択.KeyCD"
+        dbSQL = dbSQL & "  AND M_店舗ﾒﾆｭｰ.ﾒﾆｭｰCD =M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & " ) = ("
+        dbSQL = dbSQL & "  SELECT COUNT(DISTINCT TMP.[KeyCD])"
+        dbSQL = dbSQL & "  FROM [M_ﾒﾆｭｰ分類選択] AS TMP "
+        dbSQL = dbSQL & "  INNER JOIN M_店舗ﾒﾆｭｰ"
+        dbSQL = dbSQL & "  ON M_店舗ﾒﾆｭｰ.企業CD = TMP.企業CD"
+        dbSQL = dbSQL & "  AND M_店舗ﾒﾆｭｰ.ﾒﾆｭｰCD =TMP.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & "  AND M_店舗ﾒﾆｭｰ.店舗CD = TMP.KeyCD"
+        dbSQL = dbSQL & "  AND M_店舗ﾒﾆｭｰ.業態CD = M_ﾒﾆｭｰ分類選択.KeyCD"
+        dbSQL = dbSQL & "  WHERE TMP.企業CD = M_ﾒﾆｭｰ分類選択.企業CD"
+        dbSQL = dbSQL & "  AND TMP.ﾒﾆｭｰCD =M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & "  AND TMP.[Key区分] = 1"
+        dbSQL = dbSQL & " )"
+
+        If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
+    
     Case 1 '共通
         '事前削除
         dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
