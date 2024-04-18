@@ -578,6 +578,8 @@ Private Function afDataSet(ByVal xGyoStr As String) As Boolean
     Dim xDataStr    As String
     Dim x1Str       As String
     Dim xcount      As Integer
+    Dim i           As Integer
+    Dim xExistFlag  As Boolean
 
 On Error GoTo ErrorHandler
     afDataSet = False
@@ -655,11 +657,26 @@ On Error GoTo ErrorHandler
                         xGyoStr = Right(xGyoStr, Len(xGyoStr) - 1)      '「 ; 」を飛ばす
                         If xDataStr <> "" Then
                             If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then 'ﾒﾆｭｰ分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
-                                xcount = xcount + 1                               'カウントアップ
-                                If UBound(agDataTable, 2) < xcount Then
-                                    ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                                xExistFlag = False
+                                '初回は処理しない
+                                If xcount <> -1 Then
+                                    '同じ値が存在するかチェック
+                                    For i = 0 To xcount
+                                        If agDataTable(agIdx, i) = xDataStr Then
+                                            xExistFlag = True    '同じ値が存在する
+                                            Exit For
+                                        End If
+                                    Next
                                 End If
-                                agDataTable(agIdx, xcount) = xDataStr
+                                        
+                                '同じ値が存在する場合は除く
+                                If xExistFlag = False Then
+                                    xcount = xcount + 1                               'カウントアップ
+                                    If UBound(agDataTable, 2) < xcount Then
+                                        ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                                    End If
+                                    agDataTable(agIdx, xcount) = xDataStr
+                                End If
                             End If
                         End If
                         xDataStr = ""                                   '変数初期化
@@ -668,11 +685,26 @@ On Error GoTo ErrorHandler
                 
                 If xDataStr <> "" Then
                     If Not (aglngMenuBunruiCnt = -1 And xcount >= 0) Then      'ﾒﾆｭｰ分類マスタにデータ無しの場合でCSVファイルにデータあるとエラーになるため、不要な取得は省く
-                        xcount = xcount + 1                                    'カウントアップ
-                        If UBound(agDataTable, 2) < xcount Then
-                            ReDim Preserve agDataTable(xMaxFld, xcount)        'テーブル再定義（追加）
+                        xExistFlag = False
+                        '初回は処理しない
+                        If xcount <> -1 Then
+                            '同じ値が存在するかチェック
+                            For i = 0 To xcount
+                                If agDataTable(agIdx, i) = xDataStr Then
+                                    xExistFlag = True    '同じ値が存在する
+                                    Exit For
+                                End If
+                            Next
                         End If
-                        agDataTable(agIdx, xcount) = xDataStr
+                                        
+                        '同じ値が存在する場合は除く
+                        If xExistFlag = False Then
+                            xcount = xcount + 1                               'カウントアップ
+                            If UBound(agDataTable, 2) < xcount Then
+                                ReDim Preserve agDataTable(xMaxFld, xcount)   'テーブル再定義（追加）
+                            End If
+                            agDataTable(agIdx, xcount) = xDataStr
+                        End If
                     End If
                 End If
                 
@@ -1615,6 +1647,45 @@ On Error GoTo ErrorHandler
             Next
         End If
         
+        '[M_ﾒﾆｭｰ]でも[M_店舗ﾒﾆｭｰ]でも未使用ならKey区分＝2のDELETEを実行
+        dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
+        dbSQL = dbSQL & " AND ﾒﾆｭｰ分類区分 IN (1,2) "
+        dbSQL = dbSQL & " AND KeyCD = (SELECT [業態CD] FROM [M_店舗] WHERE [企業CD] = " & agDataTable(KigyoCD, 0) & " AND [店舗CD] = " & agDataTable(TenpoCD, 0) & ")"
+        dbSQL = dbSQL & " AND ﾒﾆｭｰCD = '" & agDataTable(MenuCD, 0) & "' "
+        dbSQL = dbSQL & " AND Key区分      = 2 "
+        dbSQL = dbSQL & " AND ( "
+        dbSQL = dbSQL & "  SELECT COUNT(*) FROM M_ﾒﾆｭｰ "
+        dbSQL = dbSQL & "  WHERE M_ﾒﾆｭｰ.企業CD = M_ﾒﾆｭｰ分類選択.企業CD"
+        dbSQL = dbSQL & "  AND M_ﾒﾆｭｰ.業態CD = M_ﾒﾆｭｰ分類選択.KeyCD"
+        dbSQL = dbSQL & "  AND M_ﾒﾆｭｰ.ﾒﾆｭｰCD =M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & " ) = ("
+        dbSQL = dbSQL & "  SELECT COUNT(DISTINCT TMP.[KeyCD])"
+        dbSQL = dbSQL & "  FROM [M_ﾒﾆｭｰ分類選択] AS TMP "
+        dbSQL = dbSQL & "  WHERE TMP.企業CD = M_ﾒﾆｭｰ分類選択.企業CD"
+        dbSQL = dbSQL & "  AND TMP.KeyCD = M_ﾒﾆｭｰ分類選択.KeyCD"
+        dbSQL = dbSQL & "  AND TMP.ﾒﾆｭｰCD =M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & "  AND TMP.[Key区分] = 0"
+        dbSQL = dbSQL & " ) "
+        dbSQL = dbSQL & " AND ( "
+        dbSQL = dbSQL & "  SELECT COUNT(*) FROM M_店舗ﾒﾆｭｰ "
+        dbSQL = dbSQL & "  WHERE M_店舗ﾒﾆｭｰ.企業CD = M_ﾒﾆｭｰ分類選択.企業CD"
+        dbSQL = dbSQL & "  AND M_店舗ﾒﾆｭｰ.業態CD = M_ﾒﾆｭｰ分類選択.KeyCD"
+        dbSQL = dbSQL & "  AND M_店舗ﾒﾆｭｰ.ﾒﾆｭｰCD =M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & " ) = ("
+        dbSQL = dbSQL & "  SELECT COUNT(DISTINCT TMP.[KeyCD])"
+        dbSQL = dbSQL & "  FROM [M_ﾒﾆｭｰ分類選択] AS TMP "
+        dbSQL = dbSQL & "  INNER JOIN M_店舗ﾒﾆｭｰ"
+        dbSQL = dbSQL & "  ON M_店舗ﾒﾆｭｰ.企業CD = TMP.企業CD"
+        dbSQL = dbSQL & "  AND M_店舗ﾒﾆｭｰ.ﾒﾆｭｰCD =TMP.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & "  AND M_店舗ﾒﾆｭｰ.店舗CD = TMP.KeyCD"
+        dbSQL = dbSQL & "  AND M_店舗ﾒﾆｭｰ.業態CD = M_ﾒﾆｭｰ分類選択.KeyCD"
+        dbSQL = dbSQL & "  WHERE TMP.企業CD = M_ﾒﾆｭｰ分類選択.企業CD"
+        dbSQL = dbSQL & "  AND TMP.ﾒﾆｭｰCD =M_ﾒﾆｭｰ分類選択.ﾒﾆｭｰCD"
+        dbSQL = dbSQL & "  AND TMP.[Key区分] = 1"
+        dbSQL = dbSQL & " )"
+
+        If cAdoExecSql(dbSQL, False) = False Then GoTo ErrorHandler
+    
     Case 1 '共通
         '事前削除
         dbSQL = " DELETE FROM M_ﾒﾆｭｰ分類選択 WHERE 企業CD = " & agDataTable(KigyoCD, 0)
