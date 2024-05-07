@@ -10,4 +10,4 @@ VB6‚ÌVSS‚É‚Í”pŽ~ƒvƒƒOƒ‰ƒ€‚â‚»‚à‚»‚àVB6‚Å‚Í‚È‚¢ƒvƒƒOƒ‰ƒ€‚È‚Ç‚ª¬Ý‚µ‚Ä‚¢‚½‚½‚ßˆ
 
 ’P‚ÉVSS‚ÌÅI”Åƒ\[ƒX‚ðŽQÆ‚·‚é‚¾‚¯‚È‚ç«‚ðŽQÆ‚µ‚Ä‚­‚¾‚³‚¢B
 
-\\ASPITVCS2012\c$\VersionControlBackup\VSS_ReadOnly\VB6
+\\ASPITMANAGE2022\VSS_ReadOnly\VB6
