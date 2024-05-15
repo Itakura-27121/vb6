@@ -109,7 +109,7 @@ Public Function cfConnectDatabaseWithRetry(vRetryLimit As Integer, vWaitSeconds 
     '*      　　　: vWaitSeconds - リトライ待機秒数
     '*  戻り値　　: True 成功, False 失敗
     '*  備考　　　:
-    '*  更新履歴　: 2024/05/15 Ver 001 版数を001とする  by 鈴木隆士
+    '*  更新履歴　: Rev 24.5.15  V2A9-1009 発注締異常終了時のリトライ処理追加の件 by 鈴木隆士
     '************************************************************************
     Dim xRetryCount As Integer
     xRetryCount = 0
