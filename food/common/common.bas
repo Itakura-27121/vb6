@@ -100,6 +100,40 @@ Public Function cfConnectDatabase()
     
 End Function
 
+Public Function cfConnectDatabaseWithRetry(vRetryLimit As Integer, vWaitSeconds As Integer)
+    '************************************************************************
+    '*  関数名　　: cfConnectDatabaseWithRetry()
+    '*  版数　　　: 001
+    '*  機能概要　: データベースに接続（リトライ機能付き）
+    '*  引数　　　: vRetryLimit  - リトライ限度回数
+    '*      　　　: vWaitSeconds - リトライ待機秒数
+    '*  戻り値　　: True 成功, False 失敗
+    '*  備考　　　:
+    '*  更新履歴　: 2024/05/15 Ver 001 版数を001とする  by 鈴木隆士
+    '************************************************************************
+    Dim xRetryCount As Integer
+    xRetryCount = 0
+
+    On Error Resume Next
+
+Connect:
+
+    If cfConnectDatabase() Then
+        cfConnectDatabaseWithRetry = True
+    Else
+        ' DB接続失敗時、リトライ限度回数までリトライを行う
+        xRetryCount = xRetryCount + 1
+        If xRetryCount > vRetryLimit Then
+            cfConnectDatabaseWithRetry = False
+        Else
+            ' 設定秒数リトライを待機する
+            Sleep vWaitSeconds * 1000
+            GoTo Connect
+        End If
+    End If
+
+End Function
+
 Public Function INIGetSettingString(strSection As String, _
                                     strKeyName As String, _
                                     strFile As String) As String
