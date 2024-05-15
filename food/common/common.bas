@@ -103,7 +103,6 @@ End Function
 Public Function cfConnectDatabaseWithRetry(vRetryLimit As Integer, vWaitSeconds As Integer)
     '************************************************************************
     '*  関数名　　: cfConnectDatabaseWithRetry()
-    '*  版数　　　: 001
     '*  機能概要　: データベースに接続（リトライ機能付き）
     '*  引数　　　: vRetryLimit  - リトライ限度回数
     '*      　　　: vWaitSeconds - リトライ待機秒数
