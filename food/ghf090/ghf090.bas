@@ -7,6 +7,7 @@ Option Base 0
 '* 更新履歴　  : 2001/06/22 Ver 001 版数を001とする  by 山村
 '*         　  : Rev 13.5.7 件名変更 by 田坂
 '*         　  : Rev 19.7.9 No.18_015 軽減税率対応(s-57) jyutyu_2.csvの送信に対応 by 鈴木
+'*         　  : Rev 24.5.16 V2A9-1009 発注締異常終了時のリトライ処理追加の件 by 鈴木隆士
 '*******************************************
 
 'SMTPDLL関数
@@ -60,9 +61,24 @@ Public pNotifyIconData As NOTIFYICONDATA
 'ﾒｲﾝ処理
 Public Sub Main()
 Dim sTemp As String
+Dim xRetryLimit As Integer
+Dim xRetryWaitSecond As Integer
 
+    ' INIﾌｧｲﾙ情報取得
+    xRetryLimit = Trim(INIGetSettingString("OPEN_DB_CONNECTION_CONFIG", "RETRY_LIMIT", CurDir & "\GHF090.INI"))
+    
+    If xRetryLimit < 0 Then
+        xRetryLimit = 3
+    End If
+        
+    xRetryWaitSecond = Trim(INIGetSettingString("OPEN_DB_CONNECTION_CONFIG", "RETRY_WAIT_SECOND", CurDir & "\GHF090.INI"))
+    
+    If xRetryWaitSecond <= 0 Then
+        xRetryWaitSecond = 1
+    End If
+        
     'ﾃﾞｰﾀﾍﾞｰｽ接続
-    If Not (cfConnectDatabase) Then Exit Sub
+    If Not (cfConnectDatabaseWithRetry(xRetryLimit, xRetryWaitSecond)) Then Exit Sub
     'ﾃﾞｰﾀﾊﾟｽ取得
     If Not (cDaoGetData("M_ｺﾝﾄﾛｰﾙ", "FAX送信ﾌｫﾙﾀﾞ", "ID=1", sFilePath, False)) Then
         'ﾃﾞｰﾀﾍﾞｰｽ接続解除
