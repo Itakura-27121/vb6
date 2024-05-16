@@ -110,6 +110,8 @@ Public Function cfConnectDatabaseWithRetry(vRetryLimit As Integer, vWaitSeconds 
     '*  備考　　　:
     '*  更新履歴　: Rev 24.5.15  V2A9-1009 発注締異常終了時のリトライ処理追加の件 by 鈴木隆士
     '************************************************************************
+    Dim xExeName As String
+    xExeName = App.EXEName
     Dim xRetryCount As Integer
     xRetryCount = 0
 
@@ -118,13 +120,20 @@ Public Function cfConnectDatabaseWithRetry(vRetryLimit As Integer, vWaitSeconds 
 Connect:
 
     If cfConnectDatabase() Then
+        If xRetryCount = 0 Then
+            Call csPutLog("cfConnectDatabaseWithRetry", "DB接続成功", xExeName)
+        Else
+            Call csPutLog("cfConnectDatabaseWithRetry", "DB接続成功（リトライ）", xExeName)
+        End If
         cfConnectDatabaseWithRetry = True
     Else
         ' DB接続失敗時、リトライ限度回数までリトライを行う
         xRetryCount = xRetryCount + 1
         If xRetryCount > vRetryLimit Then
+            Call csPutLog("cfConnectDatabaseWithRetry", "DB接続失敗 リトライ限度回数に達しているため処理中断", xExeName)
             cfConnectDatabaseWithRetry = False
         Else
+            Call csPutLog("cfConnectDatabaseWithRetry", "DB接続失敗 " & xRetryCount & "回目のリトライを実施（限度回数：" & vRetryLimit & "回）", xExeName)
             ' 設定秒数リトライを待機する
             Sleep vWaitSeconds * 1000
             GoTo Connect
