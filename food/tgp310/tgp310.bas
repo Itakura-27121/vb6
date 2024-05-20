@@ -12,6 +12,7 @@ Attribute VB_Name = "tgp310"
 '*            : Rev 16.5.10  G_在庫Fの最終仕入日、最終仕入単価がの更新対象が不足する場合がある不具合を修正
 '*            :              G_在庫Fの最終仕入日、最終仕入単価更新時の更新項目(ﾕｰｻﾞID,更新日付)追加
 '*            :              処理終了ログを追加 by 田坂
+'*            : Rev 24.5.20 V2A9-1009 発注締異常終了時のリトライ処理追加の件 by 鈴木隆士
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -62,13 +63,29 @@ Private Sub Main()
 '* 更新履歴　: 2005/11/16 Ver 001 版数を001とする  by 山村
 '*         　: 2013/09/26 Ver 13.9.26 経費・配送ﾊﾟﾀｰﾝCD・振替伝票対応  by 峰永
 '*           : Rev 16.5.10  処理終了ログを追加 by 田坂
+'*            : Rev 24.5.20 V2A9-1009 発注締異常終了時のリトライ処理追加の件 by 鈴木隆士
 '******************************************************************************
 Dim xIdx As Integer
+Dim xRetryLimit As Integer
+Dim xRetryWaitSecond As Integer
 
     '二重起動チェック処理を追加 by minenaga
     If cAppDupChk = False Then Exit Sub
 
     apstrStartTime = Format(Now, "yyyy/mm/dd hh:nn:ss") '起動時間取得
+
+    ' INIﾌｧｲﾙ情報取得
+    xRetryLimit = Trim(INIGetSettingString("OPEN_DB_CONNECTION_CONFIG", "RETRY_LIMIT", CurDir & "\TGP310.INI"))
+    
+    If xRetryLimit < 0 Then
+        xRetryLimit = 3
+    End If
+        
+    xRetryWaitSecond = Trim(INIGetSettingString("OPEN_DB_CONNECTION_CONFIG", "RETRY_WAIT_SECOND", CurDir & "\TGP310.INI"))
+    
+    If xRetryWaitSecond <= 0 Then
+        xRetryWaitSecond = 1
+    End If
 
     agLogFlg = Trim(INIGetSettingString("LOG", "TGP310", CurDir & "\CONST.INI"))
     If agLogFlg = "" Then agLogFlg = "0"
@@ -80,7 +97,7 @@ Dim xIdx As Integer
     apstrErrMsg = "正常終了"
     
     'ﾃﾞｰﾀﾍﾞｰｽ接続
-    If Not (cfConnectDatabase) Then
+    If Not (cfConnectDatabaseWithRetry(xRetryLimit, xRetryWaitSecond)) Then
         'ｴﾗｰﾛｸﾞ出力 (基本的にはﾃﾞﾊﾞｯｸﾞ用)
         Call csPutLog("cfConnectDatabase", "ﾃﾞｰﾀﾍﾞｰｽ接続ｴﾗｰ", "Err_tgp310")
         Exit Sub
