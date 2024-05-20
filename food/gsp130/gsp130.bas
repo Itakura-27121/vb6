@@ -13,6 +13,7 @@ Option Base 0
 '更新履歴　　：Rev 5.12.5 2005/12/05 DAT作成バグ修正  by 山村
 '更新履歴　　：Rev 14.3.18 2014/3/18 S_入出荷予定伝票ｻﾌﾞHFへの登録処理を追加  by 佐藤
 '更新履歴　　：Rev 18.4.4 発注日判定方法を修正 by 鈴木
+'更新履歴　　：Rev 24.5.20 V2A9-1009 発注締異常終了時のリトライ処理追加の件 by 鈴木隆士
 '************************************************************************************
 
 '☆☆☆☆☆　変数宣言　☆☆☆☆☆
@@ -85,7 +86,7 @@ Private Type FTP_Head               'ﾌｧｲﾙﾍｯﾀﾞ
     HKigyoCd As String * 8          '発注企業CD
     JKigyoCd As String * 8          '受注企業CD
     EigyoCd As String * 3           '受注企業営業所CD
-    Size As String * 3              'ﾚｺｰﾄﾞｻｲｽﾞ "128"固定
+    size As String * 3              'ﾚｺｰﾄﾞｻｲｽﾞ "128"固定
     TestID As String * 1            'ﾃｽﾄID "0"固定
     Bikou As String * 78            '備考
     CRLF As String * 2              '改行ｺｰﾄﾞ
@@ -138,8 +139,21 @@ Private agLogFlg As String          'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
 Sub Main()
 Dim xStratTime As String        '起動時間
 Dim xEndTime As String          '終了時間
+Dim xRetryLimit As Integer
+Dim xRetryWaitSecond As Integer
+
+    ' INIﾌｧｲﾙ情報取得
+    xRetryLimit = Trim(INIGetSettingString("OPEN_DB_CONNECTION_CONFIG", "RETRY_LIMIT", CurDir & "\GSP130.INI"))
     
-On Error GoTo Error_Proc
+    If xRetryLimit < 0 Then
+        xRetryLimit = 3
+    End If
+        
+    xRetryWaitSecond = Trim(INIGetSettingString("OPEN_DB_CONNECTION_CONFIG", "RETRY_WAIT_SECOND", CurDir & "\GSP130.INI"))
+    
+    If xRetryWaitSecond <= 0 Then
+        xRetryWaitSecond = 1
+    End If
 
     agLogFlg = Trim(INIGetSettingString("LOG", "GSP130", CurDir & "\CONST.INI"))
     If agLogFlg = "" Then agLogFlg = "0"
@@ -150,10 +164,12 @@ On Error GoTo Error_Proc
 
     xStratTime = Format(Now, "yyyy/mm/dd hh:nn:ss")     '起動時間取得
     'ﾃﾞｰﾀﾍﾞｰｽ接続
-    If Not (cfConnectDatabase) Then
+    If Not (cfConnectDatabaseWithRetry(xRetryLimit, xRetryWaitSecond)) Then
         Call csPutLog("cfConnectDatabase", "ﾃﾞｰﾀﾍﾞｰｽ接続ｴﾗｰ", "Err_gsp130")
         Exit Sub
     End If
+    
+On Error GoTo Error_Proc
     
     'ﾒｰﾙ配信用配列ｸﾘｱ
     Erase agstrLogData
@@ -526,7 +542,7 @@ Dim xFilelength As Long     'ﾌｧｲﾙｻｲｽﾞ
         .HKigyoCd = CStr(Format(agaryDenp(CON_KIGYOCD, pIdx), "00000000"))
         .JKigyoCd = CStr(Format(agaryDenp(CON_SHIIRECD, pIdx), "00000000"))
         .EigyoCd = CStr(Format(agaryDenp(CON_EIGYOCD, pIdx), "000"))
-        .Size = "128"
+        .size = "128"
         .TestID = "0"
         .CRLF = Chr(13) & Chr(10)
         .Bikou = ""
