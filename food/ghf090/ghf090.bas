@@ -65,8 +65,6 @@ Dim agLogFlg As String 'Û¸Ş“fo‚µÌ×¸Ş(INI‚æ‚èæ“¾)
 Dim xRetryLimit As Integer
 Dim xRetryWaitSecond As Integer
 
-Call csPutLog("cfConnectDatabaseWithRetry", "DBÚ‘±¬Œ÷", xExeName)
-
     ' INIÌ§²Ùî•ñæ“¾
     xRetryLimit = Trim(INIGetSettingString("OPEN_DB_CONNECTION_CONFIG", "RETRY_LIMIT", CurDir & "\GHF090.INI"))
     
