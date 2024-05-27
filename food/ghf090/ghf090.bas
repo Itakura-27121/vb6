@@ -88,6 +88,9 @@ Call csPutLog("cfConnectDatabaseWithRetry", "DB接続成功", xExeName)
         
     'ﾃﾞｰﾀﾍﾞｰｽ接続
     If Not (cfConnectDatabaseWithRetry(xRetryLimit, xRetryWaitSecond)) Then Exit Sub
+    
+On Error GoTo Error_Proc
+    
     'ﾃﾞｰﾀﾊﾟｽ取得
     If Not (cDaoGetData("M_ｺﾝﾄﾛｰﾙ", "FAX送信ﾌｫﾙﾀﾞ", "ID=1", sFilePath, False)) Then
         'ﾃﾞｰﾀﾍﾞｰｽ接続解除
@@ -103,6 +106,17 @@ Call csPutLog("cfConnectDatabaseWithRetry", "DB接続成功", xExeName)
     
     'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
     Call csPutLog("Main", "処理終了", "ghf090", CInt(agLogFlg))
+    
+Exit Sub
+
+'異常時処理
+Error_Proc:
+
+    'ﾃﾞｰﾀﾍﾞｰｽ接続解除
+    Call cfCloseDatabase
+    
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "異常終了", "ghf090", CInt(agLogFlg))
 
 End Sub
 
