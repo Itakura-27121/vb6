@@ -61,6 +61,7 @@ Public pNotifyIconData As NOTIFYICONDATA
 'ﾒｲﾝ処理
 Public Sub Main()
 Dim sTemp As String
+Dim agLogFlg As String 'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
 Dim xRetryLimit As Integer
 Dim xRetryWaitSecond As Integer
 
@@ -76,9 +77,18 @@ Dim xRetryWaitSecond As Integer
     If xRetryWaitSecond <= 0 Then
         xRetryWaitSecond = 1
     End If
+    
+    agLogFlg = Trim(INIGetSettingString("LOG", "GHF090", CurDir & "\CONST.INI"))
+    If agLogFlg = "" Then agLogFlg = "0"
+    
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "処理開始", "ghf090", CInt(agLogFlg))
         
     'ﾃﾞｰﾀﾍﾞｰｽ接続
     If Not (cfConnectDatabaseWithRetry(xRetryLimit, xRetryWaitSecond)) Then Exit Sub
+    
+On Error GoTo Error_Proc
+    
     'ﾃﾞｰﾀﾊﾟｽ取得
     If Not (cDaoGetData("M_ｺﾝﾄﾛｰﾙ", "FAX送信ﾌｫﾙﾀﾞ", "ID=1", sFilePath, False)) Then
         'ﾃﾞｰﾀﾍﾞｰｽ接続解除
@@ -91,6 +101,20 @@ Dim xRetryWaitSecond As Integer
     
     'ﾃﾞｰﾀﾍﾞｰｽ接続解除
     Call cfCloseDatabase
+    
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "処理終了", "ghf090", CInt(agLogFlg))
+    
+Exit Sub
+
+'異常時処理
+Error_Proc:
+
+    'ﾃﾞｰﾀﾍﾞｰｽ接続解除
+    Call cfCloseDatabase
+    
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "異常終了", "ghf090", CInt(agLogFlg))
 
 End Sub
 
