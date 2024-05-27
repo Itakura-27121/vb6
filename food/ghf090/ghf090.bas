@@ -61,8 +61,11 @@ Public pNotifyIconData As NOTIFYICONDATA
 'ﾒｲﾝ処理
 Public Sub Main()
 Dim sTemp As String
+Dim agLogFlg As String 'ﾛｸﾞ吐出しﾌﾗｸﾞ(INIより取得)
 Dim xRetryLimit As Integer
 Dim xRetryWaitSecond As Integer
+
+Call csPutLog("cfConnectDatabaseWithRetry", "DB接続成功", xExeName)
 
     ' INIﾌｧｲﾙ情報取得
     xRetryLimit = Trim(INIGetSettingString("OPEN_DB_CONNECTION_CONFIG", "RETRY_LIMIT", CurDir & "\GHF090.INI"))
@@ -76,6 +79,12 @@ Dim xRetryWaitSecond As Integer
     If xRetryWaitSecond <= 0 Then
         xRetryWaitSecond = 1
     End If
+    
+    agLogFlg = Trim(INIGetSettingString("LOG", "GHF090", CurDir & "\CONST.INI"))
+    If agLogFlg = "" Then agLogFlg = "0"
+    
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "処理開始", "ghf090", CInt(agLogFlg))
         
     'ﾃﾞｰﾀﾍﾞｰｽ接続
     If Not (cfConnectDatabaseWithRetry(xRetryLimit, xRetryWaitSecond)) Then Exit Sub
@@ -91,6 +100,9 @@ Dim xRetryWaitSecond As Integer
     
     'ﾃﾞｰﾀﾍﾞｰｽ接続解除
     Call cfCloseDatabase
+    
+    'ﾛｸﾞ出力 ☆☆☆☆☆☆☆☆☆☆(基本的にはﾃﾞﾊﾞｯｸﾞ用)
+    Call csPutLog("Main", "処理終了", "ghf090", CInt(agLogFlg))
 
 End Sub
 
