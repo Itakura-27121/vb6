@@ -6,6 +6,7 @@ Attribute VB_Name = "gnp020"
 '*  更新履歴    : 2005/08/24 Rev5.8.24 出力項目に単価適用区分、配送パターンCDを追加 by 安倍
 '*              : Rev 19.6.3 No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
 '*              : Rev 23.04.20 V2A9-488 トーホー様買掛システム（1次フェーズ）V2A9-633 by 田中
+'*              : Rev 24.05.27 V2A9-1045 トーホー様買掛案件の追加対応（s-1328） by 山下
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -23,6 +24,7 @@ Private agComCd As String           'APRICE:CD(INI)
 Private agPath As String            'APRICE:PATH(INI)
 Private agFreefile As Integer       'ファイル番号
 Private agSendPath As String        'パス名(送信用)
+Private agTempPath As String        'パス名(作業用)
 Private agTempFile As String        'ﾌｧｲﾙ名(作業用)
 Private agFileError As String       'DATファイルエラーメッセージ
 Private agRetryCnt As Integer       'エラー時は5回までリトライ
@@ -506,6 +508,7 @@ Private Function afMakeDat() As Boolean
 '*  備考　　　:
 '*  更新履歴　: 2002/11/15 Ver 001 版数を001とする  by 不老
 '*  　　　　　: Rev 23.04.20 V2A9-488トーホー様買掛システム（1次フェーズ）V2A9-633 by 田中
+'*            : Rev 24.05.27 V2A9-1045 トーホー様買掛案件の追加対応（s-1328） by 山下
 '************************************************************************
 Dim xDenpyoNo As Long
 
@@ -515,8 +518,16 @@ Dim xDenpyoNo As Long
     '初期化
     afMakeDat = False
     
+    '作業フォルダ名設定
+    agTempPath = CurDir & "\Temp_GNP020\"
+    
+    '作業フォルダ存在チェック
+    If Dir(agTempPath, vbDirectory) = "" Then
+        MkDir agTempPath
+    End If
+    
     '作業ファイル名設定
-    agTempFile = CurDir & "\tempftpshounin.dat"
+    agTempFile = agTempPath & Format(agComCd, "00000000") & "tempftpshounin.dat"
     
     'tmpファイルの消去
     If Dir(agTempFile) <> "" Then
