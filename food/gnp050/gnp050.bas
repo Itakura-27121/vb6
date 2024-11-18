@@ -839,8 +839,8 @@ On Error GoTo Error_Proc
     TxtMeisai.Bikou = Space(32) & Chr(13) & Chr(10)
     
     'VM_企業店舗食材・M_単位からデータ取得
-    dbSQL = "SELECT CASE WHEN VM_企業店舗食材.新新単価開始日<=" & xSysDate & " THEN VM_企業店舗食材.新発注入数 ELSE VM_企業店舗食材.発注入数 END, M_単位.単位名称 "
-    dbSQL = dbSQL & "FROM VM_企業店舗食材 LEFT JOIN M_単位 ON CASE WHEN VM_企業店舗食材.新新単価開始日<=" & xSysDate & " THEN VM_企業店舗食材.新発注単位 ELSE VM_企業店舗食材.発注単位 END = M_単位.単位CD "
+    dbSQL = "SELECT CASE WHEN VM_企業店舗食材.新仕入先開始日<=" & xSysDate & " THEN VM_企業店舗食材.新発注入数 ELSE VM_企業店舗食材.発注入数 END, M_単位.単位名称 "
+    dbSQL = dbSQL & "FROM VM_企業店舗食材 LEFT JOIN M_単位 ON CASE WHEN VM_企業店舗食材.新仕入先開始日<=" & xSysDate & " THEN VM_企業店舗食材.新発注単位 ELSE VM_企業店舗食材.発注単位 END = M_単位.単位CD "
     dbSQL = dbSQL & "WHERE VM_企業店舗食材.企業CD = " & agSyoriData(1, agIdx) & " AND VM_企業店舗食材.店舗CD =  " & agSyoriData(2, agIdx) & " AND VM_企業店舗食材.企業食材CD = '" & agSyoriData(13, agIdx) & "';"
     Select Case cDaoSel2Mem(dbSQL, xTempTbl())
     Case SQL_SUCCESS
