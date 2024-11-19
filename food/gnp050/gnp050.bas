@@ -5,6 +5,7 @@ Attribute VB_Name = "gnp050"
 '   更新履歴　   ：2003/06/26 Ver 3.6.27 複数企業対応  by 藤田
 '   更新履歴　   ：2005/01/06 Ver 5.1.6 企業単位で作成するように変更（引数追加）,レスポンス改善 by 山村
 '   更新履歴　   ：2006/03/24 Ver 6.3.24 アンマッチ条件変更(金額のみ) by toho大森
+'   更新履歴　   ：2024/11/19 Ver 24.11.19 help-12723 連携データに空白（半角スペース）が入る by 高柳
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -778,6 +779,7 @@ Private Function afMakeTxt_Meisai() As Boolean
 '*  戻り値　　: True : 成功 ,False : 異常終了
 '*  備考　　　:
 '*  更新履歴　: 2002/11/05 Ver 001 版数を001とする  by 不老
+'*  更新履歴　: 2024/11/19 Ver 24.11.19 help-12723 連携データに空白（半角スペース）が入る by 高柳
 '************************************************************************
 Dim TxtMeisai As TXT_Meisai
 Dim xFilelength As Long
@@ -787,9 +789,11 @@ Dim xStr As String
 Dim xSeisu As Long
 Dim xSyosu As Long
 Dim xTempTbl() As String
+Dim xSysDate As String
 
 On Error GoTo Error_Proc
 
+    xSysDate = Format(Now(), "yyyy/mm/dd")
     afMakeTxt_Meisai = False
     
     'アンマッチデータ明細出力
