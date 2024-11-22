@@ -856,7 +856,11 @@ On Error GoTo Error_Proc
             xStr = Format(xCur, "0000000.000")
             TxtMeisai.Tanisu = Mid(xStr, Len(xStr) - 10, 7) & Right(xStr, 3)
         End If
-        TxtMeisai.Tani = xTempTbl(1, 0)
+        If xTempTbl(1, 0) = "" Then
+            TxtMeisai.Tani = "　　　　"
+        Else
+            TxtMeisai.Tani = xTempTbl(1, 0)
+        End If
     Case SQL_DATA_NONE
         'Call cEMsg("実行データ無し")
         TxtMeisai.Tanisu = "0000000000"
