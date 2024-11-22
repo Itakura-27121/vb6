@@ -5,6 +5,7 @@ Attribute VB_Name = "gnp050"
 '   更新履歴　   ：2003/06/26 Ver 3.6.27 複数企業対応  by 藤田
 '   更新履歴　   ：2005/01/06 Ver 5.1.6 企業単位で作成するように変更（引数追加）,レスポンス改善 by 山村
 '   更新履歴　   ：2006/03/24 Ver 6.3.24 アンマッチ条件変更(金額のみ) by toho大森
+'   更新履歴　   ：2024/11/19 Ver 24.11.19 help-12723 連携データに空白（半角スペース）が入る by 高柳
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -778,6 +779,7 @@ Private Function afMakeTxt_Meisai() As Boolean
 '*  戻り値　　: True : 成功 ,False : 異常終了
 '*  備考　　　:
 '*  更新履歴　: 2002/11/05 Ver 001 版数を001とする  by 不老
+'*  更新履歴　: 2024/11/19 Ver 24.11.19 help-12723 連携データに空白（半角スペース）が入る by 高柳
 '************************************************************************
 Dim TxtMeisai As TXT_Meisai
 Dim xFilelength As Long
@@ -787,9 +789,11 @@ Dim xStr As String
 Dim xSeisu As Long
 Dim xSyosu As Long
 Dim xTempTbl() As String
+Dim xSysDate As String
 
 On Error GoTo Error_Proc
 
+    xSysDate = Format(Now(), "yyyy/mm/dd")
     afMakeTxt_Meisai = False
     
     'アンマッチデータ明細出力
@@ -839,8 +843,8 @@ On Error GoTo Error_Proc
     TxtMeisai.Bikou = Space(32) & Chr(13) & Chr(10)
     
     'VM_企業店舗食材・M_単位からデータ取得
-    dbSQL = "SELECT VM_企業店舗食材.発注入数, M_単位.単位名称 "
-    dbSQL = dbSQL & "FROM VM_企業店舗食材 LEFT JOIN M_単位 ON VM_企業店舗食材.発注単位 = M_単位.単位CD "
+    dbSQL = "SELECT CASE WHEN VM_企業店舗食材.新仕入先開始日<='" & xSysDate & "' THEN VM_企業店舗食材.新発注入数 ELSE VM_企業店舗食材.発注入数 END, M_単位.単位名称 "
+    dbSQL = dbSQL & "FROM VM_企業店舗食材 LEFT JOIN M_単位 ON CASE WHEN VM_企業店舗食材.新仕入先開始日<='" & xSysDate & "' THEN VM_企業店舗食材.新発注単位 ELSE VM_企業店舗食材.発注単位 END = M_単位.単位CD "
     dbSQL = dbSQL & "WHERE VM_企業店舗食材.企業CD = " & agSyoriData(1, agIdx) & " AND VM_企業店舗食材.店舗CD =  " & agSyoriData(2, agIdx) & " AND VM_企業店舗食材.企業食材CD = '" & agSyoriData(13, agIdx) & "';"
     Select Case cDaoSel2Mem(dbSQL, xTempTbl())
     Case SQL_SUCCESS
@@ -852,11 +856,15 @@ On Error GoTo Error_Proc
             xStr = Format(xCur, "0000000.000")
             TxtMeisai.Tanisu = Mid(xStr, Len(xStr) - 10, 7) & Right(xStr, 3)
         End If
-        TxtMeisai.Tani = xTempTbl(1, 0)
+        If xTempTbl(1, 0) = "" Then
+            TxtMeisai.Tani = "　　　　"
+        Else
+            TxtMeisai.Tani = xTempTbl(1, 0)
+        End If
     Case SQL_DATA_NONE
         'Call cEMsg("実行データ無し")
         TxtMeisai.Tanisu = "0000000000"
-        TxtMeisai.Tani = "        "
+        TxtMeisai.Tani = "　　　　"
     Case SQL_NG
         'Call cEMsg("入数・単位でエラー")
 '        dbErrDescription = "入数・単位でエラー"
