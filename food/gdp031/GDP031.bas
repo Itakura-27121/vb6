@@ -65,6 +65,7 @@ Option Base 0
 '*                : Rev 23.3.30  V2A9-573【保守対応】請求締め処理でエラーがでる(help-9123) by 松尾
 '*                : Rev 23.5.15  V2A9-617 請求締処理の追加対応（s-1244） by 横尾
 '*                : Rev 23.7.5   V2A9-467 アスピットからの請求書におけるレイアウト変更（s-1211） by 横尾
+'*                : Rev 24.12.2  help-12884 ～請求処理＿異常終了～ 調査ログ仕込み by 廣瀬
 '************************************************************************
 
 
@@ -770,6 +771,7 @@ On Error GoTo Err_Proc
             Call asPutDBErrLog("afExecSeikyu", dbSQL)
             Exit Function
     End Select
+    Call asPutLog("調査用ログ", "請求マスタあり")
     
     
     '----------------------------------------------
@@ -870,10 +872,14 @@ On Error GoTo Err_Proc
         '----------------------------------------------
         '　企業請求の場合、仕入先集約分の配列操作を行う
         '----------------------------------------------
+        Call asPutLog("調査用ログ", "apstrMainLoopData(P_CON_MAIN_KIGYO_KBN, apMainLoopIdx):" & apstrMainLoopData(P_CON_MAIN_KIGYO_KBN, apMainLoopIdx))
         If apstrMainLoopData(P_CON_MAIN_KIGYO_KBN, apMainLoopIdx) = KBN_KIGYO Then
             '企業請求計算時
+            Call asPutLog("調査用ログ", "apblnFlgShiireSum:" & apblnFlgShiireSum)
             If apblnFlgShiireSum Then
                 '仕入先集約分計算時
+                Call asPutLog("調査用ログ", "apZenRireki_varSeikyuNo:" & apZenRireki_varSeikyuNo)
+                Call asPutLog("調査用ログ", "apintZenkaiKbn:" & apintZenkaiKbn)
                 If apZenRireki_varSeikyuNo <> "" Or apintZenkaiKbn = 0 Then
                     '前回履歴が存在する、または今回請求計算の場合
                     apMeisai_lngJKigyoCd = apstrMainLoopData(P_CON_MAIN_KIGYO_CD, apMainLoopIdx)
@@ -899,6 +905,7 @@ On Error GoTo Err_Proc
                         '前回請求時と差額があった場合は　通過額、請求額の差額表示
                         If apKakinInfo_lngTuukasagaku <> 0 Then
                             apMeisai_strMeisaiNm = apMeisai_strMeisaiNm & " 通過額差額：" & Format(apKakinInfo_lngTuukasagaku, "##,###,###,##0")
+                            Call asPutLog("調査用ログ", "apMeisai_strMeisaiNm1:" & apMeisai_strMeisaiNm)
                             Call asSetMeisaiLine(apstrSeikyuShiire, "Null", CStr(Round2((apKakinInfo_lngTuukasagaku * xRyouritu) / 100, 0)))
                         End If
                         
@@ -906,6 +913,7 @@ On Error GoTo Err_Proc
                     
                         '配列に格納
                         apMeisai_strMeisaiNm = apMeisai_strMeisaiNm & " 通過額：" & Format(apKakinInfo_lngBkypTuukasagaku, "##,###,###,##0")
+                            Call asPutLog("調査用ログ", "apMeisai_strMeisaiNm2:" & apMeisai_strMeisaiNm)
                         Call asSetMeisaiLine(apstrSeikyuShiire, "Null", CStr(apRireki_lngMoneyKakin + apMeisai_lngMoneyNebiki))
                         apKakinInfo_lngBkypTuukasagaku = 0
                     End If
@@ -916,6 +924,7 @@ On Error GoTo Err_Proc
                 Call asMoveArray(apstrSeikyuShiire, apstrSeikyuMeisai, 2, 0)
             End If
         End If
+        Call asPutLog("調査用ログ", "配列操作完了")
         '変数を元に戻す
         apMeisai_strSeikyuKikan_From = ""
         apMeisai_strSeikyuKikan_To = ""
@@ -929,6 +938,7 @@ On Error GoTo Err_Proc
         '　請求額調整用の変数を取得する
         '----------------------------------------------
         '請求集計の対象期間の判断
+        Call asPutLog("調査用ログ", "apintZenkaiKbn2:" & apintZenkaiKbn)
         If apintZenkaiKbn = 0 Then    '今回
             xSeiShimeDay = DateAdd("d", -1, DateAdd("m", 1, aptypeSeikyuInfo.strSimeFrom))
         Else                '前回
@@ -940,6 +950,8 @@ On Error GoTo Err_Proc
             End Select
         End If
         '請求対象期間により適用する課金調整額を変更
+        Call asPutLog("調査用ログ", "xSeiShimeDay:" & CStr(xSeiShimeDay))
+        Call asPutLog("調査用ログ", "apstrDSeikyuMainMst(P_CON_MST_NEWKAKIN_STA_D, 0):" & apstrDSeikyuMainMst(P_CON_MST_NEWKAKIN_STA_D, 0))
         If xSeiShimeDay < apstrDSeikyuMainMst(P_CON_MST_NEWKAKIN_STA_D, 0) Then
             '締年月 + 末日 < 新課金開始日 ⇒ 現課金調整額
             apKakinInfo_lngLimitLow_Aspit = apstrDSeikyuMainMst(P_CON_MST_LIMIT_LOW_ASPIT_NOW, 0)               '下限金額(Aspit)
@@ -1457,6 +1469,7 @@ On Error GoTo Err_Proc
                     apMeisai_strMeisaiNm = "【" & apstrSubLoopData(P_CON_SUB_MEISYO, aplngSubLoopIdx) & "　分】"
                     Call asMoveArray_Shiire_LowRank_Maker(apstrSubLoopData, aplngSubLoopIdx, apstrSeikyuEigyo, apstrSeikyuKigyo)
                     If apintZenkaiKbn = 1 Then
+                        Call asPutLog("調査用ログ", "asMoveArray_Zen()1")
                         Call asMoveArray_Zen(apstrSeikyuKigyo, apstrSeikyuMeisai, apblnFlgMoveArray)
                         apblnFlgMoveArray = True
                     Else
@@ -1467,6 +1480,7 @@ On Error GoTo Err_Proc
                     If CLng(apstrSubLoopData(P_CON_SUB_TENPO_CD, aplngSubLoopIdx)) = apMainTenpoCd Then
                         '営業所設定無し(店舗設定無し)
                         If apintZenkaiKbn = 1 Then
+                            Call asPutLog("調査用ログ", "asMoveArray_Zen()2")
                             Call asMoveArray_Zen(apstrSeikyuEigyo, apstrSeikyuMeisai)
                         Else
                             Call asMoveArray(apstrSeikyuEigyo, apstrSeikyuMeisai, 2)
@@ -1475,6 +1489,7 @@ On Error GoTo Err_Proc
                         apMeisai_strMeisaiNm = "【" & apstrSubLoopData(P_CON_SUB_MEISYO, aplngSubLoopIdx) & "　分】"
                         Call asMoveArray_Shiire_LowRank(apstrSubLoopData, aplngSubLoopIdx, apstrSeikyuEigyo, apstrSeikyuKigyo)
                         If apintZenkaiKbn = 1 Then
+                            Call asPutLog("調査用ログ", "asMoveArray_Zen()3")
                             Call asMoveArray_Zen(apstrSeikyuKigyo, apstrSeikyuMeisai)
                         Else
                             Call asMoveArray(apstrSeikyuKigyo, apstrSeikyuMeisai, 2)
@@ -1491,6 +1506,7 @@ On Error GoTo Err_Proc
                         End If
                         Call asMoveArray_Shiire_LowRank(apstrSubLoopData, aplngSubLoopIdx, apstrSeikyuEigyo, apstrSeikyuKigyo)
                         If apintZenkaiKbn = 1 Then
+                            Call asPutLog("調査用ログ", "asMoveArray_Zen()4")
                             Call asMoveArray_Zen(apstrSeikyuKigyo, apstrSeikyuMeisai)
                         Else
                             Call asMoveArray(apstrSeikyuKigyo, apstrSeikyuMeisai, 2)
@@ -1499,6 +1515,7 @@ On Error GoTo Err_Proc
                         apMeisai_strMeisaiNm = "【" & apstrSubLoopData(P_CON_SUB_MEISYO, aplngSubLoopIdx) & "　分】"
                         Call asMoveArray_Shiire_LowRank(apstrSubLoopData, aplngSubLoopIdx, apstrSeikyuEigyo, apstrSeikyuKigyo)
                         If apintZenkaiKbn = 1 Then
+                            Call asPutLog("調査用ログ", "asMoveArray_Zen()5")
                             Call asMoveArray_Zen(apstrSeikyuKigyo, apstrSeikyuMeisai)
                         Else
                             Call asMoveArray(apstrSeikyuKigyo, apstrSeikyuMeisai, 2)
@@ -1515,6 +1532,7 @@ On Error GoTo Err_Proc
                 
                 '配列セット
                 If apintZenkaiKbn = 1 Then
+                    Call asPutLog("調査用ログ", "asMoveArray_Zen()6")
                     Call asMoveArray_Zen(apstrSeikyuEigyo, apstrSeikyuMeisai)
                 Else
                     Call asMoveArray(apstrSeikyuEigyo, apstrSeikyuMeisai, 3)
@@ -1548,6 +1566,7 @@ On Error GoTo Err_Proc
                 End Select
                 '配列セット
                 If apintZenkaiKbn = 1 Then
+                    Call asPutLog("調査用ログ", "asMoveArray_Zen()7")
                     Call asMoveArray_Zen(apstrSeikyuEigyo, apstrSeikyuMeisai)
                 Else
                     Call asMoveArray(apstrSeikyuEigyo, apstrSeikyuMeisai, 6)
@@ -3658,14 +3677,20 @@ Private Sub asMoveArray_Zen(ByRef pMoveFromAry() As String _
         '----------------------------------------------
         '　移動元配列から移動先配列にデータをコピー
         '----------------------------------------------
+        Call asPutLog("調査用ログ", "pblnFlgMove : " & pblnFlgMove)
         If pblnFlgMove Then
             
+            Call asPutLog("調査用ログ", "pMoveFromAry(P_CON_MEISAI_KAKIN_KBN, xIdx) : " & pMoveFromAry(P_CON_MEISAI_KAKIN_KBN, xIdx))
             If CInt(pMoveFromAry(P_CON_MEISAI_KAKIN_KBN, xIdx)) = 2 Or CInt(pMoveFromAry(P_CON_MEISAI_KAKIN_KBN, xIdx)) = 9 Then
                 '課金区分が料率・複合の場合
+                Call asPutLog("調査用ログ", "pMoveFromAry(P_CON_MEISAI_MONEY_MEISAI, xIdx) : " & pMoveFromAry(P_CON_MEISAI_MONEY_MEISAI, xIdx))
+                Call asPutLog("調査用ログ", "IsNumeric(pMoveFromAry(P_CON_MEISAI_MONEY_MEISAI, xIdx)) : " & IsNumeric(pMoveFromAry(P_CON_MEISAI_MONEY_MEISAI, xIdx)))
                 If IsNumeric(pMoveFromAry(P_CON_MEISAI_MONEY_MEISAI, xIdx)) Then
                     '明細金額に数値入力がある場合
                     'If pMoveFromAry(P_CON_MEISAI_MONEY_MEISAI, xIdx) <> 0 Then  ← 2011/05/06 ｺﾒﾝﾄｱｳﾄ by 鈴木
                         '前月仕入額に差異がある場合
+                        Call asPutLog("調査用ログ", "pMoveFromAry(P_CON_MEISAI_MONEY_SEIKYU, xIdx) : " & pMoveFromAry(P_CON_MEISAI_MONEY_SEIKYU, xIdx))
+                        Call asPutLog("調査用ログ", "IsNumeric(pMoveFromAry(P_CON_MEISAI_MONEY_SEIKYU, xIdx)) : " & IsNumeric(pMoveFromAry(P_CON_MEISAI_MONEY_SEIKYU, xIdx)))
                         If IsNumeric(pMoveFromAry(P_CON_MEISAI_MONEY_SEIKYU, xIdx)) Then
                             apZenRireki_lngMoneySaikeisan_Aspit_Temp = apZenRireki_lngMoneySaikeisan_Aspit_Temp + pMoveFromAry(P_CON_MEISAI_MONEY_SEIKYU, xIdx)
                             pMoveFromAry(P_CON_MEISAI_MONEY_SEIKYU, xIdx) = "Null"
@@ -3673,8 +3698,11 @@ Private Sub asMoveArray_Zen(ByRef pMoveFromAry() As String _
                         pMoveFromAry(P_CON_MEISAI_MONEY_SEIKYU_MOTO, xIdx) = "Null"
                         '移動先配列の末尾にデータ追加
                         xRow = cGetArrayCount(pMoveToAry)
+                        Call asPutLog("調査用ログ", "xRow : " & xRow)
                         ReDim Preserve pMoveToAry(P_CON_MEISAI_KIGYO_KBN, xRow)
                         For xCol = 0 To P_CON_MEISAI_MONEY_SEIKYU_MOTO
+                            Call asPutLog("調査用ログ", "xCol : " & xCol)
+                            Call asPutLog("調査用ログ", "pMoveFromAry(xCol, xIdx) : " & pMoveFromAry(xCol, xIdx))
                             pMoveToAry(xCol, xRow) = pMoveFromAry(xCol, xIdx)
                         Next
                         pMoveToAry(P_CON_MEISAI_KIGYO_KBN, xRow) = "0"
@@ -3682,8 +3710,11 @@ Private Sub asMoveArray_Zen(ByRef pMoveFromAry() As String _
                 Else
                     '移動先配列の末尾にデータ追加
                     xRow = cGetArrayCount(pMoveToAry)
+                    Call asPutLog("調査用ログ", "xRow : " & xRow)
                     ReDim Preserve pMoveToAry(P_CON_MEISAI_KIGYO_KBN, xRow)
                     For xCol = 0 To P_CON_MEISAI_MONEY_SEIKYU_MOTO
+                        Call asPutLog("調査用ログ", "xCol : " & xCol)
+                        Call asPutLog("調査用ログ", "pMoveFromAry(xCol, xIdx) : " & pMoveFromAry(xCol, xIdx))
                         pMoveToAry(xCol, xRow) = pMoveFromAry(xCol, xIdx)
                     Next
                     pMoveToAry(P_CON_MEISAI_KIGYO_KBN, xRow) = "0"
@@ -4975,6 +5006,7 @@ On Error GoTo Err_Proc
     xSqlWk = xSqlWk & "        And 前回区分 = 0"
     xSqlWk = xSqlWk & " ) as 通過額ﾃｰﾌﾞﾙ"
     'SQL実行
+    Call asPutLog("調査用ログ", "通過額差額取得SQL:" & xSqlWk)
     Select Case cDaoSel2Mem(xSqlWk, xarrTempTblwk)
         Case SQL_NG     'SQLエラー
             Call asPutDBErrLog("afGetTsuukaSagaku", xSqlWk)
@@ -4987,6 +5019,7 @@ On Error GoTo Err_Proc
     
     '****** 通過額差額
     apKakinInfo_lngTuukasagaku = CLng(xarrTempTblwk(0, 0))
+    Call asPutLog("調査用ログ", "apKakinInfo_lngTuukasagaku:" & apKakinInfo_lngTuukasagaku)
    
     afGetTsuukaSagaku = True
     Exit Function
