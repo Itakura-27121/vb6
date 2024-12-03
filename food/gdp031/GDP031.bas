@@ -3965,6 +3965,7 @@ Private Sub asMoveArray_Shiire_LowRank(ByRef pMstAry() As String _
 '*          　: 2009/05/08 Ver 002 システム別の下限・上限金額に対応
 '*          　:                    複数課金区分に対応 by 鈴木
 '*          　: 2009/11/27 Ver 003 ログ出力を追加 by 鈴木
+'*          　: 2024/12/03 Ver 004 "Null"にした料率を元に戻す処理を追加 by 廣瀬
 '************************************************************************
     Dim xIdx                    As Integer  'ﾙｰﾌﾟｶｳﾝﾀ
     Dim xlngMoneyKakin_Aspit    As Long     '課金額(ASPIT)
@@ -3972,6 +3973,7 @@ Private Sub asMoveArray_Shiire_LowRank(ByRef pMstAry() As String _
     Dim xlngMoneyTuuka          As Long     '通過額
     Dim xblnChosei_Aspit        As Boolean  '調整ﾌﾗｸﾞ(ASPIT)
     Dim xblnChosei_Safety       As Boolean  '調整ﾌﾗｸﾞ(食の安心情報)
+    Dim xvarKakinInfo_varRate   As Variant  '料率保持用
     
     apintChoseiKbn = 0
     xlngMoneyKakin_Safety = 0
@@ -4126,6 +4128,7 @@ Private Sub asMoveArray_Shiire_LowRank(ByRef pMstAry() As String _
         If apintEigyoKakinKbn = 0 Then
             apMeisai_strSeikyuKikan_From = ""
             apMeisai_strSeikyuKikan_To = ""
+            xvarKakinInfo_varRate = apKakinInfo_varRate
             apKakinInfo_varRate = "Null"
             apKakinInfo_intKakinKbn = 9
             apMeisai_lngKigyoCd = 0
@@ -4144,6 +4147,8 @@ Private Sub asMoveArray_Shiire_LowRank(ByRef pMstAry() As String _
             Else
                 Call asSetMeisaiLine(pUpperAry, "Null", "Null", apintZenkaiKbn, 9)
             End If
+
+            apKakinInfo_varRate = xvarKakinInfo_varRate
             
         End If
 
@@ -4178,15 +4183,10 @@ Private Sub asSetMeisaiLine(ByRef pSetAry() As String _
 '*  更新履歴　: 2006/01/24 Ver 001 初版  by 山村
 '*          　: 2009/05/08 Ver 002 商品数課金区分を追加、複数課金区分に対応 by 鈴木
 '*          　: 2010/10/26 Ver 003 個別明細のﾌﾗｸﾞを追加 BY 東嶋
-'*          　: 2024/12/03 Ver 004 pSetAryが配列であるかの判定を追加 BY 廣瀬
 '************************************************************************
     Dim xCnt As Integer     'ｶｳﾝﾀ
 
-    If IsArray(pSetAry) Then
-        xCnt = cGetArrayCount(pSetAry)
-    Else
-        xCnt = 0
-    End If
+    xCnt = cGetArrayCount(pSetAry)
     ReDim Preserve pSetAry(P_CON_MEISAI_KIGYO_KBN, xCnt)
     
     pSetAry(P_CON_MEISAI_SEIKYU_NO, xCnt) = apRireki_varSeikyuNo
