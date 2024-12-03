@@ -65,6 +65,7 @@ Option Base 0
 '*                : Rev 23.3.30  V2A9-573【保守対応】請求締め処理でエラーがでる(help-9123) by 松尾
 '*                : Rev 23.5.15  V2A9-617 請求締処理の追加対応（s-1244） by 横尾
 '*                : Rev 23.7.5   V2A9-467 アスピットからの請求書におけるレイアウト変更（s-1211） by 横尾
+'*                : Rev 24.12.3  help-12884 ～請求処理＿異常終了～ by 廣瀬
 '************************************************************************
 
 
@@ -4177,10 +4178,15 @@ Private Sub asSetMeisaiLine(ByRef pSetAry() As String _
 '*  更新履歴　: 2006/01/24 Ver 001 初版  by 山村
 '*          　: 2009/05/08 Ver 002 商品数課金区分を追加、複数課金区分に対応 by 鈴木
 '*          　: 2010/10/26 Ver 003 個別明細のﾌﾗｸﾞを追加 BY 東嶋
+'*          　: 2024/12/03 Ver 004 pSetAryが配列であるかの判定を追加 BY 廣瀬
 '************************************************************************
     Dim xCnt As Integer     'ｶｳﾝﾀ
 
-    xCnt = cGetArrayCount(pSetAry)
+    If IsArray(pSetAry) Then
+        xCnt = cGetArrayCount(pSetAry)
+    Else
+        xCnt = 0
+    End If
     ReDim Preserve pSetAry(P_CON_MEISAI_KIGYO_KBN, xCnt)
     
     pSetAry(P_CON_MEISAI_SEIKYU_NO, xCnt) = apRireki_varSeikyuNo
