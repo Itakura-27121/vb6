@@ -12,6 +12,7 @@ Option Base 0
 '*              : Rev 18.6.19  No.18_029  【ウオクニ様対応含む】使用日対応(s-856)対応 by 石川
 '*              : Rev 19.4.23  No.18_015 軽減税率対応(s-57) by 藤本
 '*              : Rev 19.12.26 【保守】No.71 ～自動出荷確定＿異常終了～ by 松尾
+'*              : Rev 24.11.28 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） by 横尾
 '*****************************************************************************
 
 ' 定数定義
@@ -647,6 +648,12 @@ Function afMainSyukkaKakutei(ByRef apSyukkaTaisyo() As String) As Long
     ' 対象入出荷予定伝票を更新
     If afUpdateNyusyukkaYoteiDenpyo(apKigyoCd, apDenpyoNo) = False Then
         ' エラー発生
+        GoTo Error_Handler
+        Exit Function
+    End If
+    
+    '売上伝票更新処理(プロシージャ呼び出し)を行う
+    If Not afExecuteProcedureUriageDenpyoUpdate(apKigyoCd, apSyukkaTaisyo) Then
         GoTo Error_Handler
         Exit Function
     End If
@@ -1369,6 +1376,65 @@ Error_Handler:
     Call csPutLog("afExecuteProcedure", "異常終了 : " & Err.Description, D_LOGFILENAME, D_PUT_LOG)
 End Function
 
+Function afExecuteProcedureUriageDenpyoUpdate(ByVal apKigyoCode As String, ByRef apSyukkaTaisyo() As String) As Boolean
+'*******************************************************************************
+' 関数名    : Function afExecuteProcedure
+' 処理概要  : ﾌﾟﾛｼｰｼﾞｬ[PJ_売上伝票更新]を起動
+' 引数      : 無し
+' 戻り値    : True:正常 False:異常
+'           : Rev 24.11.28 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） by 横尾
+'*******************************************************************************
+Dim xObjCommand As Variant 'ｺﾏﾝﾄﾞ
+Dim xErrCd      As Integer 'ｴﾗｰCD
+Dim apIdx As Long
+
+On Error GoTo Error_Handler
+
+    afExecuteProcedureUriageDenpyoUpdate = False
+
+    For apIdx = 1 To UBound(apSyukkaTaisyo, 2)
+    
+        'ｵﾌﾞｼﾞｪｸﾄ生成
+        Set xObjCommand = CreateObject("ADODB.Command")
+        
+        With xObjCommand
+            'ｺﾈｸﾄ
+            Set .ActiveConnection = adoConn
+            'TimeOut時間の設定
+            .CommandTimeout = TIME_OUT
+            'ｺﾏﾝﾄﾞﾀｲﾌﾟをｽﾄｱﾄﾞに設定
+            .CommandType = 4
+            'ｽﾄｱﾄﾞ名設定
+            .CommandText = "PJ_売上伝票更新"
+            'ﾊﾟﾗﾒｰﾀ設定
+            .Parameters.Append .CreateParameter("Return_Value", adInteger, 4)                                                                        '結果戻り値
+            .Parameters.Append .CreateParameter("kigyoCD", adInteger, adParamInput, 8, apKigyoCode)                                                  '企業CD
+            .Parameters.Append .CreateParameter("kigyoDenpyoNo", adInteger, adParamInput, 8, apSyukkaTaisyo(E_SyukkaTaisyo.m_KigyoDenpyoNo, apIdx))  '企業伝票番号
+            
+            '実行
+            .Execute
+        End With
+            
+        'ｴﾗｰｺｰﾄﾞｾｯﾄ
+        xErrCd = xObjCommand.Parameters("Return_Value").Value
+    
+        'ｴﾗｰﾁｪｯｸ
+        If xErrCd <> 0 Then
+            Call asErrorSet("ﾌﾟﾛｼｰｼﾞｬ[PJ_売上伝票更新]の起動に失敗しました。【エラーコード】：" & xErrCd)
+            Call csPutLog("afExecuteProcedureUriageDenpyoUpdate", "ﾌﾟﾛｼｰｼﾞｬ[PJ_売上伝票更新]の起動に失敗しました【作成日時】:" & agStartDateTime & "【AspitID】:" & D_PROGRAM_ID, D_LOGFILENAME)
+            Exit Function
+        End If
+        
+    Next apIdx
+    
+    afExecuteProcedureUriageDenpyoUpdate = True
+    
+    Exit Function
+
+Error_Handler:
+    Call asErrorSet(Err.Description)
+    Call csPutLog("afExecuteProcedureUriageDenpyoUpdate", "異常終了 : " & Err.Description, D_LOGFILENAME, D_PUT_LOG)
+End Function
 
 Sub asSetLogData(ByRef apInfo() As String)
 '************************************************************************

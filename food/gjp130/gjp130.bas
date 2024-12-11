@@ -15,6 +15,7 @@ Option Base 0
 '*  　　　　    : Rev 11.10.23 VM_企業店舗食材を廃止 by 鈴木
 '*  　　　　    : Rev 18.6.4 レスポンス改善（VM_店舗使用食材一覧→VM_店舗使用食材一覧_2018） by 末永
 '*  　　　　    : Rev 19.7.11 No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 by 松尾み
+'*  　　　　    : Rev 24.11.28 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） by 横尾
 '*****************************************************************************
 
 Private apSyoriTime As String               '作成日時(引継)
@@ -1456,6 +1457,39 @@ On Error GoTo Error_Handler
             .Parameters.Append .CreateParameter("Return_Value", adInteger, 4)                   '結果戻り値
             .Parameters.Append .CreateParameter("varAspitId", adVarChar, adParamInput, 60, apSessionId)     'AspitID
             .Parameters.Append .CreateParameter("varCreateDateTime", adVarChar, adParamInput, 26, apSyoriTime)  '作成日時
+            
+            '実行
+            .Execute
+        End With
+        
+        'ｴﾗｰｺｰﾄﾞｾｯﾄ
+        xErrCd = xObjCommand.Parameters("Return_Value").Value
+    
+        'ｴﾗｰﾁｪｯｸ
+        If xErrCd <> 0 Then
+            Call csPutLog("afUpdDenp", dbErrDescription, "err_gjp130")
+            Exit Function
+        End If
+
+        '------------------------------------------------------------
+        ' PJ_売上伝票更新を実行
+        '------------------------------------------------------------
+        'ｵﾌﾞｼﾞｪｸﾄ生成
+        Set xObjCommand = CreateObject("ADODB.Command")
+        
+        With xObjCommand
+            'ｺﾈｸﾄ
+            Set .ActiveConnection = adoConn
+            'TimeOut時間の設定
+            .CommandTimeout = TIME_OUT
+            'ｺﾏﾝﾄﾞﾀｲﾌﾟをｽﾄｱﾄﾞに設定
+            .CommandType = 4
+            'ｽﾄｱﾄﾞ名設定
+            .CommandText = "PJ_売上伝票更新"
+            'ﾊﾟﾗﾒｰﾀ設定
+            .Parameters.Append .CreateParameter("Return_Value", adInteger, 4)                                              '結果戻り値
+            .Parameters.Append .CreateParameter("kigyoCD", adInteger, adParamInput, 8, apTaisyoDenp(COL_KIGYO, xIdx))      '企業CD
+            .Parameters.Append .CreateParameter("kigyoDenpyoNo", adInteger, adParamInput, 8, apTaisyoDenp(COL_DENP, xIdx)) '企業伝票番号
             
             '実行
             .Execute
