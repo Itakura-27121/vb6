@@ -387,7 +387,7 @@ SQLRetry:
     dbSQL = dbSQL & ", M_業者企業食材.配送パターンCD"
     dbSQL = dbSQL & ", M_業者企業食材.消費税率区分"
     dbSQL = dbSQL & ", M_業者企業食材.食材ID"
-    dbSQL = dbSQL & ", M_業者企業食材.小数発注"
+    dbSQL = dbSQL & ", M_業者企業食材.業者小数発注"
 '    dbSQL = dbSQL & " FROM  M_業者企業食材 LEFT OUTER JOIN M_企業食材 ON"
     dbSQL = dbSQL & " FROM (SELECT * FROM M_業者企業食材 WHERE 企業CD=" & agComCd & ") M_業者企業食材 "
     dbSQL = dbSQL & " LEFT OUTER JOIN (SELECT * FROM M_企業食材 WHERE 企業CD=" & agComCd & ") M_企業食材 ON"
