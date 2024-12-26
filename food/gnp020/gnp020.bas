@@ -7,6 +7,7 @@ Attribute VB_Name = "gnp020"
 '*              : Rev 19.6.3 No.18_015 軽減税率対応(s-57) - ④トーホー連携機能 by 松尾み
 '*              : Rev 23.04.20 V2A9-488 トーホー様買掛システム（1次フェーズ）V2A9-633 by 田中
 '*              : Rev 24.05.27 V2A9-1045 トーホー様買掛案件の追加対応（s-1328） by 山下
+'*              : Rev 24.12.26 V2A9-1045 V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 高柳
 '************************************************************************
 Option Explicit
 Option Base 0
@@ -94,7 +95,8 @@ Private Type TXT_Meisai2
     GyosyaKNm As String * 30        '業者食材カナ名称
     Kikaku As String * 20           '規格
     KikakuKNm As String * 20        '規格カナ名称
-    Bikou As String * 7             '備考
+    DecimalOrderFlag As String * 1  '小数発注ﾌﾗｸﾞ
+    Bikou As String * 6             '備考
 End Type
 
 'ＦＴＰデータ明細３構造体
@@ -385,6 +387,7 @@ SQLRetry:
     dbSQL = dbSQL & ", M_業者企業食材.配送パターンCD"
     dbSQL = dbSQL & ", M_業者企業食材.消費税率区分"
     dbSQL = dbSQL & ", M_業者企業食材.食材ID"
+    dbSQL = dbSQL & ", M_業者企業食材.小数発注"
 '    dbSQL = dbSQL & " FROM  M_業者企業食材 LEFT OUTER JOIN M_企業食材 ON"
     dbSQL = dbSQL & " FROM (SELECT * FROM M_業者企業食材 WHERE 企業CD=" & agComCd & ") M_業者企業食材 "
     dbSQL = dbSQL & " LEFT OUTER JOIN (SELECT * FROM M_企業食材 WHERE 企業CD=" & agComCd & ") M_企業食材 ON"
@@ -783,7 +786,8 @@ On Error GoTo ErrorHandler
     TxtMeisai2.GyosyaKNm = agSyoriData(20, agIdx) & Space(Len(TxtMeisai2.GyosyaKNm) - LenMbcs(agSyoriData(20, agIdx)))
     TxtMeisai2.Kikaku = agSyoriData(21, agIdx) & Space(Len(TxtMeisai2.Kikaku) - LenMbcs(agSyoriData(21, agIdx)))
     TxtMeisai2.KikakuKNm = agSyoriData(22, agIdx) & Space(Len(TxtMeisai2.KikakuKNm) - LenMbcs(agSyoriData(22, agIdx)))
-    TxtMeisai2.Bikou = Space(5) & Chr(13) & Chr(10)
+    TxtMeisai2.DecimalOrderFlag = agSyoriData(32, agIdx)
+    TxtMeisai2.Bikou = Space(4) & Chr(13) & Chr(10)
     xFilelength = LOF(agFreefile)
     Put agFreefile, xFilelength + 1, TxtMeisai2
     agRecCnt = agRecCnt + 1
