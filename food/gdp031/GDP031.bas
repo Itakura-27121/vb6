@@ -2453,10 +2453,11 @@ On Error GoTo Err_Proc
         
         Case G_CON_KAKIN_KBN_SAFETY_GOODS
             '【5:食の安全情報の商品数(取引先・メーカー時)】 ⇒ 商品数取得
+            'TODO：自社管理食材数・関連付け商品数取得処理
             If apKakinInfo_lngIsRyokinTaikei Then
                 Select Case vintShohinKbn
                     Case G_CON_SHOHIN_KBN_JISHA
-                    'TODO：自社管理食材数・関連付け商品数取得処理
+                    'TODO:自社管理食材数取得 ※仮で10を設定
                         xMeisaiNum = 10
                     Case G_CON_SHOHIN_KBN_KANREN
                     'TODO:関連付け商品数取得 ※仮で15を設定
