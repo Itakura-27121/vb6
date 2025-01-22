@@ -2149,7 +2149,7 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
         apKakinInfo_lngLimitLow_Safety = pArray(26, pIdx)   '商品数下限金額
         apKakinInfo_lngLimitHigh_Safety = pArray(27, pIdx)  '商品数上限金額
         apKakinInfo_lngSafetyBase = pArray(30, pIdx)        '食の安心情報の基本料
-        If apstrDSeikyuMainMst(P_CON_MST_NEW_RYOKIN_TAIKEI_NOW, 0) AND Not vIsExistLowKigyo Then
+        If Not vIsExistLowKigyo Then
             apKakinInfo_lngIsRyokinTaikei = pArray(33, pIdx)    '新料金体系ﾌﾗｸﾞ
             apKakinInfo_lngJisha_Riyoryo = pArray(34, pIdx)     '自社管理食材数利用料
             apKakinInfo_lngJisha_Tanka = pArray(35, pIdx)       '自社管理食材数課金単価
@@ -2173,7 +2173,7 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
         apKakinInfo_lngLimitLow_Safety = pArray(28, pIdx)   '商品数下限金額
         apKakinInfo_lngLimitHigh_Safety = pArray(29, pIdx)  '商品数上限金額
         apKakinInfo_lngSafetyBase = pArray(31, pIdx)        '食の安心情報の基本料
-        If apstrDSeikyuMainMst(P_CON_MST_NEW_RYOKIN_TAIKEI_NEW, 0) AND Not vIsExistLowKigyo Then
+        If Not vIsExistLowKigyo Then
             apKakinInfo_lngIsRyokinTaikei = pArray(40, pIdx)    '新料金体系ﾌﾗｸﾞ
             apKakinInfo_lngJisha_Riyoryo = pArray(41, pIdx)     '自社管理食材数利用料
             apKakinInfo_lngJisha_Tanka = pArray(42, pIdx)       '自社管理食材数課金単価
