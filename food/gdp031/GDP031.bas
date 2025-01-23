@@ -5580,6 +5580,9 @@ Private Sub afGetJishaKanrenNebikiData(ByVal vintShohinKbn As Integer, ByVal vln
     Dim xMeisaiName As String        '–¾×–¼Ì
     Dim xMeisaiNebikiName As String  '–¾×–¼Ì(’lˆø‚«)
 
+    xSeikyuKingaku = 0
+    xNebiki = 0
+
     Select Case vintShohinKbn
         Case G_CON_SHOHIN_KBN_JISHA
             xMeisaiName = G_CON_MEISAI_NAME_JISHA_SAFETY
