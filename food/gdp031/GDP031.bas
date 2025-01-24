@@ -1033,7 +1033,7 @@ On Error GoTo Err_Proc
         Call asPutLog("afExecSeikyu", "　　通過金課金請求下限額    ：" & apKakinInfo_lngLimitLow_Seikyu)
         Call asPutLog("afExecSeikyu", "　　ASPIT課金下限金額       ：" & apKakinInfo_lngLimitLow_Aspit)
         Call asPutLog("afExecSeikyu", "　　ASPIT課金上限金額       ：" & apKakinInfo_lngLimitHight_Aspit)
-        If apMainKigyoKbn = 2 And apKakinInfo_intIsRyokinTaikei Then
+        If apKakinInfo_intIsRyokinTaikei Then
             Call asPutLog("afExecSeikyu", "　　自社管理食材数上限金額：" & apKakinInfo_lngJisha_LimitHight)
             Call asPutLog("afExecSeikyu", "　　関連付け商品数上限金額：" & apKakinInfo_lngKanren_LimitHight)
         Else
