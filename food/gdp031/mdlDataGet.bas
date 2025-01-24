@@ -14,6 +14,7 @@ Option Base 0
 '*                : Rev 23.3.30  V2A9-573【保守対応】請求締め処理でエラーがでる(help-9123) by 松尾
 '*                : Rev 23.5.15  V2A9-617 請求締処理の追加対応（s-1244） by 横尾
 '*                : Rev 23.12.7  V2A9-98  食の安心情報サービス　リニューアル（s-1162） by 松尾
+'*                : Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
 '************************************************************************
 
 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
@@ -839,7 +840,9 @@ Public Function afZenGetGoodsNum(ByVal vstrSeikyushoNo As String _
                             , ByVal vstrJKigyoCd As String _
                             , ByVal vstrKigyoCd As String _
                             , ByVal vstrTenpoCd As String _
-                            , ByRef vlngMeisaiNum As Long) As Integer
+                            , ByRef vlngMeisaiNum As Long _
+                            , ByVal vIsNewRyokinTaikei As Integer _
+                            , Optional vIntShohinKbn As Integer = 0) As Integer
 '************************************************************************
 '*  関数名　　: Public Function afZenGetGoodsNum() AS Integer
 '*  版数　　　: 001
@@ -849,10 +852,13 @@ Public Function afZenGetGoodsNum(ByVal vstrSeikyushoNo As String _
 '*      　　　: vstrKigyoCd     ：企業CD
 '*      　　　: vstrTenpoCd     ：店舗CD
 '*      　　　: vlngMeisaiNum   ：取得明細数(OUT)
+'*      　　　: vIsNewRyokinTaikei : 新料金体系ﾌﾗｸﾞ(0：旧料金体系 1：新料金体系)
+'*      　　　: vintShohinKbn    : 新料金体系商品数区分(1：自社管理食材数 2：関連付け商品数)
 '*  戻り値　　: SQL_SUCCESS:成功、SQL_DATA_NONE:ﾃﾞｰﾀなし、SQL_NG:失敗
 '*  備考　　　:
 '*  更新履歴　: 2011/03/03 Ver 001 版数を001とする By 鈴木
 '*            : Rev 11.12.26 抽出条件を修正 By 鈴木
+'*            : Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
 '************************************************************************
     Dim xSql       As String
     Dim xstrData() As String
@@ -877,6 +883,15 @@ On Error GoTo Err_Proc
     xSql = xSql & "   AND 明細ﾌﾗｸﾞ   = 0"
     xSql = xSql & "   AND 単価料率 Is Not Null"
     xSql = xSql & "   AND 明細金額 Is Not Null"
+
+    If vIsNewRyokinTaikei Then
+        Select Case vintShohinKbn
+            Case G_CON_SHOHIN_KBN_JISHA
+                xSql = xSql & "   AND 明細名称 = '" & G_CON_MEISAI_NAME_JISHA_SAFETY & "'"
+            Case G_CON_SHOHIN_KBN_KANREN
+                xSql = xSql & "   AND 明細名称 = '" & G_CON_MEISAI_NAME_KANREN_SAFETY & "'"
+        End Select
+    End If
     
     'SQL実行
     Select Case cDaoSel2Mem(xSql, xstrData())
