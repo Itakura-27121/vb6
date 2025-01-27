@@ -737,13 +737,13 @@ On Error GoTo Err_Proc
         dbSQL = dbSQL & "     , 現上限金額"
         dbSQL = dbSQL & "     , 現商品下限金額"
         dbSQL = dbSQL & "     , 現商品上限金額"
-        dbSQL = dbSQL & "     , 現新料金体系ﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , 現自社管理食材数利用料"
-        dbSQL = dbSQL & "     , 現自社管理食材数課金単価"
-        dbSQL = dbSQL & "     , 現自社管理食材数上限金額"
-        dbSQL = dbSQL & "     , 現関連付け商品数利用料"
-        dbSQL = dbSQL & "     , 現関連付け商品数課金単価"
-        dbSQL = dbSQL & "     , 現関連付け商品数上限金額"
+        dbSQL = dbSQL & "     , ISNULL(現新料金体系ﾌﾗｸﾞ, 0)"
+        dbSQL = dbSQL & "     , ISNULL(現自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(現自社管理食材数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(現自社管理食材数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(現関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(現関連付け商品数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(現関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "     , 新課金開始日"
         dbSQL = dbSQL & "     , 新課金区分"
         dbSQL = dbSQL & "     , 新請求下限額"
@@ -751,13 +751,13 @@ On Error GoTo Err_Proc
         dbSQL = dbSQL & "     , 新上限金額"
         dbSQL = dbSQL & "     , 新商品下限金額"
         dbSQL = dbSQL & "     , 新商品上限金額"
-        dbSQL = dbSQL & "     , 新新料金体系ﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , 新自社管理食材数利用料"
-        dbSQL = dbSQL & "     , 新自社管理食材数課金単価"
-        dbSQL = dbSQL & "     , 新自社管理食材数上限金額"
-        dbSQL = dbSQL & "     , 新関連付け商品数利用料"
-        dbSQL = dbSQL & "     , 新関連付け商品数課金単価"
-        dbSQL = dbSQL & "     , 新関連付け商品数上限金額"
+        dbSQL = dbSQL & "     , ISNULL(新新料金体系ﾌﾗｸﾞ, 0)"
+        dbSQL = dbSQL & "     , ISNULL(新自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(新自社管理食材数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(新自社管理食材数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(新関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(新関連付け商品数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(新関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "  FROM D_請求 "
         dbSQL = dbSQL & " WHERE 企業CD = " & apMainKigyoCd
         dbSQL = dbSQL & "   AND 企業区分 = " & apMainKigyoKbn
@@ -781,13 +781,13 @@ On Error GoTo Err_Proc
         dbSQL = dbSQL & "     , D_請求個別.現上限金額"
         dbSQL = dbSQL & "     , D_請求個別.現商品下限金額"
         dbSQL = dbSQL & "     , D_請求個別.現商品上限金額"
-        dbSQL = dbSQL & "     , D_請求個別.現新料金体系ﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , D_請求個別.現自社管理食材数利用料"
-        dbSQL = dbSQL & "     , D_請求個別.現自社管理食材数課金単価"
-        dbSQL = dbSQL & "     , D_請求個別.現自社管理食材数上限金額"
-        dbSQL = dbSQL & "     , D_請求個別.現関連付け商品数利用料"
-        dbSQL = dbSQL & "     , D_請求個別.現関連付け商品数課金単価"
-        dbSQL = dbSQL & "     , D_請求個別.現関連付け商品数上限金額"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.現新料金体系ﾌﾗｸﾞ, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "     , D_請求個別.新課金開始日"
         dbSQL = dbSQL & "     , D_請求個別.新課金区分"
         dbSQL = dbSQL & "     , D_請求個別.新請求下限額"
@@ -795,13 +795,13 @@ On Error GoTo Err_Proc
         dbSQL = dbSQL & "     , D_請求個別.新上限金額"
         dbSQL = dbSQL & "     , D_請求個別.新商品下限金額"
         dbSQL = dbSQL & "     , D_請求個別.新商品上限金額"
-        dbSQL = dbSQL & "     , D_請求個別.新新料金体系ﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , D_請求個別.新自社管理食材数利用料"
-        dbSQL = dbSQL & "     , D_請求個別.新自社管理食材数課金単価"
-        dbSQL = dbSQL & "     , D_請求個別.新自社管理食材数上限金額"
-        dbSQL = dbSQL & "     , D_請求個別.新関連付け商品数利用料"
-        dbSQL = dbSQL & "     , D_請求個別.新関連付け商品数課金単価"
-        dbSQL = dbSQL & "     , D_請求個別.新関連付け商品数上限金額"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.新新料金体系ﾌﾗｸﾞ, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "  FROM D_請求個別"
         dbSQL = dbSQL & " INNER JOIN D_請求"
         dbSQL = dbSQL & "    ON D_請求個別.企業区分 = D_請求.企業区分"
@@ -2303,38 +2303,43 @@ On Error GoTo Err_Proc
     '----------------------------------------------
     '　請求計算の対象期間を設定
     '----------------------------------------------
-    If apintZenkaiKbn = 0 Then
-        '◆今回
-        Select Case CInt(apstrDSeikyuMainMst(P_CON_MST_KIKAN_KBN, 0))
-            Case 0      '請求期間区分が毎月
-            Case 1      '請求期間区分が半年
-                apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -6, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
-            Case 2      '請求期間区分が一年
-                apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -12, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
-        End Select
+    If apKakinInfo_intIsRyokinTaikei And vintShohinKbn = G_CON_SHOHIN_KBN_KANREN Then
+        apMeisai_strSeikyuKikan_From = ""
+        apMeisai_strSeikyuKikan_To = ""
     Else
-        '◆前回
-        Select Case CInt(apstrDSeikyuMainMst(P_CON_MST_KIKAN_KBN, 0))
-        Case 0      '請求期間区分が毎月
-            apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, apMeisai_strSeikyuKikan_From), "YYYY/MM/DD")
-            apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -1, apMeisai_strSeikyuKikan_From), "YYYY/MM/DD")
-        Case 1      '請求期間区分が半年
-            apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -12, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
-            apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, DateAdd("m", -6, DateAdd("d", 1, apMeisai_strSeikyuKikan_To))), "YYYY/MM/DD")
-        Case 2      '請求期間区分が一年(今回＝11ヶ月前の更に12ヶ月前)
-            apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -24, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
-            apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, DateAdd("m", -12, DateAdd("d", 1, apMeisai_strSeikyuKikan_To))), "YYYY/MM/DD")
-        End Select
+        If apintZenkaiKbn = 0 Then
+            '◆今回
+            Select Case CInt(apstrDSeikyuMainMst(P_CON_MST_KIKAN_KBN, 0))
+                Case 0      '請求期間区分が毎月
+                Case 1      '請求期間区分が半年
+                    apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -6, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
+                Case 2      '請求期間区分が一年
+                    apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -12, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
+            End Select
+        Else
+            '◆前回
+            Select Case CInt(apstrDSeikyuMainMst(P_CON_MST_KIKAN_KBN, 0))
+            Case 0      '請求期間区分が毎月
+                apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, apMeisai_strSeikyuKikan_From), "YYYY/MM/DD")
+                apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -1, apMeisai_strSeikyuKikan_From), "YYYY/MM/DD")
+            Case 1      '請求期間区分が半年
+                apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -12, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
+                apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, DateAdd("m", -6, DateAdd("d", 1, apMeisai_strSeikyuKikan_To))), "YYYY/MM/DD")
+            Case 2      '請求期間区分が一年(今回＝11ヶ月前の更に12ヶ月前)
+                apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -24, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
+                apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, DateAdd("m", -12, DateAdd("d", 1, apMeisai_strSeikyuKikan_To))), "YYYY/MM/DD")
+            End Select
+        End If
+        If apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0) <> "" And apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0) > apMeisai_strSeikyuKikan_From Then
+            apMeisai_strSeikyuKikan_From = apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0)
+        End If
+        '終了日(apMeisai_strSeikyuKikan_To)がセット済みで締年月末日と相違する場合、終了日をセット
+        If apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0) <> "" And apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0) < apMeisai_strSeikyuKikan_To Then
+            apMeisai_strSeikyuKikan_To = apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0)
+        End If
+        apMeisai_strSeikyuKikan_From_Temp = apMeisai_strSeikyuKikan_From
+        apMeisai_strSeikyuKikan_To_Temp = apMeisai_strSeikyuKikan_To
     End If
-    If apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0) <> "" And apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0) > apMeisai_strSeikyuKikan_From Then
-        apMeisai_strSeikyuKikan_From = apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0)
-    End If
-    '終了日(apMeisai_strSeikyuKikan_To)がセット済みで締年月末日と相違する場合、終了日をセット
-    If apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0) <> "" And apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0) < apMeisai_strSeikyuKikan_To Then
-        apMeisai_strSeikyuKikan_To = apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0)
-    End If
-    apMeisai_strSeikyuKikan_From_Temp = apMeisai_strSeikyuKikan_From
-    apMeisai_strSeikyuKikan_To_Temp = apMeisai_strSeikyuKikan_To
     
     
     '----------------------------------------------
@@ -2458,16 +2463,34 @@ On Error GoTo Err_Proc
         
         Case G_CON_KAKIN_KBN_SAFETY_GOODS
             '【5:食の安全情報の商品数(取引先・メーカー時)】 ⇒ 商品数取得
-            'TODO：自社管理食材数・関連付け商品数取得処理
             If apKakinInfo_intIsRyokinTaikei Then
                 Select Case vintShohinKbn
                     Case G_CON_SHOHIN_KBN_JISHA
-                    'TODO:自社管理食材数取得 ※仮で10を設定
-                    '自社管理食材数利用料を出力する場合、明細金額（商品数）はNullで登録予定
-                        xMeisaiNum = 10
+                        xintResult = afGetJishaGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) _
+                                        , apMeisai_strSeikyuKikan_From, apMeisai_strSeikyuKikan_To, xMeisaiNum)
+                        Select Case xintResult
+                            Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
+                                '★ 正常終了で処理を抜ける ★
+                                afGetJisseki = True
+                                apKakinInfo_intKakinKbn = xintEscape
+                                Exit Function
+                            Case SQL_NG         '【ｴﾗｰ】
+                                Call asPutLog("afGetJisseki", "自社管理食材数取得処理失敗")
+                                Exit Function
+                        End Select
                     Case G_CON_SHOHIN_KBN_KANREN
-                    'TODO:関連付け商品数取得 ※仮で15を設定
-                        xMeisaiNum = 15
+                        xintResult = afGetKanrenGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) _
+                                        , apMeisai_strSeikyuKikan_From, apMeisai_strSeikyuKikan_To, xMeisaiNum)
+                        Select Case xintResult
+                            Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
+                                '★ 正常終了で処理を抜ける ★
+                                afGetJisseki = True
+                                apKakinInfo_intKakinKbn = xintEscape
+                                Exit Function
+                            Case SQL_NG         '【ｴﾗｰ】
+                                Call asPutLog("afGetJisseki", "関連付け商品数取得処理失敗")
+                                Exit Function
+                        End Select
                 End Select
             Else
                 xintResult = afGetGoodsNum(apMainKigyoKbn _
@@ -4430,7 +4453,6 @@ Private Sub asSetMeisaiLine(ByRef pSetAry() As String _
             '自社管理食材数・関連付け商品数課金単価
             If vIsShohinNebiki Then
                 '値引き
-                'TODO：自社管理食材数利用料・関連付け商品数利用料の場合、Null
                 pSetAry(P_CON_MEISAI_RATE, xCnt) = "Null"
             ElseIf vintShohinKbn = G_CON_SHOHIN_KBN_JISHA Then
                 pSetAry(P_CON_MEISAI_RATE, xCnt) = IIf(pIntMeisaiFlg = 0, apKakinInfo_lngJisha_Tanka, 0)
@@ -4689,20 +4711,20 @@ Private Sub asCreateSQL()
         dbSQL = dbSQL & "     , IsNull(D_請求.現商品固定金額, 0)"
         dbSQL = dbSQL & "     , IsNull(D_請求.新商品固定金額, 0)"
         dbSQL = dbSQL & "     , 0 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , D_請求.現新料金体系ﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , D_請求.現自社管理食材数利用料"
-        dbSQL = dbSQL & "     , D_請求.現自社管理食材数課金単価"
-        dbSQL = dbSQL & "     , D_請求.現自社管理食材数上限金額"
-        dbSQL = dbSQL & "     , D_請求.現関連付け商品数利用料"
-        dbSQL = dbSQL & "     , D_請求.現関連付け商品数課金単価"
-        dbSQL = dbSQL & "     , D_請求.現関連付け商品数上限金額"
-        dbSQL = dbSQL & "     , D_請求.新新料金体系ﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , D_請求.新自社管理食材数利用料"
-        dbSQL = dbSQL & "     , D_請求.新自社管理食材数課金単価"
-        dbSQL = dbSQL & "     , D_請求.新自社管理食材数上限金額"
-        dbSQL = dbSQL & "     , D_請求.新関連付け商品数利用料"
-        dbSQL = dbSQL & "     , D_請求.新関連付け商品数課金単価"
-        dbSQL = dbSQL & "     , D_請求.新関連付け商品数上限金額"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現新料金体系ﾌﾗｸﾞ, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新新料金体系ﾌﾗｸﾞ, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "  FROM D_請求 "
         If apMainKigyoKbn = 2 Then
             dbSQL = dbSQL & "  LEFT JOIN"
@@ -4766,20 +4788,20 @@ Private Sub asCreateSQL()
         dbSQL = dbSQL & "     , IsNull(D_請求.現商品固定金額, 0)"
         dbSQL = dbSQL & "     , IsNull(D_請求.新商品固定金額, 0)"
         dbSQL = dbSQL & "     , 0 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , D_請求.現新料金体系ﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , D_請求.現自社管理食材数利用料"
-        dbSQL = dbSQL & "     , D_請求.現自社管理食材数課金単価"
-        dbSQL = dbSQL & "     , D_請求.現自社管理食材数上限金額"
-        dbSQL = dbSQL & "     , D_請求.現関連付け商品数利用料"
-        dbSQL = dbSQL & "     , D_請求.現関連付け商品数課金単価"
-        dbSQL = dbSQL & "     , D_請求.現関連付け商品数上限金額"
-        dbSQL = dbSQL & "     , D_請求.新新料金体系ﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , D_請求.新自社管理食材数利用料"
-        dbSQL = dbSQL & "     , D_請求.新自社管理食材数課金単価"
-        dbSQL = dbSQL & "     , D_請求.新自社管理食材数上限金額"
-        dbSQL = dbSQL & "     , D_請求.新関連付け商品数利用料"
-        dbSQL = dbSQL & "     , D_請求.新関連付け商品数課金単価"
-        dbSQL = dbSQL & "     , D_請求.新関連付け商品数上限金額"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現新料金体系ﾌﾗｸﾞ, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新新料金体系ﾌﾗｸﾞ, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "  FROM D_請求"
         If apMainKigyoKbn = 2 Then
             dbSQL = dbSQL & "  LEFT JOIN"
@@ -4843,20 +4865,20 @@ Private Sub asCreateSQL()
         dbSQL = dbSQL & "     , IsNull(D_請求.現商品固定金額, 0)"
         dbSQL = dbSQL & "     , IsNull(D_請求.新商品固定金額, 0)"
         dbSQL = dbSQL & "     , 0 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , D_請求.現新料金体系ﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , D_請求.現自社管理食材数利用料"
-        dbSQL = dbSQL & "     , D_請求.現自社管理食材数課金単価"
-        dbSQL = dbSQL & "     , D_請求.現自社管理食材数上限金額"
-        dbSQL = dbSQL & "     , D_請求.現関連付け商品数利用料"
-        dbSQL = dbSQL & "     , D_請求.現関連付け商品数課金単価"
-        dbSQL = dbSQL & "     , D_請求.現関連付け商品数上限金額"
-        dbSQL = dbSQL & "     , D_請求.新新料金体系ﾌﾗｸﾞ"
-        dbSQL = dbSQL & "     , D_請求.新自社管理食材数利用料"
-        dbSQL = dbSQL & "     , D_請求.新自社管理食材数課金単価"
-        dbSQL = dbSQL & "     , D_請求.新自社管理食材数上限金額"
-        dbSQL = dbSQL & "     , D_請求.新関連付け商品数利用料"
-        dbSQL = dbSQL & "     , D_請求.新関連付け商品数課金単価"
-        dbSQL = dbSQL & "     , D_請求.新関連付け商品数上限金額"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現新料金体系ﾌﾗｸﾞ, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新新料金体系ﾌﾗｸﾞ, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数上限金額, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数課金単価, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "  FROM D_請求 "
         If apMainKigyoKbn = 2 Then
             dbSQL = dbSQL & "  LEFT JOIN"
@@ -4920,20 +4942,20 @@ Private Sub asCreateSQL()
     dbSQL = dbSQL & "     , IsNull(D_請求個別.現商品固定金額, 0)"
     dbSQL = dbSQL & "     , IsNull(D_請求個別.新商品固定金額, 0)"
     dbSQL = dbSQL & "     , 0 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
-    dbSQL = dbSQL & "     , D_請求個別.現新料金体系ﾌﾗｸﾞ"
-    dbSQL = dbSQL & "     , D_請求個別.現自社管理食材数利用料"
-    dbSQL = dbSQL & "     , D_請求個別.現自社管理食材数課金単価"
-    dbSQL = dbSQL & "     , D_請求個別.現自社管理食材数上限金額"
-    dbSQL = dbSQL & "     , D_請求個別.現関連付け商品数利用料"
-    dbSQL = dbSQL & "     , D_請求個別.現関連付け商品数課金単価"
-    dbSQL = dbSQL & "     , D_請求個別.現関連付け商品数上限金額"
-    dbSQL = dbSQL & "     , D_請求個別.新新料金体系ﾌﾗｸﾞ"
-    dbSQL = dbSQL & "     , D_請求個別.新自社管理食材数利用料"
-    dbSQL = dbSQL & "     , D_請求個別.新自社管理食材数課金単価"
-    dbSQL = dbSQL & "     , D_請求個別.新自社管理食材数上限金額"
-    dbSQL = dbSQL & "     , D_請求個別.新関連付け商品数利用料"
-    dbSQL = dbSQL & "     , D_請求個別.新関連付け商品数課金単価"
-    dbSQL = dbSQL & "     , D_請求個別.新関連付け商品数上限金額"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現新料金体系ﾌﾗｸﾞ, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.現自社管理食材数利用料, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.現自社管理食材数課金単価, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.現自社管理食材数上限金額, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.現関連付け商品数利用料, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.現関連付け商品数課金単価, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.現関連付け商品数上限金額, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新新料金体系ﾌﾗｸﾞ, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.新自社管理食材数利用料, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.新自社管理食材数課金単価, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.新自社管理食材数上限金額, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.新関連付け商品数利用料, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.新関連付け商品数課金単価, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.新関連付け商品数上限金額, 0)"
     dbSQL = dbSQL & "  FROM D_請求個別"
     dbSQL = dbSQL & " INNER JOIN"
     dbSQL = dbSQL & "       (SELECT *"
@@ -5015,20 +5037,20 @@ Private Sub asCreateSQL()
     dbSQL = dbSQL & "     , IsNull(D_請求個別.現商品固定金額, 0)"
     dbSQL = dbSQL & "     , IsNull(D_請求個別.新商品固定金額, 0)"
     dbSQL = dbSQL & "     , 0 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
-    dbSQL = dbSQL & "     , D_請求個別.現新料金体系ﾌﾗｸﾞ"
-    dbSQL = dbSQL & "     , D_請求個別.現自社管理食材数利用料"
-    dbSQL = dbSQL & "     , D_請求個別.現自社管理食材数課金単価"
-    dbSQL = dbSQL & "     , D_請求個別.現自社管理食材数上限金額"
-    dbSQL = dbSQL & "     , D_請求個別.現関連付け商品数利用料"
-    dbSQL = dbSQL & "     , D_請求個別.現関連付け商品数課金単価"
-    dbSQL = dbSQL & "     , D_請求個別.現関連付け商品数上限金額"
-    dbSQL = dbSQL & "     , D_請求個別.新新料金体系ﾌﾗｸﾞ"
-    dbSQL = dbSQL & "     , D_請求個別.新自社管理食材数利用料"
-    dbSQL = dbSQL & "     , D_請求個別.新自社管理食材数課金単価"
-    dbSQL = dbSQL & "     , D_請求個別.新自社管理食材数上限金額"
-    dbSQL = dbSQL & "     , D_請求個別.新関連付け商品数利用料"
-    dbSQL = dbSQL & "     , D_請求個別.新関連付け商品数課金単価"
-    dbSQL = dbSQL & "     , D_請求個別.新関連付け商品数上限金額"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現新料金体系ﾌﾗｸﾞ, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数利用料, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数課金単価, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数上限金額, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数利用料, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数課金単価, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数上限金額, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新新料金体系ﾌﾗｸﾞ, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数利用料, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数課金単価, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数上限金額, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数利用料, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数課金単価, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数上限金額, 0)"
     dbSQL = dbSQL & "  FROM D_請求個別"
     dbSQL = dbSQL & " INNER JOIN"
     dbSQL = dbSQL & "       (SELECT *"
