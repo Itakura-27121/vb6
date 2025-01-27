@@ -2212,10 +2212,6 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
             Call asPutLog("asSetKakinData", "　　下限金額       :" & apKakinInfo_lngLimitLow_Aspit)
             Call asPutLog("asSetKakinData", "　　上限金額       :" & apKakinInfo_lngLimitHight_Aspit)
         Case G_CON_KAKIN_KBN_SAFETY_GOODS
-            Call asPutLog("asSetKakinData", "　　商品数課金単価 :" & apKakinInfo_lngTanka_Goods)
-            Call asPutLog("asSetKakinData", "　　商品数固定金額 :" & apKakinInfo_lngSafetyBase)
-            Call asPutLog("asSetKakinData", "　　商品数下限金額 :" & apKakinInfo_lngLimitLow_Safety)
-            Call asPutLog("asSetKakinData", "　　商品数上限金額 :" & apKakinInfo_lngLimitHigh_Safety)
             If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo Then
                 Call asPutLog("asSetKakinData", "　　新料金体系ﾌﾗｸﾞ:" & apKakinInfo_intIsRyokinTaikei)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数利用料:" & apKakinInfo_lngJisha_Riyoryo)
@@ -2224,6 +2220,11 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
                 Call asPutLog("asSetKakinData", "　　関連付け商品数利用料:" & apKakinInfo_lngKanren_Riyoryo)
                 Call asPutLog("asSetKakinData", "　　関連付け商品数課金単価:" & apKakinInfo_lngKanren_Tanka)
                 Call asPutLog("asSetKakinData", "　　関連付け商品数上限金額:" & apKakinInfo_lngKanren_LimitHight)
+            Else
+                Call asPutLog("asSetKakinData", "　　商品数課金単価 :" & apKakinInfo_lngTanka_Goods)
+                Call asPutLog("asSetKakinData", "　　商品数固定金額 :" & apKakinInfo_lngSafetyBase)
+                Call asPutLog("asSetKakinData", "　　商品数下限金額 :" & apKakinInfo_lngLimitLow_Safety)
+                Call asPutLog("asSetKakinData", "　　商品数上限金額 :" & apKakinInfo_lngLimitHigh_Safety)
             End If
         Case G_CON_KAKIN_KBN_MULTI
             Call asPutLog("asSetKakinData", "　　課金金額       :" & apKakinInfo_lngKakingaku)
@@ -2231,13 +2232,9 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
             Call asPutLog("asSetKakinData", "　　料率           :" & apKakinInfo_varRate)
             Call asPutLog("asSetKakinData", "　　発注行課金単価 :" & apKakinInfo_lngTanka_Line)
             Call asPutLog("asSetKakinData", "　　FAX枚数課金単価:" & apKakinInfo_lngTanka_Fax)
-            Call asPutLog("asSetKakinData", "　　商品数課金単価 :" & apKakinInfo_lngTanka_Goods)
-            Call asPutLog("asSetKakinData", "　　商品数固定金額 :" & apKakinInfo_lngSafetyBase)
             Call asPutLog("asSetKakinData", "　　請求下限額     :" & apKakinInfo_lngLimitLow_Seikyu)
             Call asPutLog("asSetKakinData", "　　下限金額       :" & apKakinInfo_lngLimitLow_Aspit)
             Call asPutLog("asSetKakinData", "　　上限金額       :" & apKakinInfo_lngLimitHight_Aspit)
-            Call asPutLog("asSetKakinData", "　　商品数下限金額 :" & apKakinInfo_lngLimitLow_Safety)
-            Call asPutLog("asSetKakinData", "　　商品数上限金額 :" & apKakinInfo_lngLimitHigh_Safety)
             If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo Then
                 Call asPutLog("asSetKakinData", "　　新料金体系ﾌﾗｸﾞ:" & apKakinInfo_intIsRyokinTaikei)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数利用料:" & apKakinInfo_lngJisha_Riyoryo)
@@ -2246,6 +2243,11 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
                 Call asPutLog("asSetKakinData", "　　関連付け商品数利用料:" & apKakinInfo_lngKanren_Riyoryo)
                 Call asPutLog("asSetKakinData", "　　関連付け商品数課金単価:" & apKakinInfo_lngKanren_Tanka)
                 Call asPutLog("asSetKakinData", "　　関連付け商品数上限金額:" & apKakinInfo_lngKanren_LimitHight)
+            Else
+                Call asPutLog("asSetKakinData", "　　商品数課金単価 :" & apKakinInfo_lngTanka_Goods)
+                Call asPutLog("asSetKakinData", "　　商品数固定金額 :" & apKakinInfo_lngSafetyBase)
+                Call asPutLog("asSetKakinData", "　　商品数下限金額 :" & apKakinInfo_lngLimitLow_Safety)
+                Call asPutLog("asSetKakinData", "　　商品数上限金額 :" & apKakinInfo_lngLimitHigh_Safety)
             End If
     End Select
     
