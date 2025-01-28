@@ -14,6 +14,7 @@ Option Base 0
 '*                : Rev 23.3.30  V2A9-573【保守対応】請求締め処理でエラーがでる(help-9123) by 松尾
 '*                : Rev 23.5.15  V2A9-617 請求締処理の追加対応（s-1244） by 横尾
 '*                : Rev 23.12.7  V2A9-98  食の安心情報サービス　リニューアル（s-1162） by 松尾
+'*                : Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
 '************************************************************************
 
 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
@@ -835,11 +836,273 @@ Err_Proc:
     Call asPutErrLog("afGetGoodsNum")
 End Function
 
+Public Function afGetJishaGoodsNum(ByVal vstrKigyoCd As String _
+                                    , ByVal vstrDateFrom _
+                                    , ByVal vstrDateTo _
+                                    , ByRef vlngMeisaiNum As Long) As Integer
+'************************************************************************
+'*  関数名　　: Public Function afGetJishaGoodsNum() AS Integer
+'*  版数　　　: 001
+'*  機能概要　: 自社管理食材数を取得する
+'*  引数　　　: vstrKigyoCd  ：企業CD
+'*      　　　: vstrDateFrom ：請求対象期間開始日
+'*      　　　: vstrDateTo   ：請求対象期間終了日
+'*      　　　: vlngMeisaiNum：取得明細数(OUT)
+'*  戻り値　　: SQL_SUCCESS:成功、SQL_DATA_NONE:ﾃﾞｰﾀなし、SQL_NG:失敗
+'*  備考　　　:
+'*  更新履歴　: Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
+'************************************************************************
+    Dim xSql       As String
+    Dim xstrData() As String
+    
+On Error GoTo Err_Proc
+    
+    afGetJishaGoodsNum = SQL_NG
+    
+    '========== ログ出力 ==========
+    Call asPutLog("afGetJishaGoodsNum", "自社管理食材数取得処理開始")
+    
+    
+    xSql = ""
+    xSql = xSql & "SELECT "
+    xSql = xSql & "    COUNT([M_仕入先自社管理食材].[自社管理食材CD]) AS 件数 "
+    xSql = xSql & "FROM "
+    xSql = xSql & "    [M_仕入先自社管理食材] WITH (NOLOCK) "
+    xSql = xSql & "    LEFT JOIN [M_FDB商品関連_仕入先自社管理食材] WITH (NOLOCK) "
+    xSql = xSql & "        ON [M_仕入先自社管理食材].[仕入先CD] = [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] "
+    xSql = xSql & "        AND [M_仕入先自社管理食材].[自社管理食材CD] = [M_FDB商品関連_仕入先自社管理食材].[自社管理食材CD] "
+    xSql = xSql & "    LEFT JOIN [M_FDB商品情報_商品基本他] WITH (NOLOCK) "
+    xSql = xSql & "        ON [M_FDB商品情報_商品基本他].[業者CD] = ( "
+    xSql = xSql & "            CASE "
+    xSql = xSql & "                WHEN [M_FDB商品関連_仕入先自社管理食材].[FDBFLG] = 1 "
+    xSql = xSql & "                    THEN 0 "
+    xSql = xSql & "                ELSE [M_FDB商品関連_仕入先自社管理食材].[仕入先CD] "
+    xSql = xSql & "                END "
+    xSql = xSql & "        ) "
+    xSql = xSql & "        AND [M_FDB商品関連_仕入先自社管理食材].[メーカーコード] = [M_FDB商品情報_商品基本他].[メーカーコード] "
+    xSql = xSql & "        AND [M_FDB商品関連_仕入先自社管理食材].[メーカープライベートコード] = [M_FDB商品情報_商品基本他].[メーカープライベートコード] "
+    xSql = xSql & "        AND [M_FDB商品関連_仕入先自社管理食材].[共通商品コード] = [M_FDB商品情報_商品基本他].[共通商品コード] "
+    xSql = xSql & "    LEFT JOIN [M_FDBASPIT使用期間] "
+    xSql = xSql & "        ON [M_FDB商品情報_商品基本他].[メーカーコード] = [M_FDBASPIT使用期間].[メーカーコード] "
+    xSql = xSql & "        AND [M_FDB商品情報_商品基本他].[メーカープライベートコード] = [M_FDBASPIT使用期間].[メーカープライベートコード] "
+    xSql = xSql & "        AND [M_FDB商品情報_商品基本他].[共通商品コード] = [M_FDBASPIT使用期間].[共通商品コード] "
+    xSql = xSql & "        AND [M_FDB商品情報_商品基本他].[業者CD] = [M_FDBASPIT使用期間].[業者CD] "
+    xSql = xSql & "WHERE "
+    xSql = xSql & "    [M_仕入先自社管理食材] .[仕入先CD] = " & vstrKigyoCd
+    xSql = xSql & "    AND ISNULL([M_FDBASPIT使用期間].[ASPIT使用開始日], '0000/00/00') <= '" & vstrDateFrom & "'"
+    xSql = xSql & "    AND ISNULL([M_FDBASPIT使用期間].[ASPIT使用終了日], '9999/99/99') >= '" & vstrDateTo & "'"
+    
+    'SQL実行
+    Select Case cDaoSel2Mem(xSql, xstrData())
+        Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
+            vlngMeisaiNum = 0
+            afGetJishaGoodsNum = SQL_DATA_NONE
+        Case SQL_NG         '【ｴﾗｰ】
+            Call asPutDBErrLog("afGetJishaGoodsNum", xSql)
+            Exit Function
+        Case SQL_SUCCESS    '【ﾃﾞｰﾀあり】
+            vlngMeisaiNum = xstrData(0, 0)
+            afGetJishaGoodsNum = SQL_SUCCESS
+    End Select
+    
+    '========== ログ出力 ==========
+    Call asPutLog("afGetJishaGoodsNum", "　　自社管理食材数：" & vlngMeisaiNum)
+    
+    '正常終了
+    Exit Function
+Err_Proc:
+    Call asPutErrLog("afGetJishaGoodsNum")
+End Function
+
+Public Function afGetKanrenGoodsNum(ByVal vstrKigyoCd As String _
+                                    , ByVal vstrDateFrom _
+                                    , ByVal vstrDateTo _
+                                    , ByRef vlngMeisaiNum As Long) As Integer
+'************************************************************************
+'*  関数名　　: Public Function afGetKanrenGoodsNum() AS Integer
+'*  版数　　　: 001
+'*  機能概要　: 関連付け商品数を取得する
+'*  引数　　　: vstrKigyoCd  ：企業CD
+'*      　　　: vstrDateFrom ：請求対象期間開始日
+'*      　　　: vstrDateTo   ：請求対象期間終了日
+'*      　　　: vlngMeisaiNum：取得明細数(OUT)
+'*  戻り値　　: SQL_SUCCESS:成功、SQL_DATA_NONE:ﾃﾞｰﾀなし、SQL_NG:失敗
+'*  備考　　　:
+'*  更新履歴　: Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
+'************************************************************************
+    Dim xSql       As String
+    Dim xstrData() As String
+    
+On Error GoTo Err_Proc
+    
+    afGetKanrenGoodsNum = SQL_NG
+    
+    '========== ログ出力 ==========
+    Call asPutLog("afGetKanrenGoodsNum", "関連付け商品数取得処理開始")
+    
+    
+    xSql = ""
+    xSql = xSql & "SELECT "
+    xSql = xSql & "    COUNT(TMP.[業者食材CD]) AS 件数 "
+    xSql = xSql & "FROM "
+    xSql = xSql & "    ( "
+    xSql = xSql & "        SELECT "
+    xSql = xSql & "            [M_業者企業食材].[業者食材CD] "
+    xSql = xSql & "            , [M_業者企業食材].[業者食材名称] "
+    xSql = xSql & "        FROM "
+    xSql = xSql & "            [M_業者企業食材] "
+    xSql = xSql & "            INNER JOIN [M_企業選択] "
+    xSql = xSql & "                ON [M_業者企業食材].[業者CD] = [M_企業選択].仕入先CD "
+    xSql = xSql & "                AND [M_業者企業食材].[企業CD] = [M_企業選択].[企業CD] "
+    xSql = xSql & "            LEFT JOIN ( "
+    xSql = xSql & "                SELECT "
+    xSql = xSql & "                    [M_FDB商品関連].[業者食材CD] "
+    xSql = xSql & "                    ,[M_FDB商品関連].[業者CD] "
+    xSql = xSql & "                    ,[M_FDB商品関連].[企業CD] "
+    xSql = xSql & "                FROM "
+    xSql = xSql & "                    [M_FDB商品情報_商品基本他] "
+    xSql = xSql & "                    INNER JOIN [M_FDB商品関連] "
+    xSql = xSql & "                        ON ( "
+    xSql = xSql & "                            [M_FDB商品情報_商品基本他].[メーカーコード] = [M_FDB商品関連].[メーカーコード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[メーカープライベートコード] = [M_FDB商品関連].[メーカープライベートコード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[共通商品コード] = [M_FDB商品関連].[共通商品コード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[業者CD] = ( "
+    xSql = xSql & "                                SELECT "
+    xSql = xSql & "                                    CASE "
+    xSql = xSql & "                                        WHEN [M_FDB商品関連].[FDBFLG] = 1 "
+    xSql = xSql & "                                            THEN 0 "
+    xSql = xSql & "                                        ELSE [M_FDB商品関連].[業者CD] "
+    xSql = xSql & "                                        END "
+    xSql = xSql & "                            ) "
+    xSql = xSql & "                        ) "
+    xSql = xSql & "                    LEFT JOIN [M_FDBASPIT使用期間] "
+    xSql = xSql & "                        ON ( "
+    xSql = xSql & "                            [M_FDB商品情報_商品基本他].[メーカーコード] = [M_FDBASPIT使用期間].[メーカーコード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[メーカープライベートコード] = [M_FDBASPIT使用期間].[メーカープライベートコード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[共通商品コード] = [M_FDBASPIT使用期間].[共通商品コード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[業者CD] = [M_FDBASPIT使用期間].[業者CD] "
+    xSql = xSql & "                        ) "
+    xSql = xSql & "                WHERE "
+    xSql = xSql & "                    ISNULL([M_FDBASPIT使用期間].[ASPIT使用開始日], '0000/00/00') <= '" & vstrDateFrom & "'"
+    xSql = xSql & "                    AND ISNULL([M_FDBASPIT使用期間].[ASPIT使用終了日], '9999/99/99') >= '" & vstrDateTo & "'"
+    xSql = xSql & "            ) [M_FDB商品関連] "
+    xSql = xSql & "                ON [M_業者企業食材].[業者食材CD] = [M_FDB商品関連].[業者食材CD] "
+    xSql = xSql & "                AND [M_業者企業食材].[業者CD] = [M_FDB商品関連].[業者CD] "
+    xSql = xSql & "                AND [M_業者企業食材].[企業CD] = [M_FDB商品関連].[企業CD] "
+    xSql = xSql & "            LEFT JOIN ( "
+    xSql = xSql & "                SELECT "
+    xSql = xSql & "                    [M_FDB商品関連].[業者食材CD] "
+    xSql = xSql & "                    ,[M_FDB商品関連].[業者CD] "
+    xSql = xSql & "                    ,[M_FDB商品関連].[企業CD] "
+    xSql = xSql & "                FROM "
+    xSql = xSql & "                    [M_FDB商品情報_商品基本他] "
+    xSql = xSql & "                    INNER JOIN [M_FDB商品関連] "
+    xSql = xSql & "                        ON ( "
+    xSql = xSql & "                            [M_FDB商品情報_商品基本他].[メーカーコード] = [M_FDB商品関連].[メーカーコード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[メーカープライベートコード] = [M_FDB商品関連].[メーカープライベートコード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[共通商品コード] = [M_FDB商品関連].[共通商品コード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[業者CD] = ( "
+    xSql = xSql & "                                SELECT "
+    xSql = xSql & "                                    CASE "
+    xSql = xSql & "                                        WHEN [M_FDB商品関連].[FDBFLG] = 1 "
+    xSql = xSql & "                                            THEN 0 "
+    xSql = xSql & "                                        ELSE [M_FDB商品関連].[業者CD] "
+    xSql = xSql & "                                        END "
+    xSql = xSql & "                            ) "
+    xSql = xSql & "                        ) "
+    xSql = xSql & "                    LEFT JOIN [M_FDBASPIT使用期間] "
+    xSql = xSql & "                        ON ( "
+    xSql = xSql & "                            [M_FDB商品情報_商品基本他].[メーカーコード] = [M_FDBASPIT使用期間].[メーカーコード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[メーカープライベートコード] = [M_FDBASPIT使用期間].[メーカープライベートコード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[共通商品コード] = [M_FDBASPIT使用期間].[共通商品コード] "
+    xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[業者CD] = [M_FDBASPIT使用期間].[業者CD] "
+    xSql = xSql & "                        ) "
+    xSql = xSql & "                WHERE "
+    xSql = xSql & "                    ISNULL([M_FDBASPIT使用期間].ASPIT使用開始日, '0000/00/00') <= '" & vstrDateFrom & "'"
+    xSql = xSql & "                    AND ISNULL([M_FDBASPIT使用期間].ASPIT使用終了日, '9999/99/99') >= '" & vstrDateTo & "'"
+    xSql = xSql & "            ) [全企業FDB商品関連] "
+    xSql = xSql & "                ON [M_業者企業食材].[業者食材CD] = [全企業FDB商品関連].[業者食材CD] "
+    xSql = xSql & "                AND [M_業者企業食材].[業者CD] = [全企業FDB商品関連].[業者CD] "
+    xSql = xSql & "                AND [全企業FDB商品関連].[企業CD] = 0 "
+    xSql = xSql & "            LEFT JOIN [M_企業修正] "
+    xSql = xSql & "                ON [M_業者企業食材].[企業CD] = [M_企業修正].[企業CD] "
+    xSql = xSql & "        WHERE "
+    xSql = xSql & "            [M_業者企業食材].[業者CD] = " & vstrKigyoCd
+    xSql = xSql & "            AND [M_業者企業食材].[商品情報管理区分] = 0 "
+    xSql = xSql & "            AND [M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1 "
+    xSql = xSql & "            AND ( "
+    xSql = xSql & "                [M_FDB商品関連].[業者食材CD] IS NOT NULL "
+    xSql = xSql & "                OR [全企業FDB商品関連].[業者食材CD] IS NOT NULL "
+    xSql = xSql & "            ) "
+    xSql = xSql & "        UNION "
+    xSql = xSql & "        SELECT "
+    xSql = xSql & "            [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD] "
+    xSql = xSql & "            , [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材名称] "
+    xSql = xSql & "        FROM "
+    xSql = xSql & "            [FD_ﾒｰﾙ送信ﾘｽﾄ] "
+    xSql = xSql & "            LEFT JOIN [M_FDB商品関連] "
+    xSql = xSql & "                ON [FD_ﾒｰﾙ送信ﾘｽﾄ].[企業CD] = [M_FDB商品関連].[企業CD] "
+    xSql = xSql & "                AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = [M_FDB商品関連].[業者CD] "
+    xSql = xSql & "                AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD] = [M_FDB商品関連].[業者食材CD] "
+    xSql = xSql & "            LEFT JOIN [M_FDB商品関連] [全企業FDB商品関連] "
+    xSql = xSql & "                ON [FD_ﾒｰﾙ送信ﾘｽﾄ].[企業CD] = [全企業FDB商品関連].[企業CD] "
+    xSql = xSql & "                AND [全企業FDB商品関連].[企業CD] = 0 "
+    xSql = xSql & "                AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = [全企業FDB商品関連].[業者CD] "
+    xSql = xSql & "                AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD] = [全企業FDB商品関連].[業者食材CD] "
+    xSql = xSql & "            LEFT JOIN [M_業者企業食材] "
+    xSql = xSql & "                ON [FD_ﾒｰﾙ送信ﾘｽﾄ].[企業CD] = [M_業者企業食材].[企業CD] "
+    xSql = xSql & "                AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = [M_業者企業食材].[業者CD] "
+    xSql = xSql & "                AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材CD] = [M_業者企業食材].[業者食材CD] "
+    xSql = xSql & "                AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者食材名称] = [M_業者企業食材].[業者食材名称] "
+    xSql = xSql & "        WHERE "
+    xSql = xSql & "            [FD_ﾒｰﾙ送信ﾘｽﾄ].[業者CD] = " & vstrKigyoCd
+    xSql = xSql & "            AND [FD_ﾒｰﾙ送信ﾘｽﾄ].[新規ﾌﾗｸﾞ] = 1 "
+    xSql = xSql & "            AND [M_業者企業食材].[業者食材CD] IS NULL "
+    xSql = xSql & "            AND ( "
+    xSql = xSql & "                [M_FDB商品関連].[業者食材CD] IS NOT NULL "
+    xSql = xSql & "                OR [全企業FDB商品関連].[業者食材CD] IS NOT NULL "
+    xSql = xSql & "            ) "
+    xSql = xSql & "    ) AS TMP "
+    xSql = xSql & "WHERE "
+    xSql = xSql & "    NOT EXISTS ( "
+    xSql = xSql & "        SELECT "
+    xSql = xSql & "            * "
+    xSql = xSql & "        FROM "
+    xSql = xSql & "            [M_仕入先自社管理食材] "
+    xSql = xSql & "        WHERE "
+    xSql = xSql & "            [M_仕入先自社管理食材].[仕入先CD] = " & vstrKigyoCd
+    xSql = xSql & "            AND [M_仕入先自社管理食材].[自社管理食材CD] = TMP.[業者食材CD] "
+    xSql = xSql & "    ) "
+    
+    'SQL実行
+    Select Case cDaoSel2Mem(xSql, xstrData())
+        Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
+            vlngMeisaiNum = 0
+            afGetKanrenGoodsNum = SQL_DATA_NONE
+        Case SQL_NG         '【ｴﾗｰ】
+            Call asPutDBErrLog("afGetKanrenGoodsNum", xSql)
+            Exit Function
+        Case SQL_SUCCESS    '【ﾃﾞｰﾀあり】
+            vlngMeisaiNum = xstrData(0, 0)
+            afGetKanrenGoodsNum = SQL_SUCCESS
+    End Select
+    
+    '========== ログ出力 ==========
+    Call asPutLog("afGetKanrenGoodsNum", "　　関連付け商品数：" & vlngMeisaiNum)
+    
+    '正常終了
+    Exit Function
+Err_Proc:
+    Call asPutErrLog("afGetKanrenGoodsNum")
+End Function
+
 Public Function afZenGetGoodsNum(ByVal vstrSeikyushoNo As String _
                             , ByVal vstrJKigyoCd As String _
                             , ByVal vstrKigyoCd As String _
                             , ByVal vstrTenpoCd As String _
-                            , ByRef vlngMeisaiNum As Long) As Integer
+                            , ByRef vlngMeisaiNum As Long _
+                            , ByVal vIsNewRyokinTaikei As Integer _
+                            , Optional vIntShohinKbn As Integer = 0) As Integer
 '************************************************************************
 '*  関数名　　: Public Function afZenGetGoodsNum() AS Integer
 '*  版数　　　: 001
@@ -849,10 +1112,13 @@ Public Function afZenGetGoodsNum(ByVal vstrSeikyushoNo As String _
 '*      　　　: vstrKigyoCd     ：企業CD
 '*      　　　: vstrTenpoCd     ：店舗CD
 '*      　　　: vlngMeisaiNum   ：取得明細数(OUT)
+'*      　　　: vIsNewRyokinTaikei : 新料金体系ﾌﾗｸﾞ(0：旧料金体系 1：新料金体系)
+'*      　　　: vintShohinKbn    : 新料金体系商品数区分(1：自社管理食材数 2：関連付け商品数)
 '*  戻り値　　: SQL_SUCCESS:成功、SQL_DATA_NONE:ﾃﾞｰﾀなし、SQL_NG:失敗
 '*  備考　　　:
 '*  更新履歴　: 2011/03/03 Ver 001 版数を001とする By 鈴木
 '*            : Rev 11.12.26 抽出条件を修正 By 鈴木
+'*            : Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
 '************************************************************************
     Dim xSql       As String
     Dim xstrData() As String
@@ -877,6 +1143,15 @@ On Error GoTo Err_Proc
     xSql = xSql & "   AND 明細ﾌﾗｸﾞ   = 0"
     xSql = xSql & "   AND 単価料率 Is Not Null"
     xSql = xSql & "   AND 明細金額 Is Not Null"
+
+    If vIsNewRyokinTaikei Then
+        Select Case vintShohinKbn
+            Case G_CON_SHOHIN_KBN_JISHA
+                xSql = xSql & "   AND 明細名称 = '" & G_CON_MEISAI_NAME_JISHA_SAFETY & "'"
+            Case G_CON_SHOHIN_KBN_KANREN
+                xSql = xSql & "   AND 明細名称 = '" & G_CON_MEISAI_NAME_KANREN_SAFETY & "'"
+        End Select
+    End If
     
     'SQL実行
     Select Case cDaoSel2Mem(xSql, xstrData())
