@@ -8,6 +8,7 @@ Option Base 0
 '*  備考　　　　　:
 '*  更新履歴　　　: 2009/08/10 Rev 9.8.11 新規作成 By 鈴木
 '*                : Rev 23.5.15  V2A9-617 請求締処理の追加対応（s-1244） by 横尾
+'*                : Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
 '************************************************************************
 
 '■定数
@@ -36,6 +37,20 @@ Public Const G_CON_KAKIN_KBN_MULTI              As Integer = 9  '複合
 Public Const G_CON_KAKIN_KBN_SAFETY_FIX         As Integer = 7  '食の安心情報(固定額) ※計算用
 Public Const G_CON_KAKIN_KBN_SAFETY_FIX_MAKER   As Integer = 8  '食の安心情報(メーカー固定額) ※計算用
 Public Const G_CON_KAKIN_KBN_MULTI_MAKER        As Integer = 10 'メーカー複合課金　※計算用
+
+'新料金体系商品数区分（1：自社管理食材数 2：関連付け商品数）
+Public Const G_CON_SHOHIN_KBN_JISHA             As Integer = 1  '自社管理食材数
+Public Const G_CON_SHOHIN_KBN_KANREN            As Integer = 2  '関連付け商品数
+
+'調整金額10、調整金額項目名10
+Public Const G_CON_CHOSEI_MONEY10 As Integer = 100
+Public Const G_CON_CHOSEI_NAME10  As String = "ＷＥＢ発行値引き"
+
+'自社管理食材数・関連付け商品数
+Public Const G_CON_MEISAI_NAME_JISHA_SAFETY  As String = "自社管理食材数"
+Public Const G_CON_MEISAI_NAME_KANREN_SAFETY  As String = "関連付け商品数"
+Public Const G_CON_MEISAI_NAME_JISHA_NEBIKI_SAFETY  As String = "自社管理食材数値引き"
+Public Const G_CON_MEISAI_NAME_KANREN_NEBIKI_SAFETY  As String = "関連付け商品数値引き"
 
 '■構造体
 
@@ -73,7 +88,4 @@ Public Type G_TYPE_KAKIN_SUMMARY
     lngNebiki_Safety    As Long     '値引額(食の安心情報)
 End Type
 
-'調整金額10、調整金額項目名10
-Public Const G_CON_CHOSEI_MONEY10 As Integer = 100
-Public Const G_CON_CHOSEI_NAME10  As String = "ＷＥＢ発行値引き"
 
