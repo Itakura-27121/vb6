@@ -2301,43 +2301,38 @@ On Error GoTo Err_Proc
     '----------------------------------------------
     '　請求計算の対象期間を設定
     '----------------------------------------------
-    If apKakinInfo_intIsRyokinTaikei And vintShohinKbn = G_CON_SHOHIN_KBN_KANREN Then
-        apMeisai_strSeikyuKikan_From = ""
-        apMeisai_strSeikyuKikan_To = ""
-    Else
-        If apintZenkaiKbn = 0 Then
-            '◆今回
-            Select Case CInt(apstrDSeikyuMainMst(P_CON_MST_KIKAN_KBN, 0))
-                Case 0      '請求期間区分が毎月
-                Case 1      '請求期間区分が半年
-                    apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -6, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
-                Case 2      '請求期間区分が一年
-                    apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -12, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
-            End Select
-        Else
-            '◆前回
-            Select Case CInt(apstrDSeikyuMainMst(P_CON_MST_KIKAN_KBN, 0))
+    If apintZenkaiKbn = 0 Then
+    '◆今回
+        Select Case CInt(apstrDSeikyuMainMst(P_CON_MST_KIKAN_KBN, 0))
             Case 0      '請求期間区分が毎月
-                apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, apMeisai_strSeikyuKikan_From), "YYYY/MM/DD")
-                apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -1, apMeisai_strSeikyuKikan_From), "YYYY/MM/DD")
             Case 1      '請求期間区分が半年
+                apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -6, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
+            Case 2      '請求期間区分が一年
                 apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -12, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
-                apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, DateAdd("m", -6, DateAdd("d", 1, apMeisai_strSeikyuKikan_To))), "YYYY/MM/DD")
-            Case 2      '請求期間区分が一年(今回＝11ヶ月前の更に12ヶ月前)
-                apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -24, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
-                apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, DateAdd("m", -12, DateAdd("d", 1, apMeisai_strSeikyuKikan_To))), "YYYY/MM/DD")
-            End Select
-        End If
-        If apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0) <> "" And apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0) > apMeisai_strSeikyuKikan_From Then
-            apMeisai_strSeikyuKikan_From = apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0)
-        End If
-        '終了日(apMeisai_strSeikyuKikan_To)がセット済みで締年月末日と相違する場合、終了日をセット
-        If apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0) <> "" And apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0) < apMeisai_strSeikyuKikan_To Then
-            apMeisai_strSeikyuKikan_To = apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0)
-        End If
-        apMeisai_strSeikyuKikan_From_Temp = apMeisai_strSeikyuKikan_From
-        apMeisai_strSeikyuKikan_To_Temp = apMeisai_strSeikyuKikan_To
+        End Select
+    Else
+        '◆前回
+        Select Case CInt(apstrDSeikyuMainMst(P_CON_MST_KIKAN_KBN, 0))
+        Case 0      '請求期間区分が毎月
+            apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, apMeisai_strSeikyuKikan_From), "YYYY/MM/DD")
+            apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -1, apMeisai_strSeikyuKikan_From), "YYYY/MM/DD")
+        Case 1      '請求期間区分が半年
+            apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -12, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
+            apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, DateAdd("m", -6, DateAdd("d", 1, apMeisai_strSeikyuKikan_To))), "YYYY/MM/DD")
+        Case 2      '請求期間区分が一年(今回＝11ヶ月前の更に12ヶ月前)
+            apMeisai_strSeikyuKikan_From = Format(DateAdd("m", -24, DateAdd("d", 1, apMeisai_strSeikyuKikan_To)), "YYYY/MM/DD")
+            apMeisai_strSeikyuKikan_To = Format(DateAdd("d", -1, DateAdd("m", -12, DateAdd("d", 1, apMeisai_strSeikyuKikan_To))), "YYYY/MM/DD")
+        End Select
     End If
+    If apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0) <> "" And apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0) > apMeisai_strSeikyuKikan_From Then
+        apMeisai_strSeikyuKikan_From = apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_STA_D, 0)
+    End If
+    '終了日(apMeisai_strSeikyuKikan_To)がセット済みで締年月末日と相違する場合、終了日をセット
+    If apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0) <> "" And apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0) < apMeisai_strSeikyuKikan_To Then
+        apMeisai_strSeikyuKikan_To = apstrDSeikyuMainMst(P_CON_MST_KEIYAKU_END_D, 0)
+    End If
+    apMeisai_strSeikyuKikan_From_Temp = apMeisai_strSeikyuKikan_From
+    apMeisai_strSeikyuKikan_To_Temp = apMeisai_strSeikyuKikan_To
     
     
     '----------------------------------------------
@@ -2581,6 +2576,9 @@ On Error GoTo Err_Proc
                                     apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_JISHA_SAFETY
                                 Case G_CON_SHOHIN_KBN_KANREN
                                     apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_KANREN_SAFETY
+                                    '関連付け商品数の請求対象期間：表示しない
+                                    apMeisai_strSeikyuKikan_From = ""
+                                    apMeisai_strSeikyuKikan_To = ""
                             End Select
                         Else
                             apMeisai_strMeisaiNm = "商品数"
