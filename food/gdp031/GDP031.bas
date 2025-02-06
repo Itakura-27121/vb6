@@ -5639,6 +5639,8 @@ Private Sub afGetJishaKanrenNebikiData(ByVal vintShohinKbn As Integer, ByVal vln
         xNebiki = (xSeikyuKingaku - vlngLimitHight) * -1
         'データ登録用変数にデータをセット
         apMeisai_strMeisaiNm = xMeisaiNebikiName
+        apKakinInfo_intKakinKbn = G_CON_KAKIN_KBN_SAFETY_GOODS
+        apintChoseiKbn = 1
         '明細行作成
         Call asSetMeisaiLine(apstrSeikyuEigyo, "Null", CStr(xNebiki), 1, 0, 0, vintShohinKbn, true)
     End If
