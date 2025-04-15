@@ -65,6 +65,7 @@ Option Base 0
 '*                : Rev 23.3.30  V2A9-573【保守対応】請求締め処理でエラーがでる(help-9123) by 松尾
 '*                : Rev 23.5.15  V2A9-617 請求締処理の追加対応（s-1244） by 横尾
 '*                : Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
+'*                : Rev 25.4.15  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
 '************************************************************************
 
 
@@ -2244,6 +2245,7 @@ Private Function afGetJisseki(Optional vintKakinKbn As Integer = 0, Optional vin
 '*            :                    取引先請求時、下位企業毎の前月再計算フラグ処理を追加 by 鈴木
 '*            : Rev 19.9.24  No.18_015 軽減税率対応(s-57)・afGetPassMoney()の引数修正 by 吉村
 '*            : Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
+'*            : Rev 25.4.15  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
 '************************************************************************
     Dim xMeisaiNum  As Long     '明細数
     Dim xintResult  As Integer  '結果フラグ
@@ -2437,8 +2439,7 @@ On Error GoTo Err_Proc
                 Select Case vintShohinKbn
                     Case G_CON_SHOHIN_KBN_JISHA
                         '自社管理食材数取得 
-                        xintResult = afGetJishaGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) _
-                                                , apMeisai_strSeikyuKikan_From, apMeisai_strSeikyuKikan_To, xMeisaiNum)
+                        xintResult = afGetJishaGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) , aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
                         Select Case xintResult
                             Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
                                 '★ 正常終了で処理を抜ける ★
@@ -2451,8 +2452,7 @@ On Error GoTo Err_Proc
                         End Select
                     Case G_CON_SHOHIN_KBN_KANREN
                         '関連付け商品数取得
-                        xintResult = afGetKanrenGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) _
-                                        , apMeisai_strSeikyuKikan_From, apMeisai_strSeikyuKikan_To, xMeisaiNum)
+                        xintResult = afGetKanrenGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx), aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
                         Select Case xintResult
                             Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
                                 '★ 正常終了で処理を抜ける ★
