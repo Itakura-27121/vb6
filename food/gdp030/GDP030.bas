@@ -2128,12 +2128,12 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
         apKakinInfo_lngLimitLow_Safety = pArray(26, pIdx)   '商品数下限金額
         apKakinInfo_lngLimitHigh_Safety = pArray(27, pIdx)  '商品数上限金額
         apKakinInfo_lngSafetyBase = pArray(30, pIdx)        '食の安心情報の基本料
-        If apMainKigyoKbn = 2 And Not vIsExistLowKigyo And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
+        If apMainKigyoKbn = 2 And Not vIsExistLowKigyo And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo And apMainKigyoKbn = 2 Then
             apKakinInfo_intIsRyokinTaikei = pArray(33, pIdx)    '新料金体系ﾌﾗｸﾞ
             apKakinInfo_lngJisha_Riyoryo = pArray(34, pIdx)     '自社管理食材数利用料
             apKakinInfo_lngJisha_Tanka = pArray(35, pIdx)       '自社管理食材数課金単価
             apKakinInfo_lngJisha_LimitHight = pArray(36, pIdx)  '自社管理食材数上限金額
-            apKakinInfo_lngKanren_Riyoryo =pArray(37, pIdx)     '関連付け商品数利用料
+            apKakinInfo_lngKanren_Riyoryo = pArray(37, pIdx)     '関連付け商品数利用料
             apKakinInfo_lngKanren_Tanka = pArray(38, pIdx)      '関連付け商品数課金単価
             apKakinInfo_lngKanren_LimitHight = pArray(39, pIdx) '関連付け商品数上限金額
         End If
@@ -2152,12 +2152,12 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
         apKakinInfo_lngLimitLow_Safety = pArray(28, pIdx)   '商品数下限金額
         apKakinInfo_lngLimitHigh_Safety = pArray(29, pIdx)  '商品数上限金額
         apKakinInfo_lngSafetyBase = pArray(31, pIdx)        '食の安心情報の基本料
-        If apMainKigyoKbn = 2 And Not vIsExistLowKigyo And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
+        If apMainKigyoKbn = 2 And Not vIsExistLowKigyo And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo And apMainKigyoKbn = 2 Then
             apKakinInfo_intIsRyokinTaikei = pArray(40, pIdx)    '新料金体系ﾌﾗｸﾞ
             apKakinInfo_lngJisha_Riyoryo = pArray(41, pIdx)     '自社管理食材数利用料
             apKakinInfo_lngJisha_Tanka = pArray(42, pIdx)       '自社管理食材数課金単価
             apKakinInfo_lngJisha_LimitHight = pArray(43, pIdx)  '自社管理食材数上限金額
-            apKakinInfo_lngKanren_Riyoryo =pArray(44, pIdx)     '関連付け商品数利用料
+            apKakinInfo_lngKanren_Riyoryo = pArray(44, pIdx)     '関連付け商品数利用料
             apKakinInfo_lngKanren_Tanka = pArray(45, pIdx)      '関連付け商品数課金単価
             apKakinInfo_lngKanren_LimitHight = pArray(46, pIdx) '関連付け商品数上限金額
         End If
@@ -2188,7 +2188,8 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
             Call asPutLog("asSetKakinData", "　　下限金額       :" & apKakinInfo_lngLimitLow_Aspit)
             Call asPutLog("asSetKakinData", "　　上限金額       :" & apKakinInfo_lngLimitHight_Aspit)
         Case G_CON_KAKIN_KBN_SAFETY_GOODS
-            If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
+            If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo _
+                And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo And apMainKigyoKbn = 2 Then
                 Call asPutLog("asSetKakinData", "　　自社管理食材数利用料:" & apKakinInfo_lngJisha_Riyoryo)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数課金単価:" & apKakinInfo_lngJisha_Tanka)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数上限金額:" & apKakinInfo_lngJisha_LimitHight)
@@ -2210,7 +2211,8 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
             Call asPutLog("asSetKakinData", "　　請求下限額     :" & apKakinInfo_lngLimitLow_Seikyu)
             Call asPutLog("asSetKakinData", "　　下限金額       :" & apKakinInfo_lngLimitLow_Aspit)
             Call asPutLog("asSetKakinData", "　　上限金額       :" & apKakinInfo_lngLimitHight_Aspit)
-            If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
+            If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo _
+                And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo And apMainKigyoKbn = 2 Then
                 Call asPutLog("asSetKakinData", "　　自社管理食材数利用料:" & apKakinInfo_lngJisha_Riyoryo)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数課金単価:" & apKakinInfo_lngJisha_Tanka)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数上限金額:" & apKakinInfo_lngJisha_LimitHight)
@@ -2433,7 +2435,7 @@ On Error GoTo Err_Proc
         
         Case G_CON_KAKIN_KBN_SAFETY_GOODS
             '【5:食の安全情報の商品数(取引先・メーカー時)】 ⇒ 商品数取得
-            If apKakinInfo_intIsRyokinTaikei And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
+            If apKakinInfo_intIsRyokinTaikei And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo And apMainKigyoKbn = 2 Then
                 Select Case vintShohinKbn
                     Case G_CON_SHOHIN_KBN_JISHA
                         '自社管理食材数取得 
@@ -2664,7 +2666,7 @@ afCreateMeisai = False
             xlngMoneySeikyu = Round2((plngMoneyMeisai * apKakinInfo_lngTanka_Fax), 0)
             apKobetsu_lngMoney_Meisai = apKobetsu_lngMoney_Meisai + Round2((plngMoneyMeisai * apKakinInfo_lngTanka_Fax), 0)
         Case G_CON_KAKIN_KBN_SAFETY_GOODS
-            If apKakinInfo_intIsRyokinTaikei And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
+            If apKakinInfo_intIsRyokinTaikei And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo And apMainKigyoKbn = 2 Then
                 '自社管理食材数・関連付け商品数の請求金額
                 If vintShohinKbn = G_CON_SHOHIN_KBN_JISHA Then
                     If apKakinInfo_lngJisha_Tanka = 0 And apKakinInfo_lngJisha_LimitHight = 0 Then
@@ -4400,7 +4402,7 @@ Private Sub asSetMeisaiLine(ByRef pSetAry() As String _
     Case G_CON_KAKIN_KBN_LINE  '発注行数
         pSetAry(P_CON_MEISAI_RATE, xCnt) = IIf(pIntMeisaiFlg = 0, apKakinInfo_lngTanka_Line, 0)
     Case G_CON_KAKIN_KBN_SAFETY_GOODS  '商品数
-        If apKakinInfo_intIsRyokinTaikei And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
+        If apKakinInfo_intIsRyokinTaikei And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo And apMainKigyoKbn = 2 Then
             '自社管理食材数・関連付け商品数課金単価
             If vIsShohinNebiki Then
                 '値引き
@@ -5052,6 +5054,7 @@ Private Function afGetShiireLowMaker(ByRef rarrDataSetTbl() As String)
 '*  戻り値　　: True : 成功  False : 失敗
 '*  備考　　　:
 '*  更新履歴　: 2009/12/03 Ver 001 版数を001とする by 鈴木
+'*           : Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
 '************************************************************************
     Dim xSql As String
     Dim xIdx As Integer
@@ -5099,6 +5102,20 @@ On Error GoTo Err_Proc
     xSql = xSql & "     , IsNull(D_請求.現商品固定金額, 0)"
     xSql = xSql & "     , IsNull(D_請求.新商品固定金額, 0)"
     xSql = xSql & "     , 1 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
+    xSql = xSql & "     , 0 AS 現新料金体系ﾌﾗｸﾞ"
+    xSql = xSql & "     , 0 AS 現自社管理食材数利用料"
+    xSql = xSql & "     , 0 AS 現自社管理食材数課金単価"
+    xSql = xSql & "     , 0 AS 現自社管理食材数上限金額"
+    xSql = xSql & "     , 0 AS 現関連付け商品数利用料"
+    xSql = xSql & "     , 0 AS 現関連付け商品数課金単価"
+    xSql = xSql & "     , 0 AS 現関連付け商品数上限金額"
+    xSql = xSql & "     , 0 AS 新新料金体系ﾌﾗｸﾞ"
+    xSql = xSql & "     , 0 AS 新自社管理食材数利用料"
+    xSql = xSql & "     , 0 AS 新自社管理食材数課金単価"
+    xSql = xSql & "     , 0 AS 新自社管理食材数上限金額"
+    xSql = xSql & "     , 0 AS 新関連付け商品数利用料"
+    xSql = xSql & "     , 0 AS 新関連付け商品数課金単価"
+    xSql = xSql & "     , 0 AS 新関連付け商品数上限金額"
     xSql = xSql & "  FROM D_請求"
     xSql = xSql & " INNER JOIN"
     xSql = xSql & "       M_ﾒｰｶｰ"
