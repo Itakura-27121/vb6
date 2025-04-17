@@ -2133,7 +2133,7 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
             apKakinInfo_lngJisha_Riyoryo = pArray(34, pIdx)     '自社管理食材数利用料
             apKakinInfo_lngJisha_Tanka = pArray(35, pIdx)       '自社管理食材数課金単価
             apKakinInfo_lngJisha_LimitHight = pArray(36, pIdx)  '自社管理食材数上限金額
-            apKakinInfo_lngKanren_Riyoryo =pArray(37, pIdx)     '関連付け商品数利用料
+            apKakinInfo_lngKanren_Riyoryo = pArray(37, pIdx)     '関連付け商品数利用料
             apKakinInfo_lngKanren_Tanka = pArray(38, pIdx)      '関連付け商品数課金単価
             apKakinInfo_lngKanren_LimitHight = pArray(39, pIdx) '関連付け商品数上限金額
         End If
@@ -2157,7 +2157,7 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
             apKakinInfo_lngJisha_Riyoryo = pArray(41, pIdx)     '自社管理食材数利用料
             apKakinInfo_lngJisha_Tanka = pArray(42, pIdx)       '自社管理食材数課金単価
             apKakinInfo_lngJisha_LimitHight = pArray(43, pIdx)  '自社管理食材数上限金額
-            apKakinInfo_lngKanren_Riyoryo =pArray(44, pIdx)     '関連付け商品数利用料
+            apKakinInfo_lngKanren_Riyoryo = pArray(44, pIdx)     '関連付け商品数利用料
             apKakinInfo_lngKanren_Tanka = pArray(45, pIdx)      '関連付け商品数課金単価
             apKakinInfo_lngKanren_LimitHight = pArray(46, pIdx) '関連付け商品数上限金額
         End If
@@ -5052,6 +5052,7 @@ Private Function afGetShiireLowMaker(ByRef rarrDataSetTbl() As String)
 '*  戻り値　　: True : 成功  False : 失敗
 '*  備考　　　:
 '*  更新履歴　: 2009/12/03 Ver 001 版数を001とする by 鈴木
+'*           : Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
 '************************************************************************
     Dim xSql As String
     Dim xIdx As Integer
@@ -5099,6 +5100,20 @@ On Error GoTo Err_Proc
     xSql = xSql & "     , IsNull(D_請求.現商品固定金額, 0)"
     xSql = xSql & "     , IsNull(D_請求.新商品固定金額, 0)"
     xSql = xSql & "     , 1 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
+    xSql = xSql & "     , 0 AS 現新料金体系ﾌﾗｸﾞ"
+    xSql = xSql & "     , 0 AS 現自社管理食材数利用料"
+    xSql = xSql & "     , 0 AS 現自社管理食材数課金単価"
+    xSql = xSql & "     , 0 AS 現自社管理食材数上限金額"
+    xSql = xSql & "     , 0 AS 現関連付け商品数利用料"
+    xSql = xSql & "     , 0 AS 現関連付け商品数課金単価"
+    xSql = xSql & "     , 0 AS 現関連付け商品数上限金額"
+    xSql = xSql & "     , 0 AS 新新料金体系ﾌﾗｸﾞ"
+    xSql = xSql & "     , 0 AS 新自社管理食材数利用料"
+    xSql = xSql & "     , 0 AS 新自社管理食材数課金単価"
+    xSql = xSql & "     , 0 AS 新自社管理食材数上限金額"
+    xSql = xSql & "     , 0 AS 新関連付け商品数利用料"
+    xSql = xSql & "     , 0 AS 新関連付け商品数課金単価"
+    xSql = xSql & "     , 0 AS 新関連付け商品数上限金額"
     xSql = xSql & "  FROM D_請求"
     xSql = xSql & " INNER JOIN"
     xSql = xSql & "       M_ﾒｰｶｰ"
