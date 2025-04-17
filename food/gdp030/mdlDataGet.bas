@@ -837,16 +837,14 @@ Err_Proc:
 End Function
 
 Public Function afGetJishaGoodsNum(ByVal vstrKigyoCd As String _
-                                    , ByVal vstrDateFrom _
-                                    , ByVal vstrDateTo _
+                                    , ByVal vstrShimeDate _
                                     , ByRef vlngMeisaiNum As Long) As Integer
 '************************************************************************
 '*  関数名　　: Public Function afGetJishaGoodsNum() AS Integer
 '*  版数　　　: 001
 '*  機能概要　: 自社管理食材数を取得する
 '*  引数　　　: vstrKigyoCd  ：企業CD
-'*      　　　: vstrDateFrom ：請求対象期間開始日
-'*      　　　: vstrDateTo   ：請求対象期間終了日
+'*      　　　: vstrShimeDate：締日
 '*      　　　: vlngMeisaiNum：取得明細数(OUT)
 '*  戻り値　　: SQL_SUCCESS:成功、SQL_DATA_NONE:ﾃﾞｰﾀなし、SQL_NG:失敗
 '*  備考　　　:
@@ -882,15 +880,10 @@ On Error GoTo Err_Proc
     xSql = xSql & "        AND [M_FDB商品関連_仕入先自社管理食材].[メーカーコード] = [M_FDB商品情報_商品基本他].[メーカーコード] "
     xSql = xSql & "        AND [M_FDB商品関連_仕入先自社管理食材].[メーカープライベートコード] = [M_FDB商品情報_商品基本他].[メーカープライベートコード] "
     xSql = xSql & "        AND [M_FDB商品関連_仕入先自社管理食材].[共通商品コード] = [M_FDB商品情報_商品基本他].[共通商品コード] "
-    xSql = xSql & "    LEFT JOIN [M_FDBASPIT使用期間] "
-    xSql = xSql & "        ON [M_FDB商品情報_商品基本他].[メーカーコード] = [M_FDBASPIT使用期間].[メーカーコード] "
-    xSql = xSql & "        AND [M_FDB商品情報_商品基本他].[メーカープライベートコード] = [M_FDBASPIT使用期間].[メーカープライベートコード] "
-    xSql = xSql & "        AND [M_FDB商品情報_商品基本他].[共通商品コード] = [M_FDBASPIT使用期間].[共通商品コード] "
-    xSql = xSql & "        AND [M_FDB商品情報_商品基本他].[業者CD] = [M_FDBASPIT使用期間].[業者CD] "
     xSql = xSql & "WHERE "
     xSql = xSql & "    [M_仕入先自社管理食材] .[仕入先CD] = " & vstrKigyoCd
-    xSql = xSql & "    AND ISNULL([M_FDBASPIT使用期間].[ASPIT使用開始日], '0000/00/00') <= '" & vstrDateFrom & "'"
-    xSql = xSql & "    AND ISNULL([M_FDBASPIT使用期間].[ASPIT使用終了日], '9999/99/99') >= '" & vstrDateTo & "'"
+    xSql = xSql & "    AND ISNULL([M_仕入先自社管理食材].[取扱開始日], '0000/00/00') <= '" & vstrShimeDate & "'"
+    xSql = xSql & "    AND ISNULL([M_仕入先自社管理食材].[取扱終了日], '9999/99/99') >= '" & vstrShimeDate & "'"
     
     'SQL実行
     Select Case cDaoSel2Mem(xSql, xstrData())
@@ -915,16 +908,14 @@ Err_Proc:
 End Function
 
 Public Function afGetKanrenGoodsNum(ByVal vstrKigyoCd As String _
-                                    , ByVal vstrDateFrom _
-                                    , ByVal vstrDateTo _
+                                    , ByVal vstrShimeDate _
                                     , ByRef vlngMeisaiNum As Long) As Integer
 '************************************************************************
 '*  関数名　　: Public Function afGetKanrenGoodsNum() AS Integer
 '*  版数　　　: 001
 '*  機能概要　: 関連付け商品数を取得する
 '*  引数　　　: vstrKigyoCd  ：企業CD
-'*      　　　: vstrDateFrom ：請求対象期間開始日
-'*      　　　: vstrDateTo   ：請求対象期間終了日
+'*      　　　: vstrShimeDate：締日
 '*      　　　: vlngMeisaiNum：取得明細数(OUT)
 '*  戻り値　　: SQL_SUCCESS:成功、SQL_DATA_NONE:ﾃﾞｰﾀなし、SQL_NG:失敗
 '*  備考　　　:
@@ -983,8 +974,8 @@ On Error GoTo Err_Proc
     xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[業者CD] = [M_FDBASPIT使用期間].[業者CD] "
     xSql = xSql & "                        ) "
     xSql = xSql & "                WHERE "
-    xSql = xSql & "                    ISNULL([M_FDBASPIT使用期間].[ASPIT使用開始日], '0000/00/00') <= '" & vstrDateFrom & "'"
-    xSql = xSql & "                    AND ISNULL([M_FDBASPIT使用期間].[ASPIT使用終了日], '9999/99/99') >= '" & vstrDateTo & "'"
+    xSql = xSql & "                    ISNULL([M_FDBASPIT使用期間].[ASPIT使用開始日], '0000/00/00') <= '" & vstrShimeDate & "'"
+    xSql = xSql & "                    AND ISNULL([M_FDBASPIT使用期間].[ASPIT使用終了日], '9999/99/99') >= '" & vstrShimeDate & "'"
     xSql = xSql & "            ) [M_FDB商品関連] "
     xSql = xSql & "                ON [M_業者企業食材].[業者食材CD] = [M_FDB商品関連].[業者食材CD] "
     xSql = xSql & "                AND [M_業者企業食材].[業者CD] = [M_FDB商品関連].[業者CD] "
@@ -1018,8 +1009,8 @@ On Error GoTo Err_Proc
     xSql = xSql & "                            AND [M_FDB商品情報_商品基本他].[業者CD] = [M_FDBASPIT使用期間].[業者CD] "
     xSql = xSql & "                        ) "
     xSql = xSql & "                WHERE "
-    xSql = xSql & "                    ISNULL([M_FDBASPIT使用期間].ASPIT使用開始日, '0000/00/00') <= '" & vstrDateFrom & "'"
-    xSql = xSql & "                    AND ISNULL([M_FDBASPIT使用期間].ASPIT使用終了日, '9999/99/99') >= '" & vstrDateTo & "'"
+    xSql = xSql & "                    ISNULL([M_FDBASPIT使用期間].ASPIT使用開始日, '0000/00/00') <= '" & vstrShimeDate & "'"
+    xSql = xSql & "                    AND ISNULL([M_FDBASPIT使用期間].ASPIT使用終了日, '9999/99/99') >= '" & vstrShimeDate & "'"
     xSql = xSql & "            ) [全企業FDB商品関連] "
     xSql = xSql & "                ON [M_業者企業食材].[業者食材CD] = [全企業FDB商品関連].[業者食材CD] "
     xSql = xSql & "                AND [M_業者企業食材].[業者CD] = [全企業FDB商品関連].[業者CD] "
@@ -1113,7 +1104,7 @@ Public Function afZenGetGoodsNum(ByVal vstrSeikyushoNo As String _
 '*      　　　: vstrTenpoCd     ：店舗CD
 '*      　　　: vlngMeisaiNum   ：取得明細数(OUT)
 '*      　　　: vIsNewRyokinTaikei : 新料金体系ﾌﾗｸﾞ(0：旧料金体系 1：新料金体系)
-'*      　　　: vintShohinKbn    : 新料金体系商品数区分(1：自社管理食材数 2：関連付け商品数)
+'*      　　　: vIntShohinKbn    : 新料金体系商品数区分(1：自社管理食材数 2：関連付け商品数)
 '*  戻り値　　: SQL_SUCCESS:成功、SQL_DATA_NONE:ﾃﾞｰﾀなし、SQL_NG:失敗
 '*  備考　　　:
 '*  更新履歴　: 2011/03/03 Ver 001 版数を001とする By 鈴木
@@ -1145,7 +1136,7 @@ On Error GoTo Err_Proc
     xSql = xSql & "   AND 明細金額 Is Not Null"
 
     If vIsNewRyokinTaikei Then
-        Select Case vintShohinKbn
+        Select Case vIntShohinKbn
             Case G_CON_SHOHIN_KBN_JISHA
                 xSql = xSql & "   AND 明細名称 = '" & G_CON_MEISAI_NAME_JISHA_SAFETY & "'"
             Case G_CON_SHOHIN_KBN_KANREN

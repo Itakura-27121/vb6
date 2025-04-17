@@ -2459,8 +2459,8 @@ On Error GoTo Err_Proc
             If apKakinInfo_intIsRyokinTaikei Then
                 Select Case vintShohinKbn
                     Case G_CON_SHOHIN_KBN_JISHA
-                        xintResult = afGetJishaGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) _
-                                        , apMeisai_strSeikyuKikan_From, apMeisai_strSeikyuKikan_To, xMeisaiNum)
+                        '自社管理食材数取得 
+                        xintResult = afGetJishaGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) , aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
                         Select Case xintResult
                             Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
                                 '★ 正常終了で処理を抜ける ★
@@ -2472,8 +2472,8 @@ On Error GoTo Err_Proc
                                 Exit Function
                         End Select
                     Case G_CON_SHOHIN_KBN_KANREN
-                        xintResult = afGetKanrenGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) _
-                                        , apMeisai_strSeikyuKikan_From, apMeisai_strSeikyuKikan_To, xMeisaiNum)
+                        '関連付け商品数取得
+                        xintResult = afGetKanrenGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) , aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
                         Select Case xintResult
                             Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
                                 '★ 正常終了で処理を抜ける ★
