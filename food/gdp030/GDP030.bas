@@ -2188,8 +2188,7 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
             Call asPutLog("asSetKakinData", "　　下限金額       :" & apKakinInfo_lngLimitLow_Aspit)
             Call asPutLog("asSetKakinData", "　　上限金額       :" & apKakinInfo_lngLimitHight_Aspit)
         Case G_CON_KAKIN_KBN_SAFETY_GOODS
-            If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo _
-                And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
+            If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
                 Call asPutLog("asSetKakinData", "　　自社管理食材数利用料:" & apKakinInfo_lngJisha_Riyoryo)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数課金単価:" & apKakinInfo_lngJisha_Tanka)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数上限金額:" & apKakinInfo_lngJisha_LimitHight)
@@ -2211,8 +2210,7 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
             Call asPutLog("asSetKakinData", "　　請求下限額     :" & apKakinInfo_lngLimitLow_Seikyu)
             Call asPutLog("asSetKakinData", "　　下限金額       :" & apKakinInfo_lngLimitLow_Aspit)
             Call asPutLog("asSetKakinData", "　　上限金額       :" & apKakinInfo_lngLimitHight_Aspit)
-            If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo _
-                And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
+            If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
                 Call asPutLog("asSetKakinData", "　　自社管理食材数利用料:" & apKakinInfo_lngJisha_Riyoryo)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数課金単価:" & apKakinInfo_lngJisha_Tanka)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数上限金額:" & apKakinInfo_lngJisha_LimitHight)
