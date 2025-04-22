@@ -104,10 +104,10 @@ Private apstrDSeikyuMainMst()   As String
     Private Const P_CON_MST_LIMIT_LOW_SAFETY_NOW    As Integer = 11 '現下限金額(食の安心情報)
     Private Const P_CON_MST_LIMIT_HIGH_SAFETY_NOW   As Integer = 12 '現上限金額(食の安心情報)
     Private Const P_CON_MST_NEW_RYOKIN_TAIKEI_NOW   As Integer = 13 '現新料金体系ﾌﾗｸﾞ
-    Private Const P_CON_MST_JISHA_KOTEIKINGAKU_NOW       As Integer = 14 '現自社管理食材数固定金額
+    Private Const P_CON_MST_JISHA_KOTEIKINGAKU_NOW  As Integer = 14 '現自社管理食材数固定金額
     Private Const P_CON_MST_JISHA_KAKIN_NOW         As Integer = 15 '現自社管理食材数課金単価
     Private Const P_CON_MST_JISHA_LIMIT_HIGH_NOW    As Integer = 16 '現自社管理食材数上限金額
-    Private Const P_CON_MST_KANREN_KOTEIKINGAKU_NOW      As Integer = 17 '現関連付け商品数固定金額
+    Private Const P_CON_MST_KANREN_KOTEIKINGAKU_NOW As Integer = 17 '現関連付け商品数固定金額
     Private Const P_CON_MST_KANREN_KAKIN_NOW        As Integer = 18 '現関連付け商品数課金単価
     Private Const P_CON_MST_KANREN_LIMIT_HIGH_NOW   As Integer = 19 '現関連付け商品数上限金額
     Private Const P_CON_MST_NEWKAKIN_STA_D          As Integer = 20 '新課金開始日
@@ -118,10 +118,10 @@ Private apstrDSeikyuMainMst()   As String
     Private Const P_CON_MST_LIMIT_LOW_SAFETY_NEW    As Integer = 25 '新下限金額(食の安心情報)
     Private Const P_CON_MST_LIMIT_HIGH_SAFETY_NEW   As Integer = 26 '新上限金額(食の安心情報)
     Private Const P_CON_MST_NEW_RYOKIN_TAIKEI_NEW   As Integer = 27 '新新料金体系ﾌﾗｸﾞ
-    Private Const P_CON_MST_JISHA_KOTEIKINGAKU_NEW       As Integer = 28 '新自社管理食材数固定金額
+    Private Const P_CON_MST_JISHA_KOTEIKINGAKU_NEW  As Integer = 28 '新自社管理食材数固定金額
     Private Const P_CON_MST_JISHA_KAKIN_NEW         As Integer = 29 '新自社管理食材数課金単価
     Private Const P_CON_MST_JISHA_LIMIT_HIGH_NEW    As Integer = 30 '新自社管理食材数上限金額
-    Private Const P_CON_MST_KANREN_KOTEIKINGAKU_NEW      As Integer = 31 '新関連付け商品数固定金額
+    Private Const P_CON_MST_KANREN_KOTEIKINGAKU_NEW As Integer = 31 '新関連付け商品数固定金額
     Private Const P_CON_MST_KANREN_KAKIN_NEW        As Integer = 32 '新関連付け商品数課金単価
     Private Const P_CON_MST_KANREN_LIMIT_HIGH_NEW   As Integer = 33 '新関連付け商品数上限金額
 
@@ -240,10 +240,10 @@ Private apstrSeikyuShiire()     As String   '請求履歴明細Temp仕入先(企業請求)用
     Private apKakinInfo_lngTuukasagaku                  As Long     '通過額の差額
     Private apKakinInfo_lngBkypTuukasagaku              As Long     '通過額の保存
     Private apKakinInfo_intIsRyokinTaikei               As Integer  '新料金体系ﾌﾗｸﾞ
-    Private apKakinInfo_lngJisha_KoteiKingaku                As Long     '自社管理食材数固定金額
+    Private apKakinInfo_lngJisha_KoteiKingaku           As Long     '自社管理食材数固定金額
     Private apKakinInfo_lngJisha_Tanka                  As Long     '自社管理食材数課金単価
     Private apKakinInfo_lngJisha_LimitHight             As Long     '自社管理食材数上限金額
-    Private apKakinInfo_lngKanren_KoteiKingaku               As Long     '関連付け商品数数固定金額
+    Private apKakinInfo_lngKanren_KoteiKingaku          As Long     '関連付け商品数数固定金額
     Private apKakinInfo_lngKanren_Tanka                 As Long     '関連付け商品数数課金単価
     Private apKakinInfo_lngKanren_LimitHight            As Long     '関連付け商品数数上限金額
     
