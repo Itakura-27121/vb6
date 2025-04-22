@@ -51,6 +51,8 @@ Public Const G_CON_MEISAI_NAME_JISHA_SAFETY  As String = "自社管理食材数"
 Public Const G_CON_MEISAI_NAME_KANREN_SAFETY  As String = "関連付け商品数"
 Public Const G_CON_MEISAI_NAME_JISHA_NEBIKI_SAFETY  As String = "自社管理食材数値引き"
 Public Const G_CON_MEISAI_NAME_KANREN_NEBIKI_SAFETY  As String = "関連付け商品数値引き"
+Public Const G_CON_MEISAI_NAME_JISHA_KOTEIKINGAKU_SAFETY  As String = "自社管理食材数固定金額"
+Public Const G_CON_MEISAI_NAME_KANREN_KOTEIKINGAKU_SAFETY  As String = "関連付け商品数固定金額"
 
 '■構造体
 

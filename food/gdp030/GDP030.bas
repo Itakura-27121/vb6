@@ -2436,31 +2436,42 @@ On Error GoTo Err_Proc
             If apKakinInfo_intIsRyokinTaikei And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
                 Select Case vintShohinKbn
                     Case G_CON_SHOHIN_KBN_JISHA
-                        'Ž©ŽÐŠÇ—HÞ”Žæ“¾ 
-                        xintResult = afGetJishaGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) , aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
-                        Select Case xintResult
-                            Case SQL_DATA_NONE  'yÃÞ°À‚È‚µz
-                                'š ³íI—¹‚Åˆ—‚ð”²‚¯‚é š
-                                afGetJisseki = True
-                                apKakinInfo_intKakinKbn = xintEscape
-                                Exit Function
-                            Case SQL_NG         'y´×°z
-                                Call asPutLog("afGetJisseki", "Ž©ŽÐŠÇ—HÞ”Žæ“¾ˆ—Ž¸”s")
-                                Exit Function
-                        End Select
+                        If apKakinInfo_lngJisha_Tanka = 0 And apKakinInfo_lngJisha_LimitHight = 0 Then
+                            'Ž©ŽÐŠÇ—HÞ”ŒÅ’è‹àŠz‚Ìê‡
+                            xMeisaiNum = 0
+                        Else
+                            'Ž©ŽÐŠÇ—HÞ”Žæ“¾ 
+                            xintResult = afGetJishaGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx), aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
+                            Select Case xintResult
+                                Case SQL_DATA_NONE  'yÃÞ°À‚È‚µz
+                                    'š ³íI—¹‚Åˆ—‚ð”²‚¯‚é š
+                                    afGetJisseki = True
+                                    apKakinInfo_intKakinKbn = xintEscape
+                                    Exit Function
+                                Case SQL_NG         'y´×°z
+                                    Call asPutLog("afGetJisseki", "Ž©ŽÐŠÇ—HÞ”Žæ“¾ˆ—Ž¸”s")
+                                    Exit Function
+                            End Select
+                        End If
+                        
                     Case G_CON_SHOHIN_KBN_KANREN
-                        'ŠÖ˜A•t‚¯¤•i”Žæ“¾
-                        xintResult = afGetKanrenGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx), aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
-                        Select Case xintResult
-                            Case SQL_DATA_NONE  'yÃÞ°À‚È‚µz
-                                'š ³íI—¹‚Åˆ—‚ð”²‚¯‚é š
-                                afGetJisseki = True
-                                apKakinInfo_intKakinKbn = xintEscape
-                                Exit Function
-                            Case SQL_NG         'y´×°z
-                                Call asPutLog("afGetJisseki", "ŠÖ˜A•t‚¯¤•i”Žæ“¾ˆ—Ž¸”s")
-                                Exit Function
-                        End Select
+                        If apKakinInfo_lngKanren_Tanka = 0 And apKakinInfo_lngKanren_LimitHight = 0 Then
+                            'ŠÖ˜A•t‚¯¤•i”ŒÅ’è‹àŠz‚Ìê‡
+                            xMeisaiNum = 0
+                        Else
+                            'ŠÖ˜A•t‚¯¤•i”Žæ“¾
+                            xintResult = afGetKanrenGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx), aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
+                            Select Case xintResult
+                                Case SQL_DATA_NONE  'yÃÞ°À‚È‚µz
+                                    'š ³íI—¹‚Åˆ—‚ð”²‚¯‚é š
+                                    afGetJisseki = True
+                                    apKakinInfo_intKakinKbn = xintEscape
+                                    Exit Function
+                                Case SQL_NG         'y´×°z
+                                    Call asPutLog("afGetJisseki", "ŠÖ˜A•t‚¯¤•i”Žæ“¾ˆ—Ž¸”s")
+                                    Exit Function
+                            End Select
+                        End If
                 End Select
             Else
                 xintResult = afGetGoodsNum(apMainKigyoKbn _
@@ -2550,9 +2561,19 @@ On Error GoTo Err_Proc
                         If apKakinInfo_intIsRyokinTaikei And apstrReducedTaxRateStartDate <= aptypeSeikyuInfo.strSimeTo Then
                             Select Case vintShohinKbn
                                 Case G_CON_SHOHIN_KBN_JISHA
-                                    apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_JISHA_SAFETY
+                                    If apKakinInfo_lngJisha_Tanka = 0 And apKakinInfo_lngJisha_LimitHight = 0 Then
+                                        'Ž©ŽÐŠÇ—HÞ”ŒÅ’è‹àŠz‚Ìê‡
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_JISHA_KOTEIKINGAKU_SAFETY
+                                    Else
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_JISHA_SAFETY
+                                    End If
                                 Case G_CON_SHOHIN_KBN_KANREN
-                                    apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_KANREN_SAFETY
+                                    If apKakinInfo_lngKanren_Tanka = 0 And apKakinInfo_lngKanren_LimitHight = 0 Then
+                                        'ŠÖ˜A•t‚¯¤•i”ŒÅ’è‹àŠz‚Ìê‡
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_KANREN_KOTEIKINGAKU_SAFETY
+                                    Else
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_KANREN_SAFETY
+                                    End If
                                     'ŠÖ˜A•t‚¯¤•i”‚Ì¿‹‘ÎÛŠúŠÔF•\Ž¦‚µ‚È‚¢
                                     apMeisai_strSeikyuKikan_From = ""
                                     apMeisai_strSeikyuKikan_To = ""

@@ -2459,31 +2459,42 @@ On Error GoTo Err_Proc
             If apKakinInfo_intIsRyokinTaikei Then
                 Select Case vintShohinKbn
                     Case G_CON_SHOHIN_KBN_JISHA
-                        '自社管理食材数取得 
-                        xintResult = afGetJishaGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) , aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
-                        Select Case xintResult
-                            Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
-                                '★ 正常終了で処理を抜ける ★
-                                afGetJisseki = True
-                                apKakinInfo_intKakinKbn = xintEscape
-                                Exit Function
-                            Case SQL_NG         '【ｴﾗｰ】
-                                Call asPutLog("afGetJisseki", "自社管理食材数取得処理失敗")
-                                Exit Function
-                        End Select
+                        If apKakinInfo_lngJisha_Tanka = 0 And apKakinInfo_lngJisha_LimitHight = 0 Then
+                            '自社管理食材数固定金額の場合
+                            xMeisaiNum = 0
+                        Else
+                            '自社管理食材数取得 
+                            xintResult = afGetJishaGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx), aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
+                            Select Case xintResult
+                                Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
+                                    '★ 正常終了で処理を抜ける ★
+                                    afGetJisseki = True
+                                    apKakinInfo_intKakinKbn = xintEscape
+                                    Exit Function
+                                Case SQL_NG         '【ｴﾗｰ】
+                                    Call asPutLog("afGetJisseki", "自社管理食材数取得処理失敗")
+                                    Exit Function
+                            End Select
+                        End If
+                        
                     Case G_CON_SHOHIN_KBN_KANREN
-                        '関連付け商品数取得
-                        xintResult = afGetKanrenGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) , aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
-                        Select Case xintResult
-                            Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
-                                '★ 正常終了で処理を抜ける ★
-                                afGetJisseki = True
-                                apKakinInfo_intKakinKbn = xintEscape
-                                Exit Function
-                            Case SQL_NG         '【ｴﾗｰ】
-                                Call asPutLog("afGetJisseki", "関連付け商品数取得処理失敗")
-                                Exit Function
-                        End Select
+                        If apKakinInfo_lngKanren_Tanka = 0 And apKakinInfo_lngKanren_LimitHight = 0 Then
+                            '関連付け商品数固定金額の場合
+                            xMeisaiNum = 0
+                        Else
+                            '関連付け商品数取得
+                            xintResult = afGetKanrenGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx), aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
+                            Select Case xintResult
+                                Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
+                                    '★ 正常終了で処理を抜ける ★
+                                    afGetJisseki = True
+                                    apKakinInfo_intKakinKbn = xintEscape
+                                    Exit Function
+                                Case SQL_NG         '【ｴﾗｰ】
+                                    Call asPutLog("afGetJisseki", "関連付け商品数取得処理失敗")
+                                    Exit Function
+                            End Select
+                        End If
                 End Select
             Else
                 xintResult = afGetGoodsNum(apMainKigyoKbn _
@@ -2573,9 +2584,19 @@ On Error GoTo Err_Proc
                         If apKakinInfo_intIsRyokinTaikei Then
                             Select Case vintShohinKbn
                                 Case G_CON_SHOHIN_KBN_JISHA
-                                    apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_JISHA_SAFETY
+                                    If apKakinInfo_lngJisha_Tanka = 0 And apKakinInfo_lngJisha_LimitHight = 0 Then
+                                        '自社管理食材数固定金額の場合
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_JISHA_KOTEIKINGAKU_SAFETY
+                                    Else
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_JISHA_SAFETY
+                                    End If
                                 Case G_CON_SHOHIN_KBN_KANREN
-                                    apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_KANREN_SAFETY
+                                    If apKakinInfo_lngKanren_Tanka = 0 And apKakinInfo_lngKanren_LimitHight = 0 Then
+                                        '関連付け商品数固定金額の場合
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_KANREN_KOTEIKINGAKU_SAFETY
+                                    Else
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_KANREN_SAFETY
+                                    End If
                                     '関連付け商品数の請求対象期間：表示しない
                                     apMeisai_strSeikyuKikan_From = ""
                                     apMeisai_strSeikyuKikan_To = ""
