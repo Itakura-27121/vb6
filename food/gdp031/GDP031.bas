@@ -104,10 +104,10 @@ Private apstrDSeikyuMainMst()   As String
     Private Const P_CON_MST_LIMIT_LOW_SAFETY_NOW    As Integer = 11 '現下限金額(食の安心情報)
     Private Const P_CON_MST_LIMIT_HIGH_SAFETY_NOW   As Integer = 12 '現上限金額(食の安心情報)
     Private Const P_CON_MST_NEW_RYOKIN_TAIKEI_NOW   As Integer = 13 '現新料金体系ﾌﾗｸﾞ
-    Private Const P_CON_MST_JISHA_RIYORYO_NOW       As Integer = 14 '現自社管理食材数利用料
+    Private Const P_CON_MST_JISHA_KOTEIKINGAKU_NOW  As Integer = 14 '現自社管理食材数固定金額
     Private Const P_CON_MST_JISHA_KAKIN_NOW         As Integer = 15 '現自社管理食材数課金単価
     Private Const P_CON_MST_JISHA_LIMIT_HIGH_NOW    As Integer = 16 '現自社管理食材数上限金額
-    Private Const P_CON_MST_KANREN_RIYORYO_NOW      As Integer = 17 '現関連付け商品数利用料
+    Private Const P_CON_MST_KANREN_KOTEIKINGAKU_NOW As Integer = 17 '現関連付け商品数固定金額
     Private Const P_CON_MST_KANREN_KAKIN_NOW        As Integer = 18 '現関連付け商品数課金単価
     Private Const P_CON_MST_KANREN_LIMIT_HIGH_NOW   As Integer = 19 '現関連付け商品数上限金額
     Private Const P_CON_MST_NEWKAKIN_STA_D          As Integer = 20 '新課金開始日
@@ -118,10 +118,10 @@ Private apstrDSeikyuMainMst()   As String
     Private Const P_CON_MST_LIMIT_LOW_SAFETY_NEW    As Integer = 25 '新下限金額(食の安心情報)
     Private Const P_CON_MST_LIMIT_HIGH_SAFETY_NEW   As Integer = 26 '新上限金額(食の安心情報)
     Private Const P_CON_MST_NEW_RYOKIN_TAIKEI_NEW   As Integer = 27 '新新料金体系ﾌﾗｸﾞ
-    Private Const P_CON_MST_JISHA_RIYORYO_NEW       As Integer = 28 '新自社管理食材数利用料
+    Private Const P_CON_MST_JISHA_KOTEIKINGAKU_NEW  As Integer = 28 '新自社管理食材数固定金額
     Private Const P_CON_MST_JISHA_KAKIN_NEW         As Integer = 29 '新自社管理食材数課金単価
     Private Const P_CON_MST_JISHA_LIMIT_HIGH_NEW    As Integer = 30 '新自社管理食材数上限金額
-    Private Const P_CON_MST_KANREN_RIYORYO_NEW      As Integer = 31 '新関連付け商品数利用料
+    Private Const P_CON_MST_KANREN_KOTEIKINGAKU_NEW As Integer = 31 '新関連付け商品数固定金額
     Private Const P_CON_MST_KANREN_KAKIN_NEW        As Integer = 32 '新関連付け商品数課金単価
     Private Const P_CON_MST_KANREN_LIMIT_HIGH_NEW   As Integer = 33 '新関連付け商品数上限金額
 
@@ -240,10 +240,10 @@ Private apstrSeikyuShiire()     As String   '請求履歴明細Temp仕入先(企業請求)用
     Private apKakinInfo_lngTuukasagaku                  As Long     '通過額の差額
     Private apKakinInfo_lngBkypTuukasagaku              As Long     '通過額の保存
     Private apKakinInfo_intIsRyokinTaikei               As Integer  '新料金体系ﾌﾗｸﾞ
-    Private apKakinInfo_lngJisha_Riyoryo                As Long     '自社管理食材数利用料
+    Private apKakinInfo_lngJisha_KoteiKingaku           As Long     '自社管理食材数固定金額
     Private apKakinInfo_lngJisha_Tanka                  As Long     '自社管理食材数課金単価
     Private apKakinInfo_lngJisha_LimitHight             As Long     '自社管理食材数上限金額
-    Private apKakinInfo_lngKanren_Riyoryo               As Long     '関連付け商品数数利用料
+    Private apKakinInfo_lngKanren_KoteiKingaku          As Long     '関連付け商品数数固定金額
     Private apKakinInfo_lngKanren_Tanka                 As Long     '関連付け商品数数課金単価
     Private apKakinInfo_lngKanren_LimitHight            As Long     '関連付け商品数数上限金額
     
@@ -738,10 +738,10 @@ On Error GoTo Err_Proc
         dbSQL = dbSQL & "     , 現商品下限金額"
         dbSQL = dbSQL & "     , 現商品上限金額"
         dbSQL = dbSQL & "     , ISNULL(現新料金体系ﾌﾗｸﾞ, 0)"
-        dbSQL = dbSQL & "     , ISNULL(現自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(現自社管理食材数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(現自社管理食材数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(現自社管理食材数上限金額, 0)"
-        dbSQL = dbSQL & "     , ISNULL(現関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(現関連付け商品数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(現関連付け商品数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(現関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "     , 新課金開始日"
@@ -752,10 +752,10 @@ On Error GoTo Err_Proc
         dbSQL = dbSQL & "     , 新商品下限金額"
         dbSQL = dbSQL & "     , 新商品上限金額"
         dbSQL = dbSQL & "     , ISNULL(新新料金体系ﾌﾗｸﾞ, 0)"
-        dbSQL = dbSQL & "     , ISNULL(新自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(新自社管理食材数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(新自社管理食材数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(新自社管理食材数上限金額, 0)"
-        dbSQL = dbSQL & "     , ISNULL(新関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(新関連付け商品数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(新関連付け商品数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(新関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "  FROM D_請求 "
@@ -782,10 +782,10 @@ On Error GoTo Err_Proc
         dbSQL = dbSQL & "     , D_請求個別.現商品下限金額"
         dbSQL = dbSQL & "     , D_請求個別.現商品上限金額"
         dbSQL = dbSQL & "     , ISNULL(D_請求個別.現新料金体系ﾌﾗｸﾞ, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数上限金額, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "     , D_請求個別.新課金開始日"
@@ -796,10 +796,10 @@ On Error GoTo Err_Proc
         dbSQL = dbSQL & "     , D_請求個別.新商品下限金額"
         dbSQL = dbSQL & "     , D_請求個別.新商品上限金額"
         dbSQL = dbSQL & "     , ISNULL(D_請求個別.新新料金体系ﾌﾗｸﾞ, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数上限金額, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "  FROM D_請求個別"
@@ -1002,10 +1002,10 @@ On Error GoTo Err_Proc
             If apMainKigyoKbn = 2 Then
                 '仕入先請求
                 apKakinInfo_intIsRyokinTaikei = apstrDSeikyuMainMst(P_CON_MST_NEW_RYOKIN_TAIKEI_NOW, 0)          '新料金体系ﾌﾗｸﾞ
-                apKakinInfo_lngJisha_Riyoryo = apstrDSeikyuMainMst(P_CON_MST_JISHA_RIYORYO_NOW, 0)               '自社管理食材数利用料
+                apKakinInfo_lngJisha_KoteiKingaku = apstrDSeikyuMainMst(P_CON_MST_JISHA_KOTEIKINGAKU_NOW, 0)               '自社管理食材数固定金額
                 apKakinInfo_lngJisha_Tanka = apstrDSeikyuMainMst(P_CON_MST_JISHA_KAKIN_NOW, 0)                   '自社管理食材数課金単価
                 apKakinInfo_lngJisha_LimitHight = apstrDSeikyuMainMst(P_CON_MST_JISHA_LIMIT_HIGH_NOW, 0)         '自社管理食材数上限金額
-                apKakinInfo_lngKanren_Riyoryo = apstrDSeikyuMainMst(P_CON_MST_KANREN_RIYORYO_NOW, 0)             '関連付け商品数利用料
+                apKakinInfo_lngKanren_KoteiKingaku = apstrDSeikyuMainMst(P_CON_MST_KANREN_KOTEIKINGAKU_NOW, 0)             '関連付け商品数固定金額
                 apKakinInfo_lngKanren_Tanka = apstrDSeikyuMainMst(P_CON_MST_KANREN_KAKIN_NOW, 0)                 '関連付け商品数課金単価
                 apKakinInfo_lngKanren_LimitHight = apstrDSeikyuMainMst(P_CON_MST_KANREN_LIMIT_HIGH_NOW, 0)       '関連付け商品数上限金額
             End If
@@ -1019,10 +1019,10 @@ On Error GoTo Err_Proc
             If apMainKigyoKbn = 2 Then 
                 '仕入先請求
                 apKakinInfo_intIsRyokinTaikei = apstrDSeikyuMainMst(P_CON_MST_NEW_RYOKIN_TAIKEI_NEW, 0)         '新料金体系ﾌﾗｸﾞ
-                apKakinInfo_lngJisha_Riyoryo = apstrDSeikyuMainMst(P_CON_MST_JISHA_RIYORYO_NEW, 0)              '自社管理食材数利用料
+                apKakinInfo_lngJisha_KoteiKingaku = apstrDSeikyuMainMst(P_CON_MST_JISHA_KOTEIKINGAKU_NEW, 0)              '自社管理食材数固定金額
                 apKakinInfo_lngJisha_Tanka = apstrDSeikyuMainMst(P_CON_MST_JISHA_KAKIN_NEW, 0)                  '自社管理食材数課金単価
                 apKakinInfo_lngJisha_LimitHight = apstrDSeikyuMainMst(P_CON_MST_JISHA_LIMIT_HIGH_NEW, 0)        '自社管理食材数上限金額
-                apKakinInfo_lngKanren_Riyoryo = apstrDSeikyuMainMst(P_CON_MST_KANREN_RIYORYO_NEW, 0)            '関連付け商品数利用料
+                apKakinInfo_lngKanren_KoteiKingaku = apstrDSeikyuMainMst(P_CON_MST_KANREN_KOTEIKINGAKU_NEW, 0)            '関連付け商品数固定金額
                 apKakinInfo_lngKanren_Tanka = apstrDSeikyuMainMst(P_CON_MST_KANREN_KAKIN_NEW, 0)                '関連付け商品数課金単価
                 apKakinInfo_lngKanren_LimitHight = apstrDSeikyuMainMst(P_CON_MST_KANREN_LIMIT_HIGH_NEW, 0)      '関連付け商品数上限金額
             End If
@@ -2154,10 +2154,10 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
         apKakinInfo_lngSafetyBase = pArray(30, pIdx)        '食の安心情報の基本料
         If apMainKigyoKbn = 2 And Not vIsExistLowKigyo Then
             apKakinInfo_intIsRyokinTaikei = pArray(33, pIdx)    '新料金体系ﾌﾗｸﾞ
-            apKakinInfo_lngJisha_Riyoryo = pArray(34, pIdx)     '自社管理食材数利用料
+            apKakinInfo_lngJisha_KoteiKingaku = pArray(34, pIdx)     '自社管理食材数固定金額
             apKakinInfo_lngJisha_Tanka = pArray(35, pIdx)       '自社管理食材数課金単価
             apKakinInfo_lngJisha_LimitHight = pArray(36, pIdx)  '自社管理食材数上限金額
-            apKakinInfo_lngKanren_Riyoryo = pArray(37, pIdx)     '関連付け商品数利用料
+            apKakinInfo_lngKanren_KoteiKingaku = pArray(37, pIdx)    '関連付け商品数固定金額
             apKakinInfo_lngKanren_Tanka = pArray(38, pIdx)      '関連付け商品数課金単価
             apKakinInfo_lngKanren_LimitHight = pArray(39, pIdx) '関連付け商品数上限金額
         End If
@@ -2178,10 +2178,10 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
         apKakinInfo_lngSafetyBase = pArray(31, pIdx)        '食の安心情報の基本料
         If apMainKigyoKbn = 2 And Not vIsExistLowKigyo Then
             apKakinInfo_intIsRyokinTaikei = pArray(40, pIdx)    '新料金体系ﾌﾗｸﾞ
-            apKakinInfo_lngJisha_Riyoryo = pArray(41, pIdx)     '自社管理食材数利用料
+            apKakinInfo_lngJisha_KoteiKingaku = pArray(41, pIdx)     '自社管理食材数固定金額
             apKakinInfo_lngJisha_Tanka = pArray(42, pIdx)       '自社管理食材数課金単価
             apKakinInfo_lngJisha_LimitHight = pArray(43, pIdx)  '自社管理食材数上限金額
-            apKakinInfo_lngKanren_Riyoryo = pArray(44, pIdx)     '関連付け商品数利用料
+            apKakinInfo_lngKanren_KoteiKingaku = pArray(44, pIdx)    '関連付け商品数固定金額
             apKakinInfo_lngKanren_Tanka = pArray(45, pIdx)      '関連付け商品数課金単価
             apKakinInfo_lngKanren_LimitHight = pArray(46, pIdx) '関連付け商品数上限金額
         End If
@@ -2213,10 +2213,10 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
             Call asPutLog("asSetKakinData", "　　上限金額       :" & apKakinInfo_lngLimitHight_Aspit)
         Case G_CON_KAKIN_KBN_SAFETY_GOODS
             If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo Then
-                Call asPutLog("asSetKakinData", "　　自社管理食材数利用料:" & apKakinInfo_lngJisha_Riyoryo)
+                Call asPutLog("asSetKakinData", "　　自社管理食材数固定金額:" & apKakinInfo_lngJisha_KoteiKingaku)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数課金単価:" & apKakinInfo_lngJisha_Tanka)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数上限金額:" & apKakinInfo_lngJisha_LimitHight)
-                Call asPutLog("asSetKakinData", "　　関連付け商品数利用料:" & apKakinInfo_lngKanren_Riyoryo)
+                Call asPutLog("asSetKakinData", "　　関連付け商品数固定金額:" & apKakinInfo_lngKanren_KoteiKingaku)
                 Call asPutLog("asSetKakinData", "　　関連付け商品数課金単価:" & apKakinInfo_lngKanren_Tanka)
                 Call asPutLog("asSetKakinData", "　　関連付け商品数上限金額:" & apKakinInfo_lngKanren_LimitHight)
             Else
@@ -2235,10 +2235,10 @@ Private Sub asSetKakinData(ByRef pArray() As String, ByVal pIdx As Integer, Opti
             Call asPutLog("asSetKakinData", "　　下限金額       :" & apKakinInfo_lngLimitLow_Aspit)
             Call asPutLog("asSetKakinData", "　　上限金額       :" & apKakinInfo_lngLimitHight_Aspit)
             If apKakinInfo_intIsRyokinTaikei And Not vIsExistLowKigyo Then
-                Call asPutLog("asSetKakinData", "　　自社管理食材数利用料:" & apKakinInfo_lngJisha_Riyoryo)
+                Call asPutLog("asSetKakinData", "　　自社管理食材数固定金額:" & apKakinInfo_lngJisha_KoteiKingaku)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数課金単価:" & apKakinInfo_lngJisha_Tanka)
                 Call asPutLog("asSetKakinData", "　　自社管理食材数上限金額:" & apKakinInfo_lngJisha_LimitHight)
-                Call asPutLog("asSetKakinData", "　　関連付け商品数利用料:" & apKakinInfo_lngKanren_Riyoryo)
+                Call asPutLog("asSetKakinData", "　　関連付け商品数固定金額:" & apKakinInfo_lngKanren_KoteiKingaku)
                 Call asPutLog("asSetKakinData", "　　関連付け商品数課金単価:" & apKakinInfo_lngKanren_Tanka)
                 Call asPutLog("asSetKakinData", "　　関連付け商品数上限金額:" & apKakinInfo_lngKanren_LimitHight)
             Else
@@ -2459,31 +2459,42 @@ On Error GoTo Err_Proc
             If apKakinInfo_intIsRyokinTaikei Then
                 Select Case vintShohinKbn
                     Case G_CON_SHOHIN_KBN_JISHA
-                        '自社管理食材数取得 
-                        xintResult = afGetJishaGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) , aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
-                        Select Case xintResult
-                            Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
-                                '★ 正常終了で処理を抜ける ★
-                                afGetJisseki = True
-                                apKakinInfo_intKakinKbn = xintEscape
-                                Exit Function
-                            Case SQL_NG         '【ｴﾗｰ】
-                                Call asPutLog("afGetJisseki", "自社管理食材数取得処理失敗")
-                                Exit Function
-                        End Select
+                        If apKakinInfo_lngJisha_Tanka = 0 And apKakinInfo_lngJisha_LimitHight = 0 Then
+                            '自社管理食材数固定金額の場合
+                            xMeisaiNum = 0
+                        Else
+                            '自社管理食材数取得 
+                            xintResult = afGetJishaGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx), aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
+                            Select Case xintResult
+                                Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
+                                    '★ 正常終了で処理を抜ける ★
+                                    afGetJisseki = True
+                                    apKakinInfo_intKakinKbn = xintEscape
+                                    Exit Function
+                                Case SQL_NG         '【ｴﾗｰ】
+                                    Call asPutLog("afGetJisseki", "自社管理食材数取得処理失敗")
+                                    Exit Function
+                            End Select
+                        End If
+                        
                     Case G_CON_SHOHIN_KBN_KANREN
-                        '関連付け商品数取得
-                        xintResult = afGetKanrenGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx) , aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
-                        Select Case xintResult
-                            Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
-                                '★ 正常終了で処理を抜ける ★
-                                afGetJisseki = True
-                                apKakinInfo_intKakinKbn = xintEscape
-                                Exit Function
-                            Case SQL_NG         '【ｴﾗｰ】
-                                Call asPutLog("afGetJisseki", "関連付け商品数取得処理失敗")
-                                Exit Function
-                        End Select
+                        If apKakinInfo_lngKanren_Tanka = 0 And apKakinInfo_lngKanren_LimitHight = 0 Then
+                            '関連付け商品数固定金額の場合
+                            xMeisaiNum = 0
+                        Else
+                            '関連付け商品数取得
+                            xintResult = afGetKanrenGoodsNum(apstrSubLoopData(P_CON_SUB_KIGYO_CD, aplngSubLoopIdx), aptypeSeikyuInfo.strSimeTo, xMeisaiNum)
+                            Select Case xintResult
+                                Case SQL_DATA_NONE  '【ﾃﾞｰﾀなし】
+                                    '★ 正常終了で処理を抜ける ★
+                                    afGetJisseki = True
+                                    apKakinInfo_intKakinKbn = xintEscape
+                                    Exit Function
+                                Case SQL_NG         '【ｴﾗｰ】
+                                    Call asPutLog("afGetJisseki", "関連付け商品数取得処理失敗")
+                                    Exit Function
+                            End Select
+                        End If
                 End Select
             Else
                 xintResult = afGetGoodsNum(apMainKigyoKbn _
@@ -2573,9 +2584,19 @@ On Error GoTo Err_Proc
                         If apKakinInfo_intIsRyokinTaikei Then
                             Select Case vintShohinKbn
                                 Case G_CON_SHOHIN_KBN_JISHA
-                                    apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_JISHA_SAFETY
+                                    If apKakinInfo_lngJisha_Tanka = 0 And apKakinInfo_lngJisha_LimitHight = 0 Then
+                                        '自社管理食材数固定金額の場合
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_JISHA_KOTEIKINGAKU_SAFETY
+                                    Else
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_JISHA_SAFETY
+                                    End If
                                 Case G_CON_SHOHIN_KBN_KANREN
-                                    apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_KANREN_SAFETY
+                                    If apKakinInfo_lngKanren_Tanka = 0 And apKakinInfo_lngKanren_LimitHight = 0 Then
+                                        '関連付け商品数固定金額の場合
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_KANREN_KOTEIKINGAKU_SAFETY
+                                    Else
+                                        apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_KANREN_SAFETY
+                                    End If
                                     '関連付け商品数の請求対象期間：表示しない
                                     apMeisai_strSeikyuKikan_From = ""
                                     apMeisai_strSeikyuKikan_To = ""
@@ -2691,16 +2712,16 @@ afCreateMeisai = False
                 '自社管理食材数・関連付け商品数の請求金額
                 If vintShohinKbn = G_CON_SHOHIN_KBN_JISHA Then
                     If apKakinInfo_lngJisha_Tanka = 0 And apKakinInfo_lngJisha_LimitHight = 0 Then
-                        '課金単価・上限金額が0の場合、自社管理食材数利用料を設定
-                        xlngMoneySeikyu = apKakinInfo_lngJisha_Riyoryo
+                        '課金単価・上限金額が0の場合、自社管理食材数固定金額を設定
+                        xlngMoneySeikyu = apKakinInfo_lngJisha_KoteiKingaku
                     Else
                         '自社管理食材数 * 自社管理食材数課金単価
                         xlngMoneySeikyu = Round2((plngMoneyMeisai * apKakinInfo_lngJisha_Tanka), 0)
                     End If
                 ElseIf vintShohinKbn = G_CON_SHOHIN_KBN_KANREN Then
                     If apKakinInfo_lngKanren_Tanka = 0 And apKakinInfo_lngKanren_LimitHight = 0 Then
-                        '課金単価・上限金額が0の場合、関連付け商品数数利用料を設定
-                        xlngMoneySeikyu = apKakinInfo_lngKanren_Riyoryo
+                        '課金単価・上限金額が0の場合、関連付け商品数数固定金額を設定
+                        xlngMoneySeikyu = apKakinInfo_lngKanren_KoteiKingaku
                     Else
                         '関連付け商品数 * 関連付け商品数課金単価
                         xlngMoneySeikyu = Round2((plngMoneyMeisai * apKakinInfo_lngKanren_Tanka), 0)
@@ -4708,17 +4729,17 @@ Private Sub asCreateSQL()
         dbSQL = dbSQL & "     , IsNull(D_請求.新商品固定金額, 0)"
         dbSQL = dbSQL & "     , 0 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現新料金体系ﾌﾗｸﾞ, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数上限金額, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新新料金体系ﾌﾗｸﾞ, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数上限金額, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "  FROM D_請求 "
@@ -4785,17 +4806,17 @@ Private Sub asCreateSQL()
         dbSQL = dbSQL & "     , IsNull(D_請求.新商品固定金額, 0)"
         dbSQL = dbSQL & "     , 0 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現新料金体系ﾌﾗｸﾞ, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数上限金額, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新新料金体系ﾌﾗｸﾞ, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数上限金額, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "  FROM D_請求"
@@ -4862,17 +4883,17 @@ Private Sub asCreateSQL()
         dbSQL = dbSQL & "     , IsNull(D_請求.新商品固定金額, 0)"
         dbSQL = dbSQL & "     , 0 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現新料金体系ﾌﾗｸﾞ, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現自社管理食材数上限金額, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.現関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新新料金体系ﾌﾗｸﾞ, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新自社管理食材数上限金額, 0)"
-        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数利用料, 0)"
+        dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数固定金額, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数課金単価, 0)"
         dbSQL = dbSQL & "     , ISNULL(D_請求.新関連付け商品数上限金額, 0)"
         dbSQL = dbSQL & "  FROM D_請求 "
@@ -4939,17 +4960,17 @@ Private Sub asCreateSQL()
     dbSQL = dbSQL & "     , IsNull(D_請求個別.新商品固定金額, 0)"
     dbSQL = dbSQL & "     , 0 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.現新料金体系ﾌﾗｸﾞ, 0)"
-    dbSQL = dbSQL & "     , IsNull(D_請求個別.現自社管理食材数利用料, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.現自社管理食材数固定金額, 0)"
     dbSQL = dbSQL & "     , IsNull(D_請求個別.現自社管理食材数課金単価, 0)"
     dbSQL = dbSQL & "     , IsNull(D_請求個別.現自社管理食材数上限金額, 0)"
-    dbSQL = dbSQL & "     , IsNull(D_請求個別.現関連付け商品数利用料, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.現関連付け商品数固定金額, 0)"
     dbSQL = dbSQL & "     , IsNull(D_請求個別.現関連付け商品数課金単価, 0)"
     dbSQL = dbSQL & "     , IsNull(D_請求個別.現関連付け商品数上限金額, 0)"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.新新料金体系ﾌﾗｸﾞ, 0)"
-    dbSQL = dbSQL & "     , IsNull(D_請求個別.新自社管理食材数利用料, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.新自社管理食材数固定金額, 0)"
     dbSQL = dbSQL & "     , IsNull(D_請求個別.新自社管理食材数課金単価, 0)"
     dbSQL = dbSQL & "     , IsNull(D_請求個別.新自社管理食材数上限金額, 0)"
-    dbSQL = dbSQL & "     , IsNull(D_請求個別.新関連付け商品数利用料, 0)"
+    dbSQL = dbSQL & "     , IsNull(D_請求個別.新関連付け商品数固定金額, 0)"
     dbSQL = dbSQL & "     , IsNull(D_請求個別.新関連付け商品数課金単価, 0)"
     dbSQL = dbSQL & "     , IsNull(D_請求個別.新関連付け商品数上限金額, 0)"
     dbSQL = dbSQL & "  FROM D_請求個別"
@@ -5034,17 +5055,17 @@ Private Sub asCreateSQL()
     dbSQL = dbSQL & "     , IsNull(D_請求個別.新商品固定金額, 0)"
     dbSQL = dbSQL & "     , 0 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.現新料金体系ﾌﾗｸﾞ, 0)"
-    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数利用料, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数固定金額, 0)"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数課金単価, 0)"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.現自社管理食材数上限金額, 0)"
-    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数利用料, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数固定金額, 0)"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数課金単価, 0)"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.現関連付け商品数上限金額, 0)"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.新新料金体系ﾌﾗｸﾞ, 0)"
-    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数利用料, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数固定金額, 0)"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数課金単価, 0)"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.新自社管理食材数上限金額, 0)"
-    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数利用料, 0)"
+    dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数固定金額, 0)"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数課金単価, 0)"
     dbSQL = dbSQL & "     , ISNULL(D_請求個別.新関連付け商品数上限金額, 0)"
     dbSQL = dbSQL & "  FROM D_請求個別"
@@ -5146,17 +5167,17 @@ On Error GoTo Err_Proc
     xSql = xSql & "     , IsNull(D_請求.新商品固定金額, 0)"
     xSql = xSql & "     , 1 AS 下位ﾒｰｶｰﾌﾗｸﾞ"
     xSql = xSql & "     , 0 AS 現新料金体系ﾌﾗｸﾞ"
-    xSql = xSql & "     , 0 AS 現自社管理食材数利用料"
+    xSql = xSql & "     , 0 AS 現自社管理食材数固定金額"
     xSql = xSql & "     , 0 AS 現自社管理食材数課金単価"
     xSql = xSql & "     , 0 AS 現自社管理食材数上限金額"
-    xSql = xSql & "     , 0 AS 現関連付け商品数利用料"
+    xSql = xSql & "     , 0 AS 現関連付け商品数固定金額"
     xSql = xSql & "     , 0 AS 現関連付け商品数課金単価"
     xSql = xSql & "     , 0 AS 現関連付け商品数上限金額"
     xSql = xSql & "     , 0 AS 新新料金体系ﾌﾗｸﾞ"
-    xSql = xSql & "     , 0 AS 新自社管理食材数利用料"
+    xSql = xSql & "     , 0 AS 新自社管理食材数固定金額"
     xSql = xSql & "     , 0 AS 新自社管理食材数課金単価"
     xSql = xSql & "     , 0 AS 新自社管理食材数上限金額"
-    xSql = xSql & "     , 0 AS 新関連付け商品数利用料"
+    xSql = xSql & "     , 0 AS 新関連付け商品数固定金額"
     xSql = xSql & "     , 0 AS 新関連付け商品数課金単価"
     xSql = xSql & "     , 0 AS 新関連付け商品数上限金額"
     xSql = xSql & "  FROM D_請求"
