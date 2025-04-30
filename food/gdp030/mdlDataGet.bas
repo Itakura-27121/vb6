@@ -849,6 +849,7 @@ Public Function afGetJishaGoodsNum(ByVal vstrKigyoCd As String _
 '*  戻り値　　: SQL_SUCCESS:成功、SQL_DATA_NONE:ﾃﾞｰﾀなし、SQL_NG:失敗
 '*  備考　　　:
 '*  更新履歴　: Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
+'*           : Rev 25.4.30  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
 '************************************************************************
     Dim xSql       As String
     Dim xstrData() As String
@@ -920,6 +921,7 @@ Public Function afGetKanrenGoodsNum(ByVal vstrKigyoCd As String _
 '*  戻り値　　: SQL_SUCCESS:成功、SQL_DATA_NONE:ﾃﾞｰﾀなし、SQL_NG:失敗
 '*  備考　　　:
 '*  更新履歴　: Rev 25.1.20  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
+'*           : Rev 25.4.30  V2A9-983 (食の安心リニューアル関連)ASPITからの請求における利用料計算機能追加 (s-1296) by 伊藤
 '************************************************************************
     Dim xSql       As String
     Dim xstrData() As String
