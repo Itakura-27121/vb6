@@ -705,10 +705,8 @@ On Error GoTo Error_Proc:
 
 On Error Resume Next
             
-            'WT登録ユーザーとWT→DB登録ユーザーを比べる
-            If xTempData(7, xIdx) <> agPosExeID Then
-                Call csPutLog("afWkToDB", "【ﾕｰｻﾞIDが異なるﾃﾞｰﾀ】企業CD:" & xTempData(3, xIdx) & ",店舗CD:" & xTempData(1, xIdx) & ",売上日:" & xTempData(2, xIdx) & "ﾕｰｻﾞID=" & xTempData(7, xIdx), agPosExeID, CInt(agLogFlg))
-            End If
+            'ﾕｰｻﾞIDのログ出力
+            Call csPutLog("afWkToDB", "企業CD:" & xTempData(3, xIdx) & ",店舗CD:" & xTempData(1, xIdx) & ",売上日:" & xTempData(2, xIdx) & "ﾕｰｻﾞID=" & xTempData(7, xIdx), agPosExeID, CInt(agLogFlg))
 
             adoConn.BeginTrans      'ﾄﾗﾝｻﾞｸｼｮﾝ
             
