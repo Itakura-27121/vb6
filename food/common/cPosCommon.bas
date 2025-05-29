@@ -440,11 +440,14 @@ On Error GoTo Error_Proc:
 
     xReTryCnt = 0   '‰Šú‰»
     
+    xSql = "SELECT UNION_WT.Šé‹ÆCD, UNION_WT.“X•ÜCD, UNION_WT.”„ã“ú, UNION_WT.Šé‹Æ—ªÌ, UNION_WT.“X•Ü–¼Ì, UNION_WT.ˆ—Œ‹‰Ê, UNION_WT.ÒÆ­°Ý’è‹æ•ª ,MAX(UNION_WT.Õ°»ÞID) "
+    xSql = xSql & "FROM ( "
+    
     'gap770(CXD)‚Ìê‡‚ÍAˆ—‘ÎÛ“X•Ü‚ÌŽæ“¾•û–@‚ªˆÙ‚È‚é
     If pKbn = "gap770" Then
         
         'gap770‚Ìê‡‚ÍAWA(K)_POS“ú•Ê”„ãF‚Ì‚Ý‚ðŽQÆ‚µAM_¼½ÃÑ˜AŒgŠé‹Æ•ÏŠ·‚ÆJOIN
-        xSql = "SELECT WA_POS“ú•Ê”„ãF.Šé‹ÆCD,WA_POS“ú•Ê”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï',M_¼½ÃÑ˜AŒgŠé‹Æ•ÏŠ·.»°ÊÞ—DæÌ×¸Þ AS ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê”„ãF.Õ°»ÞID "
+        xSql = xSql & "SELECT WA_POS“ú•Ê”„ãF.Šé‹ÆCD,WA_POS“ú•Ê”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï' AS ˆ—Œ‹‰Ê,M_¼½ÃÑ˜AŒgŠé‹Æ•ÏŠ·.»°ÊÞ—DæÌ×¸Þ AS ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê”„ãF.Õ°»ÞID "
         xSql = xSql & "FROM WA_POS“ú•Ê”„ãF "
         xSql = xSql & "INNER JOIN M_Šé‹Æ "
         xSql = xSql & "   ON WA_POS“ú•Ê”„ãF.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
@@ -457,7 +460,7 @@ On Error GoTo Error_Proc:
         xSql = xSql & "WHERE WA_POS“ú•Ê”„ãF.Õ°»ÞID = '" & pKbn & "' "
         
         xSql = xSql & "UNION "
-        xSql = xSql & "SELECT WAK_POS“ú•Ê”„ãF.Šé‹ÆCD,WAK_POS“ú•Ê”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'•Û—¯',M_¼½ÃÑ˜AŒgŠé‹Æ•ÏŠ·.»°ÊÞ—DæÌ×¸Þ AS ÒÆ­°Ý’è‹æ•ª ,WAK_POS“ú•Ê”„ãF.Õ°»ÞID "
+        xSql = xSql & "SELECT WAK_POS“ú•Ê”„ãF.Šé‹ÆCD,WAK_POS“ú•Ê”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'•Û—¯' AS ˆ—Œ‹‰Ê,M_¼½ÃÑ˜AŒgŠé‹Æ•ÏŠ·.»°ÊÞ—DæÌ×¸Þ AS ÒÆ­°Ý’è‹æ•ª ,WAK_POS“ú•Ê”„ãF.Õ°»ÞID "
         xSql = xSql & "FROM WAK_POS“ú•Ê”„ãF "
         xSql = xSql & "INNER JOIN M_Šé‹Æ "
         xSql = xSql & "   ON WAK_POS“ú•Ê”„ãF.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
@@ -471,7 +474,7 @@ On Error GoTo Error_Proc:
     Else
     
 '“ú•Ê”„ã
-        xSql = "SELECT WA_POS“ú•Ê”„ãF.Šé‹ÆCD,WA_POS“ú•Ê”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï',ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê”„ãF.Õ°»ÞID "
+        xSql = xSql & "SELECT WA_POS“ú•Ê”„ãF.Šé‹ÆCD,WA_POS“ú•Ê”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê”„ãF.Õ°»ÞID "
         xSql = xSql & "FROM WA_POS“ú•Ê”„ãF LEFT JOIN M_Šé‹Æ "
         xSql = xSql & "  ON WA_POS“ú•Ê”„ãF.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "LEFT JOIN M_Šé‹ÆC³ "
@@ -486,7 +489,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & "   AND LEFT(WA_POS“ú•Ê”„ãF.Õ°»ÞID,3) <> 'TAP' "
         End If
         xSql = xSql & "UNION "
-        xSql = xSql & "SELECT WAK_POS“ú•Ê”„ãF.Šé‹ÆCD,WAK_POS“ú•Ê”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'•Û—¯',ÒÆ­°Ý’è‹æ•ª ,WAK_POS“ú•Ê”„ãF.Õ°»ÞID "
+        xSql = xSql & "SELECT WAK_POS“ú•Ê”„ãF.Šé‹ÆCD,WAK_POS“ú•Ê”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'•Û—¯' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WAK_POS“ú•Ê”„ãF.Õ°»ÞID "
         xSql = xSql & "FROM WAK_POS“ú•Ê”„ãF LEFT JOIN M_Šé‹Æ "
         xSql = xSql & "  ON WAK_POS“ú•Ê”„ãF.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "LEFT JOIN M_Šé‹ÆC³ "
@@ -503,7 +506,7 @@ On Error GoTo Error_Proc:
         
 '“ú•ÊÒÆ­°
         xSql = xSql & "UNION "
-        xSql = xSql & "SELECT WA_POS“ú•ÊÒÆ­°F.Šé‹ÆCD,WA_POS“ú•ÊÒÆ­°F.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï',ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊÒÆ­°F.Õ°»ÞID "
+        xSql = xSql & "SELECT WA_POS“ú•ÊÒÆ­°F.Šé‹ÆCD,WA_POS“ú•ÊÒÆ­°F.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊÒÆ­°F.Õ°»ÞID "
         xSql = xSql & "FROM WA_POS“ú•ÊÒÆ­°F LEFT JOIN M_Šé‹Æ "
         xSql = xSql & "  ON WA_POS“ú•ÊÒÆ­°F.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "LEFT JOIN M_Šé‹ÆC³ "
@@ -520,7 +523,7 @@ On Error GoTo Error_Proc:
         
 '“ú•ÊŽžŠÔ”„ã
         xSql = xSql & "UNION "
-        xSql = xSql & "SELECT WA_POS“ú•ÊŽžŠÔ”„ãF.Šé‹ÆCD,WA_POS“ú•ÊŽžŠÔ”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï',ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊŽžŠÔ”„ãF.Õ°»ÞID "
+        xSql = xSql & "SELECT WA_POS“ú•ÊŽžŠÔ”„ãF.Šé‹ÆCD,WA_POS“ú•ÊŽžŠÔ”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊŽžŠÔ”„ãF.Õ°»ÞID "
         xSql = xSql & "FROM WA_POS“ú•ÊŽžŠÔ”„ãF LEFT JOIN M_Šé‹Æ "
         xSql = xSql & "  ON WA_POS“ú•ÊŽžŠÔ”„ãF.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "LEFT JOIN M_Šé‹ÆC³ "
@@ -537,7 +540,7 @@ On Error GoTo Error_Proc:
         
 '“ú•ÊŽžŠÔ•ÊÒÆ­°
         xSql = xSql & "UNION "
-        xSql = xSql & "SELECT WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F.Šé‹ÆCD,WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï',ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F.Õ°»ÞID "
+        xSql = xSql & "SELECT WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F.Šé‹ÆCD,WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F.Õ°»ÞID "
         xSql = xSql & "FROM WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F LEFT JOIN M_Šé‹Æ "
         xSql = xSql & "  ON WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "LEFT JOIN M_Šé‹ÆC³ "
@@ -554,7 +557,7 @@ On Error GoTo Error_Proc:
 
 '“ú•Ê‹q‘w ¨ ’Ç‰Á
         xSql = xSql & "UNION "
-        xSql = xSql & "SELECT WA_POS“ú•Ê‹q‘wF.Šé‹ÆCD,WA_POS“ú•Ê‹q‘wF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï',ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê‹q‘wF.Õ°»ÞID "
+        xSql = xSql & "SELECT WA_POS“ú•Ê‹q‘wF.Šé‹ÆCD,WA_POS“ú•Ê‹q‘wF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê‹q‘wF.Õ°»ÞID "
         xSql = xSql & "FROM WA_POS“ú•Ê‹q‘wF LEFT JOIN M_Šé‹Æ "
         xSql = xSql & "  ON WA_POS“ú•Ê‹q‘wF.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "LEFT JOIN M_Šé‹ÆC³ "
@@ -571,7 +574,7 @@ On Error GoTo Error_Proc:
 
 '“ú•ÊŽžŠÔ•Ê‹q‘w ¨ ’Ç‰Á
         xSql = xSql & "UNION "
-        xSql = xSql & "SELECT WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF.Šé‹ÆCD,WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï',ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF.Õ°»ÞID "
+        xSql = xSql & "SELECT WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF.Šé‹ÆCD,WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF.Õ°»ÞID "
         xSql = xSql & "FROM WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF LEFT JOIN M_Šé‹Æ "
         xSql = xSql & "  ON WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "LEFT JOIN M_Šé‹ÆC³ "
@@ -588,7 +591,7 @@ On Error GoTo Error_Proc:
 
 '“ú•ÊAG”„ã ¨ ’Ç‰Á
         xSql = xSql & "UNION "
-        xSql = xSql & "SELECT WA_POS“ú•ÊAG”„ãF.Šé‹ÆCD,WA_POS“ú•ÊAG”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï',ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊAG”„ãF.Õ°»ÞID "
+        xSql = xSql & "SELECT WA_POS“ú•ÊAG”„ãF.Šé‹ÆCD,WA_POS“ú•ÊAG”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊAG”„ãF.Õ°»ÞID "
         xSql = xSql & "FROM WA_POS“ú•ÊAG”„ãF LEFT JOIN M_Šé‹Æ "
         xSql = xSql & "  ON WA_POS“ú•ÊAG”„ãF.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "LEFT JOIN M_Šé‹ÆC³ "
@@ -605,7 +608,7 @@ On Error GoTo Error_Proc:
         
 'Žx•¥–¾×
         xSql = xSql & "UNION "
-        xSql = xSql & "SELECT WA_POS“ú•Ê”„ãŽx•¥–¾×F.Šé‹ÆCD,WA_POS“ú•Ê”„ãŽx•¥–¾×F.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï',ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê”„ãŽx•¥–¾×F.Õ°»ÞID "
+        xSql = xSql & "SELECT WA_POS“ú•Ê”„ãŽx•¥–¾×F.Šé‹ÆCD,WA_POS“ú•Ê”„ãŽx•¥–¾×F.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê”„ãŽx•¥–¾×F.Õ°»ÞID "
         xSql = xSql & "FROM WA_POS“ú•Ê”„ãŽx•¥–¾×F LEFT JOIN M_Šé‹Æ "
         xSql = xSql & "  ON WA_POS“ú•Ê”„ãŽx•¥–¾×F.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "LEFT JOIN M_Šé‹ÆC³ "
@@ -622,7 +625,7 @@ On Error GoTo Error_Proc:
         
 '’lˆø–¾×
         xSql = xSql & "UNION "
-        xSql = xSql & "SELECT WA_POS“ú•Ê’lˆø–¾×F.Šé‹ÆCD,WA_POS“ú•Ê’lˆø–¾×F.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï',ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê’lˆø–¾×F.Õ°»ÞID "
+        xSql = xSql & "SELECT WA_POS“ú•Ê’lˆø–¾×F.Šé‹ÆCD,WA_POS“ú•Ê’lˆø–¾×F.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê’lˆø–¾×F.Õ°»ÞID "
         xSql = xSql & "FROM WA_POS“ú•Ê’lˆø–¾×F LEFT JOIN M_Šé‹Æ "
         xSql = xSql & "  ON WA_POS“ú•Ê’lˆø–¾×F.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "LEFT JOIN M_Šé‹ÆC³ "
@@ -639,7 +642,7 @@ On Error GoTo Error_Proc:
                 
 'Á¹¯Ä
         xSql = xSql & "UNION "
-        xSql = xSql & "SELECT WA_POS“ú•ÊÁ¹¯Ä”„ãF.Šé‹ÆCD,WA_POS“ú•ÊÁ¹¯Ä”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï',ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊÁ¹¯Ä”„ãF.Õ°»ÞID "
+        xSql = xSql & "SELECT WA_POS“ú•ÊÁ¹¯Ä”„ãF.Šé‹ÆCD,WA_POS“ú•ÊÁ¹¯Ä”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'Ï' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•ÊÁ¹¯Ä”„ãF.Õ°»ÞID "
         xSql = xSql & "FROM WA_POS“ú•ÊÁ¹¯Ä”„ãF LEFT JOIN M_Šé‹Æ "
         xSql = xSql & "  ON WA_POS“ú•ÊÁ¹¯Ä”„ãF.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "LEFT JOIN M_Šé‹ÆC³ "
@@ -656,7 +659,7 @@ On Error GoTo Error_Proc:
 '' add-sta 2008/10/30
 '“ú•Ê”„ãŽx•¥–¾×F2
         xSql = xSql & " union "
-        xSql = xSql & " select WA_POS“ú•Ê”„ãŽx•¥–¾×F2.Šé‹ÆCD, WA_POS“ú•Ê”„ãŽx•¥–¾×F2.“X•ÜCD, WA_POS“ú•Ê”„ãŽx•¥–¾×F2.”„ã“ú, Šé‹Æ—ªÌ, “X•Ü–¼Ì, 'Ï', ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê”„ãŽx•¥–¾×F2.Õ°»ÞID "
+        xSql = xSql & " select WA_POS“ú•Ê”„ãŽx•¥–¾×F2.Šé‹ÆCD, WA_POS“ú•Ê”„ãŽx•¥–¾×F2.“X•ÜCD, WA_POS“ú•Ê”„ãŽx•¥–¾×F2.”„ã“ú, Šé‹Æ—ªÌ, “X•Ü–¼Ì, 'Ï' AS ˆ—Œ‹‰Ê, ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê”„ãŽx•¥–¾×F2.Õ°»ÞID "
         xSql = xSql & " from WA_POS“ú•Ê”„ãŽx•¥–¾×F2 left join M_Šé‹Æ "
         xSql = xSql & "   on WA_POS“ú•Ê”„ãŽx•¥–¾×F2.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & " left join M_Šé‹ÆC³ "
@@ -672,7 +675,7 @@ On Error GoTo Error_Proc:
         End If
 '“ú•Ê’lˆø–¾×F2
         xSql = xSql & " union "
-        xSql = xSql & "select WA_POS“ú•Ê’lˆø–¾×F2.Šé‹ÆCD, WA_POS“ú•Ê’lˆø–¾×F2.“X•ÜCD, WA_POS“ú•Ê’lˆø–¾×F2.”„ã“ú, Šé‹Æ—ªÌ, “X•Ü–¼Ì, 'Ï', ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê’lˆø–¾×F2.Õ°»ÞID "
+        xSql = xSql & "select WA_POS“ú•Ê’lˆø–¾×F2.Šé‹ÆCD, WA_POS“ú•Ê’lˆø–¾×F2.“X•ÜCD, WA_POS“ú•Ê’lˆø–¾×F2.”„ã“ú, Šé‹Æ—ªÌ, “X•Ü–¼Ì, 'Ï' AS ˆ—Œ‹‰Ê, ÒÆ­°Ý’è‹æ•ª ,WA_POS“ú•Ê’lˆø–¾×F2.Õ°»ÞID "
         xSql = xSql & "from WA_POS“ú•Ê’lˆø–¾×F2 left join M_Šé‹Æ "
         xSql = xSql & "  on WA_POS“ú•Ê’lˆø–¾×F2.Šé‹ÆCD = M_Šé‹Æ.Šé‹ÆCD "
         xSql = xSql & "left join M_Šé‹ÆC³ "
@@ -690,7 +693,10 @@ On Error GoTo Error_Proc:
     
     End If
         
-    xSql = xSql & "ORDER BY 1,2,”„ã“ú "
+    xSql = xSql & ") AS UNION_WT "
+    xSql = xSql & "GROUP BY UNION_WT.Šé‹ÆCD, UNION_WT.“X•ÜCD, UNION_WT.”„ã“ú, UNION_WT.Šé‹Æ—ªÌ, UNION_WT.“X•Ü–¼Ì, UNION_WT.ˆ—Œ‹‰Ê, UNION_WT.ÒÆ­°Ý’è‹æ•ª "
+    
+    xSql = xSql & "ORDER BY 1,2,UNION_WT.”„ã“ú "
     xResult = cDaoSel2Mem(xSql, xTempData())      'ÃÞ°ÀŽæ“¾i–ß‚è’l¾¯Äj
     Select Case xResult
     Case SQL_SUCCESS
@@ -701,7 +707,7 @@ On Error Resume Next
             
             'WT“o˜^ƒ†[ƒU[‚ÆWT¨DB“o˜^ƒ†[ƒU[‚ð”ä‚×‚é
             If xTempData(7, xIdx) <> agPosExeID Then
-                Call csPutLog("afWkToDB", "yÕ°»ÞID‚ªˆÙ‚È‚éÃÞ°ÀzŠé‹ÆCD:" & xTempData(3, xIdx) & ",“X•ÜCD:" & xTempData(1, xIdx) & ",”„ã“ú:" & xTempData(2, xIdx) & "Õ°»ÞID=" & xTempData(7, xIdx), "Err_" & agPosExeID)
+                Call csPutLog("afWkToDB", "yÕ°»ÞID‚ªˆÙ‚È‚éÃÞ°ÀzŠé‹ÆCD:" & xTempData(3, xIdx) & ",“X•ÜCD:" & xTempData(1, xIdx) & ",”„ã“ú:" & xTempData(2, xIdx) & "Õ°»ÞID=" & xTempData(7, xIdx), agPosExeID, CInt(agLogFlg))
             End If
 
             adoConn.BeginTrans      'Ä×Ý»Þ¸¼®Ý
