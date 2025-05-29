@@ -696,7 +696,7 @@ On Error GoTo Error_Proc:
     xSql = xSql & ") AS UNION_WT "
     xSql = xSql & "GROUP BY UNION_WT.Šé‹ÆCD, UNION_WT.“X•ÜCD, UNION_WT.”„ã“ú, UNION_WT.Šé‹Æ—ªÌ, UNION_WT.“X•Ü–¼Ì, UNION_WT.ˆ—Œ‹‰Ê, UNION_WT.ÒÆ­°Ý’è‹æ•ª "
     
-    xSql = xSql & "ORDER BY 1,2,UNION_WT.”„ã“ú "
+    xSql = xSql & "ORDER BY 1,2,3 "
     xResult = cDaoSel2Mem(xSql, xTempData())      'ÃÞ°ÀŽæ“¾i–ß‚è’l¾¯Äj
     Select Case xResult
     Case SQL_SUCCESS
