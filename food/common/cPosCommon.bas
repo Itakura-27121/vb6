@@ -486,7 +486,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS“ú•Ê”„ãF.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS“ú•Ê”„ãF.Õ°»ÞID,3) <> 'GAP' "
-            xSql = xSql & "   AND LEFT(WA_POS“ú•Ê”„ãF.Õ°»ÞID,3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•Ê”„ãF.Õ°»ÞID <> 'TAP620' "
         End If
         xSql = xSql & "UNION "
         xSql = xSql & "SELECT WAK_POS“ú•Ê”„ãF.Šé‹ÆCD,WAK_POS“ú•Ê”„ãF.“X•ÜCD,”„ã“ú,Šé‹Æ—ªÌ,“X•Ü–¼Ì,'•Û—¯' AS ˆ—Œ‹‰Ê,ÒÆ­°Ý’è‹æ•ª ,WAK_POS“ú•Ê”„ãF.Õ°»ÞID "
@@ -501,7 +501,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WAK_POS“ú•Ê”„ãF.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WAK_POS“ú•Ê”„ãF.Õ°»ÞID,3) <> 'GAP' "
-            xSql = xSql & "   AND LEFT(WAK_POS“ú•Ê”„ãF.Õ°»ÞID,3) <> 'TAP620' "
+            xSql = xSql & "   AND WAK_POS“ú•Ê”„ãF.Õ°»ÞID <> 'TAP620' "
         End If
         
 '“ú•ÊÒÆ­°
@@ -518,7 +518,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS“ú•ÊÒÆ­°F.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS“ú•ÊÒÆ­°F.Õ°»ÞID,3) <> 'GAP' "
-            xSql = xSql & "   AND LEFT(WA_POS“ú•ÊÒÆ­°F.Õ°»ÞID,3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•ÊÒÆ­°F.Õ°»ÞID <> 'TAP620' "
         End If
         
 '“ú•ÊŽžŠÔ”„ã
@@ -535,7 +535,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS“ú•ÊŽžŠÔ”„ãF.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS“ú•ÊŽžŠÔ”„ãF.Õ°»ÞID,3) <> 'GAP' "
-            xSql = xSql & "   AND LEFT(WA_POS“ú•ÊŽžŠÔ”„ãF.Õ°»ÞID,3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•ÊŽžŠÔ”„ãF.Õ°»ÞID <> 'TAP620' "
         End If
         
 '“ú•ÊŽžŠÔ•ÊÒÆ­°
@@ -552,7 +552,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F.Õ°»ÞID,3) <> 'GAP' "
-            xSql = xSql & "   AND LEFT(WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F.Õ°»ÞID,3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•ÊŽžŠÔ•ÊÒÆ­°F.Õ°»ÞID <> 'TAP620' "
         End If
 
 '“ú•Ê‹q‘w ¨ ’Ç‰Á
@@ -569,7 +569,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS“ú•Ê‹q‘wF.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS“ú•Ê‹q‘wF.Õ°»ÞID,3) <> 'GAP' "
-            xSql = xSql & "   AND LEFT(WA_POS“ú•Ê‹q‘wF.Õ°»ÞID,3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•Ê‹q‘wF.Õ°»ÞID <> 'TAP620' "
         End If
 
 '“ú•ÊŽžŠÔ•Ê‹q‘w ¨ ’Ç‰Á
@@ -586,7 +586,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF.Õ°»ÞID,3) <> 'GAP' "
-            xSql = xSql & "   AND LEFT(WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF.Õ°»ÞID,3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•ÊŽžŠÔ•Ê‹q‘wF.Õ°»ÞID <> 'TAP620' "
         End If
 
 '“ú•ÊAG”„ã ¨ ’Ç‰Á
@@ -603,7 +603,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS“ú•ÊAG”„ãF.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS“ú•ÊAG”„ãF.Õ°»ÞID,3) <> 'GAP' "
-            xSql = xSql & "   AND LEFT(WA_POS“ú•ÊAG”„ãF.Õ°»ÞID,3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•ÊAG”„ãF.Õ°»ÞID <> 'TAP620' "
         End If
         
 'Žx•¥–¾×
@@ -620,7 +620,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS“ú•Ê”„ãŽx•¥–¾×F.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS“ú•Ê”„ãŽx•¥–¾×F.Õ°»ÞID,3) <> 'GAP' "
-            xSql = xSql & "   AND LEFT(WA_POS“ú•Ê”„ãŽx•¥–¾×F.Õ°»ÞID,3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•Ê”„ãŽx•¥–¾×F.Õ°»ÞID <> 'TAP620' "
         End If
         
 '’lˆø–¾×
@@ -637,7 +637,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS“ú•Ê’lˆø–¾×F.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS“ú•Ê’lˆø–¾×F.Õ°»ÞID,3) <> 'GAP' "
-            xSql = xSql & "   AND LEFT(WA_POS“ú•Ê’lˆø–¾×F.Õ°»ÞID,3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•Ê’lˆø–¾×F.Õ°»ÞID <> 'TAP620' "
         End If
                 
 'Á¹¯Ä
@@ -654,7 +654,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS“ú•ÊÁ¹¯Ä”„ãF.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS“ú•ÊÁ¹¯Ä”„ãF.Õ°»ÞID,3) <> 'GAP' "
-            xSql = xSql & "   AND LEFT(WA_POS“ú•ÊÁ¹¯Ä”„ãF.Õ°»ÞID,3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•ÊÁ¹¯Ä”„ãF.Õ°»ÞID <> 'TAP620' "
         End If
 '' add-sta 2008/10/30
 '“ú•Ê”„ãŽx•¥–¾×F2
@@ -671,7 +671,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " where WA_POS“ú•Ê”„ãŽx•¥–¾×F2.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " where left(WA_POS“ú•Ê”„ãŽx•¥–¾×F2.Õ°»ÞID, 3) <> 'GAP' "
-            xSql = xSql & "   AND left(WA_POS“ú•Ê”„ãŽx•¥–¾×F2.Õ°»ÞID, 3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•Ê”„ãŽx•¥–¾×F2.Õ°»ÞID <> 'TAP620' "
         End If
 '“ú•Ê’lˆø–¾×F2
         xSql = xSql & " union "
@@ -687,7 +687,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " where WA_POS“ú•Ê’lˆø–¾×F2.Õ°»ÞID = '" & pKbn & "' "
         Else
             xSql = xSql & " where left(WA_POS“ú•Ê’lˆø–¾×F2.Õ°»ÞID, 3) <> 'GAP' "
-            xSql = xSql & "   AND left(WA_POS“ú•Ê’lˆø–¾×F2.Õ°»ÞID, 3) <> 'TAP620' "
+            xSql = xSql & "   AND WA_POS“ú•Ê’lˆø–¾×F2.Õ°»ÞID <> 'TAP620' "
         End If
 '' add-end 2008/10/30
     
