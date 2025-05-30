@@ -706,7 +706,7 @@ On Error GoTo Error_Proc:
 On Error Resume Next
             
             'Õ°»ŞID‚ÌƒƒOo—Í
-            Call csPutLog("afWkToDB", "Šé‹ÆCD:" & xTempData(3, xIdx) & ", “X•ÜCD:" & xTempData(1, xIdx) & ", ”„ã“ú:" & xTempData(2, xIdx) & ", ˆ—Œ‹‰Ê=" & xTempData(5, xIdx) & ", Õ°»ŞID=" & xTempData(7, xIdx), agPosExeID)
+            Call csPutLog("afWkToDB", "Šé‹ÆCD:" & xTempData(0, xIdx) & ", “X•ÜCD:" & xTempData(1, xIdx) & ", ”„ã“ú:" & xTempData(2, xIdx) & ", ˆ—Œ‹‰Ê=" & xTempData(5, xIdx) & ", Õ°»ŞID=" & xTempData(7, xIdx), agPosExeID)
 
             adoConn.BeginTrans      'Ä×İ»Ş¸¼®İ
             
