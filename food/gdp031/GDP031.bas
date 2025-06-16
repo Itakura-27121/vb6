@@ -2592,6 +2592,9 @@ On Error GoTo Err_Proc
                                     Else
                                         apMeisai_strMeisaiNm = G_CON_MEISAI_NAME_JISHA_SAFETY
                                     End If
+                                    '自社管理食材数の請求対象期間：表示しない
+                                    apMeisai_strSeikyuKikan_From = ""
+                                    apMeisai_strSeikyuKikan_To = ""
                                 Case G_CON_SHOHIN_KBN_KANREN
                                     If apKakinInfo_lngKanren_Tanka = 0 And apKakinInfo_lngKanren_LimitHight = 0 Then
                                         '関連付け商品数固定金額の場合
