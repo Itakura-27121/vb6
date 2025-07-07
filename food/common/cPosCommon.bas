@@ -17,6 +17,7 @@ Attribute VB_Name = "cPosCommon"
 '*  更新履歴      : Rev 19.8.9  No.18_015 軽減税率対応(s-57) by 川村
 '*  更新履歴      : Rev 24.11.25 V2A9-1167【dinii】商品名が空白になる 修正対応(優先度低)(help-12563) by 高柳
 '*  更新履歴      : Rev 25.5.28  V2A9-1190 ABC分析のメニュー名が空白の日がある(help-10305) by 山下
+'*  更新履歴      : Rev 25.5.28  V2A9-1190 ABC分析のメニュー名が空白の日がある(help-10305) TAP全て対象外対応 by 山下
 '************************************************************************
 
 Option Explicit
@@ -400,6 +401,7 @@ Public Function afWkToDB(pKbn As String, Optional pSunCd As Currency = 0) As Boo
 '*            : Rev 18.7.20 No.18_031 CXD値引連携(s-852) by 八太
 '*            : Rev 24.11.25 V2A9-1167【dinii】商品名が空白になる 修正対応(優先度低)(help-12563) by 高柳
 '*            : Rev 25.5.28  V2A9-1190 ABC分析のメニュー名が空白の日がある(help-10305) by 山下
+'*            : Rev 25.5.28  V2A9-1190 ABC分析のメニュー名が空白の日がある(help-10305) TAP全て対象外対応 by 山下
 '************************************************************************
 Dim xSql As String          'SQL
 Dim xIdx As Integer         'ｶｳﾝﾀ
@@ -486,7 +488,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS日別売上F.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS日別売上F.ﾕｰｻﾞID,3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別売上F.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND LEFT(WA_POS日別売上F.ﾕｰｻﾞID,3) <> 'TAP' "
         End If
         xSql = xSql & "UNION "
         xSql = xSql & "SELECT WAK_POS日別売上F.企業CD,WAK_POS日別売上F.店舗CD,売上日,企業略称,店舗名称,'保留' AS 処理結果,ﾒﾆｭｰ設定区分 ,WAK_POS日別売上F.ﾕｰｻﾞID "
@@ -501,7 +503,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WAK_POS日別売上F.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WAK_POS日別売上F.ﾕｰｻﾞID,3) <> 'GAP' "
-            xSql = xSql & "   AND WAK_POS日別売上F.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND LEFT(WAK_POS日別売上F.ﾕｰｻﾞID,3) <> 'TAP' "
         End If
         
 '日別ﾒﾆｭｰ
@@ -518,7 +520,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS日別ﾒﾆｭｰF.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS日別ﾒﾆｭｰF.ﾕｰｻﾞID,3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別ﾒﾆｭｰF.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND LEFT(WA_POS日別ﾒﾆｭｰF.ﾕｰｻﾞID,3) <> 'TAP' "
         End If
         
 '日別時間売上
@@ -535,7 +537,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS日別時間売上F.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS日別時間売上F.ﾕｰｻﾞID,3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別時間売上F.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND LEFT(WA_POS日別時間売上F.ﾕｰｻﾞID,3) <> 'TAP' "
         End If
         
 '日別時間別ﾒﾆｭｰ
@@ -552,7 +554,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS日別時間別ﾒﾆｭｰF.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS日別時間別ﾒﾆｭｰF.ﾕｰｻﾞID,3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別時間別ﾒﾆｭｰF.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND LEFT(WA_POS日別時間別ﾒﾆｭｰF.ﾕｰｻﾞID,3) <> 'TAP' "
         End If
 
 '日別客層 → 追加
@@ -569,7 +571,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS日別客層F.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS日別客層F.ﾕｰｻﾞID,3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別客層F.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND LEFT(WA_POS日別客層F.ﾕｰｻﾞID,3) <> 'TAP' "
         End If
 
 '日別時間別客層 → 追加
@@ -586,7 +588,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS日別時間別客層F.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS日別時間別客層F.ﾕｰｻﾞID,3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別時間別客層F.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND LEFT(WA_POS日別時間別客層F.ﾕｰｻﾞID,3) <> 'TAP' "
         End If
 
 '日別AG売上 → 追加
@@ -603,7 +605,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS日別AG売上F.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS日別AG売上F.ﾕｰｻﾞID,3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別AG売上F.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND LEFT(WA_POS日別AG売上F.ﾕｰｻﾞID,3) <> 'TAP' "
         End If
         
 '支払明細
@@ -620,7 +622,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS日別売上支払明細F.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS日別売上支払明細F.ﾕｰｻﾞID,3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別売上支払明細F.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND LEFT(WA_POS日別売上支払明細F.ﾕｰｻﾞID,3) <> 'TAP' "
         End If
         
 '値引明細
@@ -637,7 +639,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS日別値引明細F.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS日別値引明細F.ﾕｰｻﾞID,3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別値引明細F.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND LEFT(WA_POS日別値引明細F.ﾕｰｻﾞID,3) <> 'TAP' "
         End If
                 
 'ﾁｹｯﾄ
@@ -654,7 +656,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " WHERE WA_POS日別ﾁｹｯﾄ売上F.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " WHERE LEFT(WA_POS日別ﾁｹｯﾄ売上F.ﾕｰｻﾞID,3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別ﾁｹｯﾄ売上F.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND LEFT(WA_POS日別ﾁｹｯﾄ売上F.ﾕｰｻﾞID,3) <> 'TAP' "
         End If
 '' add-sta 2008/10/30
 '日別売上支払明細F2
@@ -671,7 +673,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " where WA_POS日別売上支払明細F2.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " where left(WA_POS日別売上支払明細F2.ﾕｰｻﾞID, 3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別売上支払明細F2.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND left(WA_POS日別売上支払明細F2.ﾕｰｻﾞID, 3) <> 'TAP' "
         End If
 '日別値引明細F2
         xSql = xSql & " union "
@@ -687,7 +689,7 @@ On Error GoTo Error_Proc:
             xSql = xSql & " where WA_POS日別値引明細F2.ﾕｰｻﾞID = '" & pKbn & "' "
         Else
             xSql = xSql & " where left(WA_POS日別値引明細F2.ﾕｰｻﾞID, 3) <> 'GAP' "
-            xSql = xSql & "   AND WA_POS日別値引明細F2.ﾕｰｻﾞID <> 'TAP620' "
+            xSql = xSql & "   AND left(WA_POS日別値引明細F2.ﾕｰｻﾞID, 3) <> 'TAP' "
         End If
 '' add-end 2008/10/30
     
